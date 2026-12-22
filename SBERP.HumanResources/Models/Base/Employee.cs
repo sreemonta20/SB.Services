@@ -29,9 +29,14 @@ namespace SBERP.HumanResources.Models.Base
 
         // === Names ===
         public string? FirstName { get; set; }
+        [MaxLength(100)] public string? FirstNameAr { get; set; }
         public string? MiddleName { get; set; }
+        [MaxLength(100)] public string? MiddleNameAr { get; set; }
         public string? LastName { get; set; }
+        [MaxLength(100)] public string? LastNameAr { get; set; }
         public string? FullName { get; set; }            // computed at write-time
+        [MaxLength(300)] public string? FullNameAr { get; set; }
+        [MaxLength(400)] public string? SearchText { get; set; }        // normalised English + Arabic names and codes (ArabicText.Normalize)
 
         // === Demographics ===
         public DateTime? DateOfBirth { get; set; }
@@ -113,6 +118,7 @@ namespace SBERP.HumanResources.Models.Base
         public Guid EmployeeId { get; set; }
         public string? EmployeeCode { get; set; }
         public string? FullName { get; set; }
+        public string? FullNameAr { get; set; }
         public string? OfficialEmail { get; set; }
         public Guid? CompanyId { get; set; }
         public Guid? BranchId { get; set; }

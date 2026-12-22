@@ -11,6 +11,7 @@ namespace SBERP.Security.Models.Base
         [Key]
         public Guid Id { get; set; }
         public string? FullName { get; set; }
+        [MaxLength(200)] public string? FullNameAr { get; set; }
         public string? Address { get; set; }
         public string? Email { get; set; }
         public Guid? AppUserRoleId { get; set; }
@@ -19,6 +20,8 @@ namespace SBERP.Security.Models.Base
         /// Free text, NOT the security role (AppUserRoleId / AppUserRoles.RoleName).
         /// </summary>
         public string? JobTitle { get; set; }
+        [MaxLength(100)] public string? JobTitleAr { get; set; }
+        [MaxLength(10)] public string PreferredLanguage { get; set; } = "en";   // en | ar — returned at login
         /// <summary>Soft link to HumanResourcesDB.Employees.Id for logins provisioned on onboarding (null for manual users).</summary>
         public Guid? EmployeeId { get; set; }
         /// <summary>Id of the uploaded profile photo (new Guid on every upload); also the stored file name. Null = default avatar.</summary>

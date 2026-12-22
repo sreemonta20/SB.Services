@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using SBERP.HumanResources.Models.Base;
+using SBERP.HumanResources.Persistence.Seed;
 
 namespace SBERP.HumanResources.Persistence
 {
@@ -77,6 +78,7 @@ namespace SBERP.HumanResources.Persistence
                 e.Property(x => x.CompanyCode).HasMaxLength(20).IsRequired();
                 e.Property(x => x.Name).HasMaxLength(200).IsRequired();
                 e.Property(x => x.LegalName).HasMaxLength(300);
+                e.Property(x => x.DefaultLanguage).HasMaxLength(10).IsRequired().HasDefaultValue("en");
                 e.Property(x => x.RegistrationNumber).HasMaxLength(100);
                 e.Property(x => x.TaxNumber).HasMaxLength(100);
                 e.Property(x => x.Address).HasMaxLength(500);
@@ -497,7 +499,7 @@ namespace SBERP.HumanResources.Persistence
                     OfficeStartTime = "08:30",
                     OfficeEndTime = "17:30",
                     GracePeriodMinutes = 15,
-                    WeeklyOffDays = "5,6",         // Fri-Sat (UAE)
+                    WeeklyOffDays = "0,6",         // Sat-Sun (UAE since 2022); 0 = Sunday … 6 = Saturday
                     AnnualLeaveDays = 22,
                     SickLeaveDays = 10,
                     CasualLeaveDays = 5,
@@ -518,50 +520,50 @@ namespace SBERP.HumanResources.Persistence
 
             // --- Genders (Id == EnumGender) ---
             mb.Entity<GenderLookup>().HasData(
-                new GenderLookup { Id = 1, Code = "MALE", Name = "Male", SortOrder = 1, IsActive = true },
-                new GenderLookup { Id = 2, Code = "FEMALE", Name = "Female", SortOrder = 2, IsActive = true },
-                new GenderLookup { Id = 3, Code = "OTHER", Name = "Other", SortOrder = 3, IsActive = true }
+                L<GenderLookup>(1, "MALE", "Male"),
+                L<GenderLookup>(2, "FEMALE", "Female"),
+                L<GenderLookup>(3, "OTHER", "Other")
             );
 
             // --- Marital statuses (Id == EnumMaritalStatus) ---
             mb.Entity<MaritalStatusLookup>().HasData(
-                new MaritalStatusLookup { Id = 1, Code = "SINGLE", Name = "Single", SortOrder = 1, IsActive = true },
-                new MaritalStatusLookup { Id = 2, Code = "MARRIED", Name = "Married", SortOrder = 2, IsActive = true },
-                new MaritalStatusLookup { Id = 3, Code = "DIVORCED", Name = "Divorced", SortOrder = 3, IsActive = true },
-                new MaritalStatusLookup { Id = 4, Code = "WIDOWED", Name = "Widowed", SortOrder = 4, IsActive = true },
-                new MaritalStatusLookup { Id = 5, Code = "SEPARATED", Name = "Separated", SortOrder = 5, IsActive = true }
+                L<MaritalStatusLookup>(1, "SINGLE", "Single"),
+                L<MaritalStatusLookup>(2, "MARRIED", "Married"),
+                L<MaritalStatusLookup>(3, "DIVORCED", "Divorced"),
+                L<MaritalStatusLookup>(4, "WIDOWED", "Widowed"),
+                L<MaritalStatusLookup>(5, "SEPARATED", "Separated")
             );
 
             // --- Blood groups (Id == EnumBloodGroup) ---
             mb.Entity<BloodGroupLookup>().HasData(
-                new BloodGroupLookup { Id = 1, Code = "A_POS", Name = "A+", SortOrder = 1, IsActive = true },
-                new BloodGroupLookup { Id = 2, Code = "A_NEG", Name = "A-", SortOrder = 2, IsActive = true },
-                new BloodGroupLookup { Id = 3, Code = "B_POS", Name = "B+", SortOrder = 3, IsActive = true },
-                new BloodGroupLookup { Id = 4, Code = "B_NEG", Name = "B-", SortOrder = 4, IsActive = true },
-                new BloodGroupLookup { Id = 5, Code = "AB_POS", Name = "AB+", SortOrder = 5, IsActive = true },
-                new BloodGroupLookup { Id = 6, Code = "AB_NEG", Name = "AB-", SortOrder = 6, IsActive = true },
-                new BloodGroupLookup { Id = 7, Code = "O_POS", Name = "O+", SortOrder = 7, IsActive = true },
-                new BloodGroupLookup { Id = 8, Code = "O_NEG", Name = "O-", SortOrder = 8, IsActive = true }
+                L<BloodGroupLookup>(1, "A_POS", "A+"),
+                L<BloodGroupLookup>(2, "A_NEG", "A-"),
+                L<BloodGroupLookup>(3, "B_POS", "B+"),
+                L<BloodGroupLookup>(4, "B_NEG", "B-"),
+                L<BloodGroupLookup>(5, "AB_POS", "AB+"),
+                L<BloodGroupLookup>(6, "AB_NEG", "AB-"),
+                L<BloodGroupLookup>(7, "O_POS", "O+"),
+                L<BloodGroupLookup>(8, "O_NEG", "O-")
             );
 
             // --- Employment types (Id == EnumEmploymentType) ---
             mb.Entity<EmploymentTypeLookup>().HasData(
-                new EmploymentTypeLookup { Id = 1, Code = "FULL_TIME", Name = "Full Time", SortOrder = 1, IsActive = true },
-                new EmploymentTypeLookup { Id = 2, Code = "PART_TIME", Name = "Part Time", SortOrder = 2, IsActive = true },
-                new EmploymentTypeLookup { Id = 3, Code = "CONTRACT", Name = "Contract", SortOrder = 3, IsActive = true },
-                new EmploymentTypeLookup { Id = 4, Code = "INTERN", Name = "Intern", SortOrder = 4, IsActive = true },
-                new EmploymentTypeLookup { Id = 5, Code = "CONSULTANT", Name = "Consultant", SortOrder = 5, IsActive = true },
-                new EmploymentTypeLookup { Id = 6, Code = "PROBATION", Name = "Probation", SortOrder = 6, IsActive = true }
+                L<EmploymentTypeLookup>(1, "FULL_TIME", "Full Time"),
+                L<EmploymentTypeLookup>(2, "PART_TIME", "Part Time"),
+                L<EmploymentTypeLookup>(3, "CONTRACT", "Contract"),
+                L<EmploymentTypeLookup>(4, "INTERN", "Intern"),
+                L<EmploymentTypeLookup>(5, "CONSULTANT", "Consultant"),
+                L<EmploymentTypeLookup>(6, "PROBATION", "Probation")
             );
 
             // --- Employment statuses (Id == EnumEmploymentStatus) ---
             mb.Entity<EmploymentStatusLookup>().HasData(
-                new EmploymentStatusLookup { Id = 1, Code = "ACTIVE", Name = "Active", SortOrder = 1, IsActive = true },
-                new EmploymentStatusLookup { Id = 2, Code = "ON_LEAVE", Name = "On Leave", SortOrder = 2, IsActive = true },
-                new EmploymentStatusLookup { Id = 3, Code = "SUSPENDED", Name = "Suspended", SortOrder = 3, IsActive = true },
-                new EmploymentStatusLookup { Id = 4, Code = "RESIGNED", Name = "Resigned", SortOrder = 4, IsActive = true },
-                new EmploymentStatusLookup { Id = 5, Code = "TERMINATED", Name = "Terminated", SortOrder = 5, IsActive = true },
-                new EmploymentStatusLookup { Id = 6, Code = "RETIRED", Name = "Retired", SortOrder = 6, IsActive = true }
+                L<EmploymentStatusLookup>(1, "ACTIVE", "Active"),
+                L<EmploymentStatusLookup>(2, "ON_LEAVE", "On Leave"),
+                L<EmploymentStatusLookup>(3, "SUSPENDED", "Suspended"),
+                L<EmploymentStatusLookup>(4, "RESIGNED", "Resigned"),
+                L<EmploymentStatusLookup>(5, "TERMINATED", "Terminated"),
+                L<EmploymentStatusLookup>(6, "RETIRED", "Retired")
             );
 
             // ============================================================
@@ -1102,18 +1104,18 @@ namespace SBERP.HumanResources.Persistence
             // SEED DATA
             // =================================================================
             mb.Entity<PositionStatusLookup>().HasData(
-                new PositionStatusLookup { Id = 1, Code = "DRAFT",   Name = "Draft",   SortOrder = 1, IsActive = true },
-                new PositionStatusLookup { Id = 2, Code = "OPEN",    Name = "Open",    SortOrder = 2, IsActive = true },
-                new PositionStatusLookup { Id = 3, Code = "FILLED",  Name = "Filled",  SortOrder = 3, IsActive = true },
-                new PositionStatusLookup { Id = 4, Code = "ON_HOLD", Name = "On Hold", SortOrder = 4, IsActive = true },
-                new PositionStatusLookup { Id = 5, Code = "CLOSED",  Name = "Closed",  SortOrder = 5, IsActive = true });
+                L<PositionStatusLookup>(1, "DRAFT", "Draft"),
+                L<PositionStatusLookup>(2, "OPEN", "Open"),
+                L<PositionStatusLookup>(3, "FILLED", "Filled"),
+                L<PositionStatusLookup>(4, "ON_HOLD", "On Hold"),
+                L<PositionStatusLookup>(5, "CLOSED", "Closed"));
 
             mb.Entity<HolidayTypeLookup>().HasData(
-                new HolidayTypeLookup { Id = 1, Code = "PUBLIC",    Name = "Public Holiday",        SortOrder = 1, IsActive = true },
-                new HolidayTypeLookup { Id = 2, Code = "RELIGIOUS", Name = "Religious",             SortOrder = 2, IsActive = true },
-                new HolidayTypeLookup { Id = 3, Code = "NATIONAL",  Name = "National",              SortOrder = 3, IsActive = true },
-                new HolidayTypeLookup { Id = 4, Code = "COMPANY",   Name = "Company Holiday",       SortOrder = 4, IsActive = true },
-                new HolidayTypeLookup { Id = 5, Code = "OPTIONAL",  Name = "Optional / Restricted", SortOrder = 5, IsActive = true });
+                L<HolidayTypeLookup>(1, "PUBLIC", "Public Holiday"),
+                L<HolidayTypeLookup>(2, "RELIGIOUS", "Religious"),
+                L<HolidayTypeLookup>(3, "NATIONAL", "National"),
+                L<HolidayTypeLookup>(4, "COMPANY", "Company Holiday"),
+                L<HolidayTypeLookup>(5, "OPTIONAL", "Optional / Restricted"));
 
             mb.Entity<JobGrade>().HasData(
                 new JobGrade { Id = new Guid("06AD0001-0000-4000-8000-000000000001"), GradeCode = "GR-0001", Name = "Executive",        GradeLevel = 1, Band = "Leadership", RefMinSalary = 60000, RefMidSalary = 80000, RefMaxSalary = 100000, CurrencyCode = "AED", CreatedBy = SeedCreator, CreatedDate = SeedTime, IsActive = true },
@@ -1528,7 +1530,7 @@ namespace SBERP.HumanResources.Persistence
         // shifts. All keys are fixed GUIDs so re-generating migrations is stable.
         // The guarded INSERTs left in Persistence/Sql/1x_*.sql are no-ops once these exist.
         private static T L<T>(int id, string code, string name) where T : BaseLookup, new()
-            => new() { Id = id, Code = code, Name = name, SortOrder = id, IsActive = true };
+            => new() { Id = id, Code = code, Name = name, NameAr = ArabicSeedText.Lookup<T>(code), SortOrder = id, IsActive = true };
 
         private static Guid G(string prefix, int n) => new($"{prefix}-0000-4000-8000-{n:D12}");
 
@@ -1580,10 +1582,10 @@ namespace SBERP.HumanResources.Persistence
             mb.Entity<Shift>().HasData(
                 new Shift { Id = G("05F10000", 1), ShiftCode = "SH-0001", Name = "General Shift", StartTime = new TimeSpan(8, 30, 0), EndTime = new TimeSpan(17, 30, 0),
                             IsNightShift = false, BreakMinutes = 60, GraceInMinutes = 15, GraceOutMinutes = 10, HalfDayHours = 4, FullDayHours = 8,
-                            WeekOffDays = "5,6", Description = "UAE standard office hours, Fri–Sat weekend", CreatedBy = SeedCreator, CreatedDate = SeedTime, IsActive = true },
+                            WeekOffDays = "0,6", Description = "UAE standard office hours, Sat–Sun weekend", CreatedBy = SeedCreator, CreatedDate = SeedTime, IsActive = true },
                 new Shift { Id = G("05F10000", 2), ShiftCode = "SH-0002", Name = "Ramadan Shift", StartTime = new TimeSpan(9, 0, 0), EndTime = new TimeSpan(15, 0, 0),
                             IsNightShift = false, BreakMinutes = 0, GraceInMinutes = 15, GraceOutMinutes = 10, HalfDayHours = 3, FullDayHours = 6,
-                            WeekOffDays = "5,6", Description = "Reduced hours during Ramadan (UAE Labour Law)", CreatedBy = SeedCreator, CreatedDate = SeedTime, IsActive = true },
+                            WeekOffDays = "0,6", Description = "Reduced hours during Ramadan (UAE Labour Law)", CreatedBy = SeedCreator, CreatedDate = SeedTime, IsActive = true },
                 new Shift { Id = G("05F10000", 3), ShiftCode = "SH-0003", Name = "Night Shift", StartTime = new TimeSpan(22, 0, 0), EndTime = new TimeSpan(6, 0, 0),
                             IsNightShift = true, BreakMinutes = 30, GraceInMinutes = 15, GraceOutMinutes = 10, HalfDayHours = 4, FullDayHours = 7.5m,
                             WeekOffDays = "5", Description = "Operations night cover", CreatedBy = SeedCreator, CreatedDate = SeedTime, IsActive = true });

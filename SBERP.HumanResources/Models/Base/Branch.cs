@@ -12,6 +12,7 @@ namespace SBERP.HumanResources.Models.Base
         public Guid CompanyId { get; set; }
         public string? BranchCode { get; set; }
         public string? Name { get; set; }
+        [MaxLength(200)] public string? NameAr { get; set; }
         public string? Address { get; set; }
         public string? City { get; set; }
         public string? Country { get; set; }
@@ -39,6 +40,7 @@ namespace SBERP.HumanResources.Models.Base
         public Guid CompanyId { get; set; }
         public string? BranchCode { get; set; }
         public string? Name { get; set; }
+        public string? NameAr { get; set; }
         public string? Address { get; set; }
         public string? City { get; set; }
         public string? Country { get; set; }

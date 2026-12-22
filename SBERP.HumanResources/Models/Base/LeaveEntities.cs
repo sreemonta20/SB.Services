@@ -12,6 +12,7 @@ namespace SBERP.HumanResources.Models.Base
         [Key] public Guid Id { get; set; }
         public string? LeaveTypeCode { get; set; }
         public string? Name { get; set; }
+        [MaxLength(100)] public string? NameAr { get; set; }
         public bool IsPaid { get; set; }
         public bool AllowHalfDay { get; set; }
         public bool RequiresAttachment { get; set; }
@@ -20,6 +21,7 @@ namespace SBERP.HumanResources.Models.Base
         [Column(TypeName = "decimal(5,2)")] public decimal? AccrualPerMonth { get; set; }
         public string? ColorHex { get; set; }
         public string? Description { get; set; }
+        public string? DescriptionAr { get; set; }
         public string? CreatedBy { get; set; }
         public DateTime? CreatedDate { get; set; }
         public string? UpdatedBy { get; set; }
@@ -33,6 +35,7 @@ namespace SBERP.HumanResources.Models.Base
         public Guid LeaveTypeId { get; set; }
         public string? LeaveTypeCode { get; set; }
         public string? Name { get; set; }
+        public string? NameAr { get; set; }
         public bool? IsPaid { get; set; }
         public bool? IsActive { get; set; }
         public string? CreatedBy { get; set; }
@@ -48,6 +51,7 @@ namespace SBERP.HumanResources.Models.Base
         [Key] public Guid Id { get; set; }
         public string? PolicyCode { get; set; }
         public string? Name { get; set; }
+        public string? NameAr { get; set; }
         public Guid LeaveTypeId { get; set; }
         public Guid? DepartmentId { get; set; }
         public int? Grade { get; set; }

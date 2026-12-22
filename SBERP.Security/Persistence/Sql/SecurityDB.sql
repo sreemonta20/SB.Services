@@ -428,9 +428,9 @@ GO
 CREATE PROCEDURE [dbo].[SP_GetAllAppUserMenusPagingWithSearch]
     @PageNumber INT,
     @PageSize INT,
-    @SearchTerm VARCHAR(50) = '',
-    @SortColumnName VARCHAR(50) = '',
-    @SortColumnDirection VARCHAR(50) = ''
+    @SearchTerm NVARCHAR(100) = N'',   -- NVARCHAR: VARCHAR turns Arabic into '?'
+    @SortColumnName NVARCHAR(50) = N'',
+    @SortColumnDirection NVARCHAR(50) = N''
 AS
 BEGIN
     SET NOCOUNT ON;
@@ -604,9 +604,9 @@ GO
 CREATE PROCEDURE [dbo].[SP_GetAllAppUserProfilesPagingWithSearch]
     @PageNumber INT,
     @PageSize INT,
-    @SearchTerm VARCHAR(50) = '',
-    @SortColumnName VARCHAR(50) = '',
-    @SortColumnDirection VARCHAR(50) = ''
+    @SearchTerm NVARCHAR(100) = N'',   -- NVARCHAR: VARCHAR turns Arabic into '?'
+    @SortColumnName NVARCHAR(50) = N'',
+    @SortColumnDirection NVARCHAR(50) = N''
 AS
 BEGIN
     SET NOCOUNT ON;
@@ -944,9 +944,9 @@ CREATE PROCEDURE [dbo].[SP_GetRoleMenusPagingWithSearch]
     @AppUserRoleId UNIQUEIDENTIFIER,
     @PageNumber INT,
     @PageSize INT,
-    @SearchTerm VARCHAR(50) = '',
-    @SortColumnName VARCHAR(50) = '',
-    @SortColumnDirection VARCHAR(50) = ''
+    @SearchTerm NVARCHAR(100) = N'',   -- NVARCHAR: VARCHAR turns Arabic into '?'
+    @SortColumnName NVARCHAR(50) = N'',
+    @SortColumnDirection NVARCHAR(50) = N''
 )
 AS
 BEGIN
@@ -1258,10 +1258,10 @@ BEGIN
         DECLARE @ErrorMsg NVARCHAR(4000);
 
         -- Insert log entry
-        INSERT INTO dbo.AppUserMenusLog ([Id],[AppUserMenuId],[Name],[IsHeader],[IsModule],[IsSubModule],[IsComponent],[CssClass],[IsRouteLink],[RouteLink],[RouteLinkClass],[Icon],[Remark],
+        INSERT INTO dbo.AppUserMenusLog ([Id],[AppUserMenuId],[Name], NameAr,[IsHeader],[IsModule],[IsSubModule],[IsComponent],[CssClass],[IsRouteLink],[RouteLink],[RouteLinkClass],[Icon],[Remark],
 		[ParentId],[DropdownIcon],[SerialNo],[CreatedBy],[CreatedDate],[UpdatedBy],[UpdatedDate],[IsActive],[PerformedUser],[Action])
         -- Assuming a new uniqueidentifier for log entry
-		SELECT NEWID(),Tbl.[Id],Tbl.[Name],Tbl.[IsHeader],Tbl.[IsModule],Tbl.[IsSubModule],Tbl.[IsComponent],Tbl.[CssClass],Tbl.[IsRouteLink],Tbl.[RouteLink],Tbl.[RouteLinkClass],Tbl.[Icon],
+		SELECT NEWID(),Tbl.[Id],Tbl.[Name], Tbl.NameAr,Tbl.[IsHeader],Tbl.[IsModule],Tbl.[IsSubModule],Tbl.[IsComponent],Tbl.[CssClass],Tbl.[IsRouteLink],Tbl.[RouteLink],Tbl.[RouteLinkClass],Tbl.[Icon],
         Tbl.[Remark],Tbl.[ParentId],Tbl.[DropdownIcon],Tbl.[SerialNo],Tbl.[CreatedBy],Tbl.[CreatedDate],Tbl.[UpdatedBy],Tbl.[UpdatedDate],Tbl.[IsActive],
         (SELECT FullName FROM AppUserProfiles WHERE Id = Tbl.[UpdatedBy]) AS PerformedUser,'Updated' AS [Action]
         FROM inserted Tbl;
@@ -1293,10 +1293,10 @@ BEGIN
         DECLARE @ErrorMsg NVARCHAR(4000);
 
         -- Insert log entry
-        INSERT INTO dbo.AppUserMenusLog ([Id],[AppUserMenuId],[Name],[IsHeader],[IsModule],[IsSubModule],[IsComponent],[CssClass],[IsRouteLink],[RouteLink],[RouteLinkClass],
+        INSERT INTO dbo.AppUserMenusLog ([Id],[AppUserMenuId],[Name], NameAr,[IsHeader],[IsModule],[IsSubModule],[IsComponent],[CssClass],[IsRouteLink],[RouteLink],[RouteLinkClass],
         [Icon],[Remark],[ParentId],[DropdownIcon],[SerialNo],[CreatedBy],[CreatedDate],[UpdatedBy],[UpdatedDate],[IsActive],[PerformedUser],[Action])
         -- Assuming a new uniqueidentifier for log entry
-		SELECT NEWID(),Tbl.[Id],Tbl.[Name],Tbl.[IsHeader],Tbl.[IsModule],Tbl.[IsSubModule],Tbl.[IsComponent],Tbl.[CssClass],Tbl.[IsRouteLink],Tbl.[RouteLink],Tbl.[RouteLinkClass],
+		SELECT NEWID(),Tbl.[Id],Tbl.[Name], Tbl.NameAr,Tbl.[IsHeader],Tbl.[IsModule],Tbl.[IsSubModule],Tbl.[IsComponent],Tbl.[CssClass],Tbl.[IsRouteLink],Tbl.[RouteLink],Tbl.[RouteLinkClass],
         Tbl.[Icon],Tbl.[Remark],Tbl.[ParentId],Tbl.[DropdownIcon],Tbl.[SerialNo],Tbl.[CreatedBy],Tbl.[CreatedDate],Tbl.[UpdatedBy],Tbl.[UpdatedDate],
         Tbl.[IsActive],(SELECT FullName FROM AppUserProfiles WHERE Id = Tbl.[CreatedBy]) AS PerformedUser,'Created' AS [Action]
         FROM inserted Tbl;
@@ -1328,10 +1328,10 @@ BEGIN
         DECLARE @ErrorMsg NVARCHAR(4000);
 
         -- Insert log entry
-        INSERT INTO dbo.AppUserMenusLog ([Id],[AppUserMenuId],[Name],[IsHeader],[IsModule],[IsSubModule],[IsComponent],[CssClass],[IsRouteLink],[RouteLink],[RouteLinkClass],[Icon],
+        INSERT INTO dbo.AppUserMenusLog ([Id],[AppUserMenuId],[Name], NameAr,[IsHeader],[IsModule],[IsSubModule],[IsComponent],[CssClass],[IsRouteLink],[RouteLink],[RouteLinkClass],[Icon],
         [Remark],[ParentId],[DropdownIcon],[SerialNo],[CreatedBy],[CreatedDate],[UpdatedBy],[UpdatedDate],[IsActive],[PerformedUser],[Action])
         -- Assuming a new uniqueidentifier for log entry
-		SELECT NEWID(),Tbl.[Id],Tbl.[Name],Tbl.[IsHeader],Tbl.[IsModule],Tbl.[IsSubModule],Tbl.[IsComponent],Tbl.[CssClass],Tbl.[IsRouteLink],Tbl.[RouteLink],Tbl.[RouteLinkClass],Tbl.[Icon],
+		SELECT NEWID(),Tbl.[Id],Tbl.[Name], Tbl.NameAr,Tbl.[IsHeader],Tbl.[IsModule],Tbl.[IsSubModule],Tbl.[IsComponent],Tbl.[CssClass],Tbl.[IsRouteLink],Tbl.[RouteLink],Tbl.[RouteLinkClass],Tbl.[Icon],
         Tbl.[Remark],Tbl.[ParentId],Tbl.[DropdownIcon],Tbl.[SerialNo],Tbl.[CreatedBy],Tbl.[CreatedDate],Tbl.[UpdatedBy],Tbl.[UpdatedDate],Tbl.[IsActive],
         (SELECT FullName FROM AppUserProfiles WHERE Id = Tbl.[UpdatedBy]) AS PerformedUser,'Deleted' AS [Action]
         FROM DELETED Tbl;
@@ -1363,10 +1363,10 @@ BEGIN
         DECLARE @ErrorMsg NVARCHAR(4000);
 
         -- Insert log entry
-        INSERT INTO dbo.AppUserProfilesLog ([Id],[AppUserProfileId],[FullName],[Address],[Email],[AppUserRoleId],[JobTitle],[ProfilePhotoId],[ProfilePhotoLocation],[CreatedBy],[CreatedDate],
+        INSERT INTO dbo.AppUserProfilesLog ([Id],[AppUserProfileId],[FullName], FullNameAr,[Address],[Email],[AppUserRoleId],[JobTitle], JobTitleAr, PreferredLanguage,[ProfilePhotoId],[ProfilePhotoLocation],[CreatedBy],[CreatedDate],
 		[UpdatedBy],[UpdatedDate],[IsActive],[PerformedUser],[Action])
         -- Assuming a new uniqueidentifier for log entry
-		SELECT NEWID(),Tbl.[Id],Tbl.[FullName],Tbl.[Address],Tbl.[Email],Tbl.[AppUserRoleId],Tbl.[JobTitle],Tbl.[ProfilePhotoId],Tbl.[ProfilePhotoLocation],Tbl.[CreatedBy],Tbl.[CreatedDate],
+		SELECT NEWID(),Tbl.[Id],Tbl.[FullName], Tbl.FullNameAr,Tbl.[Address],Tbl.[Email],Tbl.[AppUserRoleId],Tbl.[JobTitle], Tbl.JobTitleAr, Tbl.PreferredLanguage,Tbl.[ProfilePhotoId],Tbl.[ProfilePhotoLocation],Tbl.[CreatedBy],Tbl.[CreatedDate],
 		Tbl.[UpdatedBy],Tbl.[UpdatedDate],Tbl.[IsActive],(SELECT FullName FROM AppUserProfiles WHERE Id = Tbl.[UpdatedBy]) AS PerformedUser,'Updated' AS [Action]
         FROM inserted Tbl;
 
@@ -1397,10 +1397,10 @@ BEGIN
         DECLARE @ErrorMsg NVARCHAR(4000);
 
         -- Insert log entry
-        INSERT INTO dbo.AppUserProfilesLog ([Id],[AppUserProfileId],[FullName],[Address],[Email],[AppUserRoleId],[JobTitle],[ProfilePhotoId],[ProfilePhotoLocation],[CreatedBy],[CreatedDate],
+        INSERT INTO dbo.AppUserProfilesLog ([Id],[AppUserProfileId],[FullName], FullNameAr,[Address],[Email],[AppUserRoleId],[JobTitle], JobTitleAr, PreferredLanguage,[ProfilePhotoId],[ProfilePhotoLocation],[CreatedBy],[CreatedDate],
 		[UpdatedBy],[UpdatedDate],[IsActive],[PerformedUser],[Action])
         -- Assuming a new uniqueidentifier for log entry
-		SELECT NEWID(),Tbl.[Id],Tbl.[FullName],Tbl.[Address],Tbl.[Email],Tbl.[AppUserRoleId],Tbl.[JobTitle],Tbl.[ProfilePhotoId],Tbl.[ProfilePhotoLocation],Tbl.[CreatedBy],Tbl.[CreatedDate],
+		SELECT NEWID(),Tbl.[Id],Tbl.[FullName], Tbl.FullNameAr,Tbl.[Address],Tbl.[Email],Tbl.[AppUserRoleId],Tbl.[JobTitle], Tbl.JobTitleAr, Tbl.PreferredLanguage,Tbl.[ProfilePhotoId],Tbl.[ProfilePhotoLocation],Tbl.[CreatedBy],Tbl.[CreatedDate],
 		Tbl.[UpdatedBy],Tbl.[UpdatedDate],Tbl.[IsActive],(SELECT FullName FROM AppUserProfiles WHERE Id = Tbl.[CreatedBy]) AS PerformedUser,'Created' AS [Action]
         FROM inserted Tbl;
 
@@ -1430,10 +1430,10 @@ BEGIN
         DECLARE @ErrorMsg NVARCHAR(4000);
 
         -- Insert log entry
-        INSERT INTO dbo.AppUserProfilesLog ([Id],[AppUserProfileId],[FullName],[Address],[Email],[AppUserRoleId],[JobTitle],[ProfilePhotoId],[ProfilePhotoLocation],[CreatedBy],[CreatedDate],
+        INSERT INTO dbo.AppUserProfilesLog ([Id],[AppUserProfileId],[FullName], FullNameAr,[Address],[Email],[AppUserRoleId],[JobTitle], JobTitleAr, PreferredLanguage,[ProfilePhotoId],[ProfilePhotoLocation],[CreatedBy],[CreatedDate],
 		[UpdatedBy],[UpdatedDate],[IsActive],[PerformedUser],[Action])
         -- Assuming a new uniqueidentifier for log entry
-		SELECT NEWID(),Tbl.[Id],Tbl.[FullName],Tbl.[Address],Tbl.[Email],Tbl.[AppUserRoleId],Tbl.[JobTitle],Tbl.[ProfilePhotoId],Tbl.[ProfilePhotoLocation],Tbl.[CreatedBy],Tbl.[CreatedDate],
+		SELECT NEWID(),Tbl.[Id],Tbl.[FullName], Tbl.FullNameAr,Tbl.[Address],Tbl.[Email],Tbl.[AppUserRoleId],Tbl.[JobTitle], Tbl.JobTitleAr, Tbl.PreferredLanguage,Tbl.[ProfilePhotoId],Tbl.[ProfilePhotoLocation],Tbl.[CreatedBy],Tbl.[CreatedDate],
 		Tbl.[UpdatedBy],Tbl.[UpdatedDate],Tbl.[IsActive],(SELECT FullName FROM AppUserProfiles WHERE Id = Tbl.[UpdatedBy]) AS PerformedUser,'Deleted' AS [Action]
         FROM DELETED Tbl;
 
@@ -1565,10 +1565,10 @@ BEGIN
         DECLARE @ErrorMsg NVARCHAR(4000);
 
         -- Insert log entry
-        INSERT INTO dbo.AppUserRolesLog ([Id],[AppUserRoleId],[RoleName],[Description],
+        INSERT INTO dbo.AppUserRolesLog ([Id],[AppUserRoleId],[RoleName], RoleNameAr,[Description],
 		[CreatedBy],[CreatedDate],[UpdatedBy],[UpdatedDate],[IsActive],[PerformedUser],[Action])
         -- Assuming a new uniqueidentifier for log entry
-		SELECT NEWID(),Tbl.[Id],Tbl.[RoleName],Tbl.[Description],
+		SELECT NEWID(),Tbl.[Id],Tbl.[RoleName], Tbl.RoleNameAr,Tbl.[Description],
 		Tbl.[CreatedBy],Tbl.[CreatedDate],Tbl.[UpdatedBy],Tbl.[UpdatedDate],Tbl.[IsActive],(SELECT FullName FROM AppUserProfiles WHERE Id = Tbl.[UpdatedBy]) AS PerformedUser,
 		'Updated' AS [Action]
         FROM inserted Tbl;
@@ -1599,10 +1599,10 @@ BEGIN
         DECLARE @ErrorMsg NVARCHAR(4000);
 
         -- Insert log entry
-        INSERT INTO dbo.AppUserRolesLog ([Id],[AppUserRoleId],[RoleName],[Description],
+        INSERT INTO dbo.AppUserRolesLog ([Id],[AppUserRoleId],[RoleName], RoleNameAr,[Description],
 		[CreatedBy],[CreatedDate],[UpdatedBy],[UpdatedDate],[IsActive],[PerformedUser],[Action])
         -- Assuming a new uniqueidentifier for log entry
-		SELECT NEWID(),Tbl.[Id],Tbl.[RoleName],Tbl.[Description],
+		SELECT NEWID(),Tbl.[Id],Tbl.[RoleName], Tbl.RoleNameAr,Tbl.[Description],
 		Tbl.[CreatedBy],Tbl.[CreatedDate],Tbl.[UpdatedBy],Tbl.[UpdatedDate],Tbl.[IsActive],(SELECT FullName FROM AppUserProfiles WHERE Id = Tbl.[CreatedBy]) AS PerformedUser,
 		'Created' AS [Action]
         FROM inserted Tbl;
@@ -1633,10 +1633,10 @@ BEGIN
         DECLARE @ErrorMsg NVARCHAR(4000);
 
         -- Insert log entry
-        INSERT INTO dbo.AppUserRolesLog ([Id],[AppUserRoleId],[RoleName],[Description],
+        INSERT INTO dbo.AppUserRolesLog ([Id],[AppUserRoleId],[RoleName], RoleNameAr,[Description],
 		[CreatedBy],[CreatedDate],[UpdatedBy],[UpdatedDate],[IsActive],[PerformedUser],[Action])
         -- Assuming a new uniqueidentifier for log entry
-		SELECT NEWID(),Tbl.[Id],Tbl.[RoleName],Tbl.[Description],
+		SELECT NEWID(),Tbl.[Id],Tbl.[RoleName], Tbl.RoleNameAr,Tbl.[Description],
 		Tbl.[CreatedBy],Tbl.[CreatedDate],Tbl.[UpdatedBy],Tbl.[UpdatedDate],Tbl.[IsActive],(SELECT FullName FROM AppUserProfiles WHERE Id = Tbl.[UpdatedBy]) AS PerformedUser,
 		'Deleted' AS [Action]
         FROM DELETED Tbl;

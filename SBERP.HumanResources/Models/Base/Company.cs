@@ -15,7 +15,10 @@ namespace SBERP.HumanResources.Models.Base
         [Key] public Guid Id { get; set; }
         public string? CompanyCode { get; set; }        // unique short code, e.g. SBERP
         public string? Name { get; set; }
+        [MaxLength(200)] public string? NameAr { get; set; }
         public string? LegalName { get; set; }
+        [MaxLength(300)] public string? LegalNameAr { get; set; }
+        [MaxLength(10)] public string DefaultLanguage { get; set; } = "en";   // en | ar — default for new users and e-mails
         public string? RegistrationNumber { get; set; }
         public string? TaxNumber { get; set; }           // VAT/TRN
         public string? Address { get; set; }
@@ -45,7 +48,10 @@ namespace SBERP.HumanResources.Models.Base
         public Guid CompanyId { get; set; }
         public string? CompanyCode { get; set; }
         public string? Name { get; set; }
+        public string? NameAr { get; set; }
         public string? LegalName { get; set; }
+        public string? LegalNameAr { get; set; }
+        public string? DefaultLanguage { get; set; }
         public string? RegistrationNumber { get; set; }
         public string? TaxNumber { get; set; }
         public string? Address { get; set; }

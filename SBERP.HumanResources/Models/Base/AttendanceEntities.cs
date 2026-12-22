@@ -14,6 +14,7 @@ namespace SBERP.HumanResources.Models.Base
         [Key] public Guid Id { get; set; }
         public string? ShiftCode { get; set; }
         public string? Name { get; set; }
+        [MaxLength(100)] public string? NameAr { get; set; }
         public TimeSpan StartTime { get; set; }
         public TimeSpan EndTime { get; set; }
         public bool IsNightShift { get; set; }
@@ -24,6 +25,7 @@ namespace SBERP.HumanResources.Models.Base
         [Column(TypeName = "decimal(5,2)")] public decimal? FullDayHours { get; set; }
         public string? WeekOffDays { get; set; }   // CSV of weekday numbers
         public string? Description { get; set; }
+        public string? DescriptionAr { get; set; }
         public string? CreatedBy { get; set; }
         public DateTime? CreatedDate { get; set; }
         public string? UpdatedBy { get; set; }
@@ -37,6 +39,7 @@ namespace SBERP.HumanResources.Models.Base
         public Guid ShiftId { get; set; }
         public string? ShiftCode { get; set; }
         public string? Name { get; set; }
+        public string? NameAr { get; set; }
         public TimeSpan? StartTime { get; set; }
         public TimeSpan? EndTime { get; set; }
         public string? CreatedBy { get; set; }

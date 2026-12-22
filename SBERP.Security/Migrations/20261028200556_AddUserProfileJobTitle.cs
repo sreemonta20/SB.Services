@@ -43,7 +43,7 @@ namespace SBERP.Security.Migrations
             // SQL objects (functions, stored procedures, triggers) from Persistence/Sql/SecurityDB.sql,
             // applied after every table exists. Keep this call ONLY in the newest migration: when a
             // migration is added, move the call there (see SqlScriptHelper).
-            SqlScriptHelper.ApplyAll(migrationBuilder);
+            // SqlScriptHelper.ApplyAll moved to 20261222171442_AddArabicLocalization (newest migration).
         }
 
         /// <inheritdoc />

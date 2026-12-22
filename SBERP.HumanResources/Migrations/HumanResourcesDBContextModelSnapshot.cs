@@ -42,6 +42,10 @@ namespace SBERP.HumanResources.Migrations
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
 
+                    b.Property<string>("NameAr")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
                     b.Property<int?>("SortOrder")
                         .HasColumnType("int");
 
@@ -56,6 +60,7 @@ namespace SBERP.HumanResources.Migrations
                             Code = "APPLIED",
                             IsActive = true,
                             Name = "Applied",
+                            NameAr = "تم التقديم",
                             SortOrder = 1
                         },
                         new
@@ -64,6 +69,7 @@ namespace SBERP.HumanResources.Migrations
                             Code = "SCREENING",
                             IsActive = true,
                             Name = "Screening",
+                            NameAr = "الفرز",
                             SortOrder = 2
                         },
                         new
@@ -72,6 +78,7 @@ namespace SBERP.HumanResources.Migrations
                             Code = "SHORTLISTED",
                             IsActive = true,
                             Name = "Shortlisted",
+                            NameAr = "القائمة المختصرة",
                             SortOrder = 3
                         },
                         new
@@ -80,6 +87,7 @@ namespace SBERP.HumanResources.Migrations
                             Code = "INTERVIEW",
                             IsActive = true,
                             Name = "Interviewing",
+                            NameAr = "المقابلة",
                             SortOrder = 4
                         },
                         new
@@ -88,6 +96,7 @@ namespace SBERP.HumanResources.Migrations
                             Code = "OFFER",
                             IsActive = true,
                             Name = "Offer",
+                            NameAr = "العرض الوظيفي",
                             SortOrder = 5
                         },
                         new
@@ -96,6 +105,7 @@ namespace SBERP.HumanResources.Migrations
                             Code = "HIRED",
                             IsActive = true,
                             Name = "Hired",
+                            NameAr = "تم التعيين",
                             SortOrder = 6
                         },
                         new
@@ -104,6 +114,7 @@ namespace SBERP.HumanResources.Migrations
                             Code = "REJECTED",
                             IsActive = true,
                             Name = "Rejected",
+                            NameAr = "مرفوض",
                             SortOrder = 7
                         },
                         new
@@ -112,6 +123,7 @@ namespace SBERP.HumanResources.Migrations
                             Code = "WITHDRAWN",
                             IsActive = true,
                             Name = "Withdrawn",
+                            NameAr = "منسحب",
                             SortOrder = 8
                         });
                 });
@@ -244,6 +256,10 @@ namespace SBERP.HumanResources.Migrations
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
 
+                    b.Property<string>("NameAr")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
                     b.Property<int?>("SortOrder")
                         .HasColumnType("int");
 
@@ -258,6 +274,7 @@ namespace SBERP.HumanResources.Migrations
                             Code = "DRAFT",
                             IsActive = true,
                             Name = "Draft",
+                            NameAr = "مسودة",
                             SortOrder = 1
                         },
                         new
@@ -266,6 +283,7 @@ namespace SBERP.HumanResources.Migrations
                             Code = "ACTIVE",
                             IsActive = true,
                             Name = "Active",
+                            NameAr = "نشط",
                             SortOrder = 2
                         },
                         new
@@ -274,6 +292,7 @@ namespace SBERP.HumanResources.Migrations
                             Code = "CLOSED",
                             IsActive = true,
                             Name = "Closed",
+                            NameAr = "مغلق",
                             SortOrder = 3
                         });
                 });
@@ -385,6 +404,10 @@ namespace SBERP.HumanResources.Migrations
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
 
+                    b.Property<string>("NameAr")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
                     b.Property<int>("Protocol")
                         .HasColumnType("int");
 
@@ -455,6 +478,9 @@ namespace SBERP.HumanResources.Migrations
                         .HasColumnType("bit");
 
                     b.Property<string>("Name")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("NameAr")
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("PerformedUser")
@@ -796,6 +822,10 @@ namespace SBERP.HumanResources.Migrations
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
 
+                    b.Property<string>("NameAr")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
                     b.Property<int?>("RadiusMeters")
                         .HasColumnType("int");
 
@@ -873,6 +903,9 @@ namespace SBERP.HumanResources.Migrations
                     b.Property<string>("Name")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<string>("NameAr")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<string>("PerformedUser")
                         .HasColumnType("nvarchar(max)");
 
@@ -908,6 +941,10 @@ namespace SBERP.HumanResources.Migrations
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
 
+                    b.Property<string>("NameAr")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
                     b.Property<int?>("SortOrder")
                         .HasColumnType("int");
 
@@ -922,6 +959,7 @@ namespace SBERP.HumanResources.Migrations
                             Code = "PENDING",
                             IsActive = true,
                             Name = "Pending Verification",
+                            NameAr = "بانتظار التحقق",
                             SortOrder = 1
                         },
                         new
@@ -930,6 +968,7 @@ namespace SBERP.HumanResources.Migrations
                             Code = "ACTIVE",
                             IsActive = true,
                             Name = "Active",
+                            NameAr = "نشط",
                             SortOrder = 2
                         },
                         new
@@ -938,6 +977,7 @@ namespace SBERP.HumanResources.Migrations
                             Code = "REVOKED",
                             IsActive = true,
                             Name = "Revoked",
+                            NameAr = "ملغى",
                             SortOrder = 3
                         });
                 });
@@ -960,6 +1000,10 @@ namespace SBERP.HumanResources.Migrations
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
 
+                    b.Property<string>("NameAr")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
                     b.Property<int?>("SortOrder")
                         .HasColumnType("int");
 
@@ -974,6 +1018,7 @@ namespace SBERP.HumanResources.Migrations
                             Code = "FINGERPRINT",
                             IsActive = true,
                             Name = "Fingerprint",
+                            NameAr = "بصمة الإصبع",
                             SortOrder = 1
                         },
                         new
@@ -982,6 +1027,7 @@ namespace SBERP.HumanResources.Migrations
                             Code = "FACE",
                             IsActive = true,
                             Name = "Face",
+                            NameAr = "بصمة الوجه",
                             SortOrder = 2
                         });
                 });
@@ -1004,6 +1050,10 @@ namespace SBERP.HumanResources.Migrations
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
 
+                    b.Property<string>("NameAr")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
                     b.Property<int?>("SortOrder")
                         .HasColumnType("int");
 
@@ -1022,6 +1072,7 @@ namespace SBERP.HumanResources.Migrations
                             Code = "A_POS",
                             IsActive = true,
                             Name = "A+",
+                            NameAr = "A+",
                             SortOrder = 1
                         },
                         new
@@ -1030,6 +1081,7 @@ namespace SBERP.HumanResources.Migrations
                             Code = "A_NEG",
                             IsActive = true,
                             Name = "A-",
+                            NameAr = "A-",
                             SortOrder = 2
                         },
                         new
@@ -1038,6 +1090,7 @@ namespace SBERP.HumanResources.Migrations
                             Code = "B_POS",
                             IsActive = true,
                             Name = "B+",
+                            NameAr = "B+",
                             SortOrder = 3
                         },
                         new
@@ -1046,6 +1099,7 @@ namespace SBERP.HumanResources.Migrations
                             Code = "B_NEG",
                             IsActive = true,
                             Name = "B-",
+                            NameAr = "B-",
                             SortOrder = 4
                         },
                         new
@@ -1054,6 +1108,7 @@ namespace SBERP.HumanResources.Migrations
                             Code = "AB_POS",
                             IsActive = true,
                             Name = "AB+",
+                            NameAr = "AB+",
                             SortOrder = 5
                         },
                         new
@@ -1062,6 +1117,7 @@ namespace SBERP.HumanResources.Migrations
                             Code = "AB_NEG",
                             IsActive = true,
                             Name = "AB-",
+                            NameAr = "AB-",
                             SortOrder = 6
                         },
                         new
@@ -1070,6 +1126,7 @@ namespace SBERP.HumanResources.Migrations
                             Code = "O_POS",
                             IsActive = true,
                             Name = "O+",
+                            NameAr = "O+",
                             SortOrder = 7
                         },
                         new
@@ -1078,6 +1135,7 @@ namespace SBERP.HumanResources.Migrations
                             Code = "O_NEG",
                             IsActive = true,
                             Name = "O-",
+                            NameAr = "O-",
                             SortOrder = 8
                         });
                 });
@@ -1129,6 +1187,10 @@ namespace SBERP.HumanResources.Migrations
 
                     b.Property<string>("Name")
                         .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<string>("NameAr")
                         .HasMaxLength(200)
                         .HasColumnType("nvarchar(200)");
 
@@ -1227,6 +1289,9 @@ namespace SBERP.HumanResources.Migrations
                         .HasColumnType("bit");
 
                     b.Property<string>("Name")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("NameAr")
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("PerformedUser")
@@ -1424,6 +1489,10 @@ namespace SBERP.HumanResources.Migrations
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
 
+                    b.Property<string>("NameAr")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
                     b.Property<int?>("SortOrder")
                         .HasColumnType("int");
 
@@ -1438,6 +1507,7 @@ namespace SBERP.HumanResources.Migrations
                             Code = "IT",
                             IsActive = true,
                             Name = "IT / Systems",
+                            NameAr = "تقنية المعلومات / الأنظمة",
                             SortOrder = 1
                         },
                         new
@@ -1446,6 +1516,7 @@ namespace SBERP.HumanResources.Migrations
                             Code = "FINANCE",
                             IsActive = true,
                             Name = "Finance / Accounts",
+                            NameAr = "المالية / الحسابات",
                             SortOrder = 2
                         },
                         new
@@ -1454,6 +1525,7 @@ namespace SBERP.HumanResources.Migrations
                             Code = "HR",
                             IsActive = true,
                             Name = "Human Resources",
+                            NameAr = "الموارد البشرية",
                             SortOrder = 3
                         },
                         new
@@ -1462,6 +1534,7 @@ namespace SBERP.HumanResources.Migrations
                             Code = "ADMIN",
                             IsActive = true,
                             Name = "Admin / Facilities",
+                            NameAr = "الإدارة / المرافق",
                             SortOrder = 4
                         },
                         new
@@ -1470,6 +1543,7 @@ namespace SBERP.HumanResources.Migrations
                             Code = "MANAGER",
                             IsActive = true,
                             Name = "Reporting Manager",
+                            NameAr = "المدير المباشر",
                             SortOrder = 5
                         });
                 });
@@ -1492,6 +1566,10 @@ namespace SBERP.HumanResources.Migrations
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
 
+                    b.Property<string>("NameAr")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
                     b.Property<int?>("SortOrder")
                         .HasColumnType("int");
 
@@ -1506,6 +1584,7 @@ namespace SBERP.HumanResources.Migrations
                             Code = "PENDING",
                             IsActive = true,
                             Name = "Pending",
+                            NameAr = "قيد الانتظار",
                             SortOrder = 1
                         },
                         new
@@ -1514,6 +1593,7 @@ namespace SBERP.HumanResources.Migrations
                             Code = "CLEARED",
                             IsActive = true,
                             Name = "Cleared",
+                            NameAr = "تم إخلاء الطرف",
                             SortOrder = 2
                         },
                         new
@@ -1522,6 +1602,7 @@ namespace SBERP.HumanResources.Migrations
                             Code = "BLOCKED",
                             IsActive = true,
                             Name = "Blocked",
+                            NameAr = "موقوف",
                             SortOrder = 3
                         });
                 });
@@ -1559,6 +1640,13 @@ namespace SBERP.HumanResources.Migrations
                         .HasMaxLength(10)
                         .HasColumnType("nvarchar(10)");
 
+                    b.Property<string>("DefaultLanguage")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(10)
+                        .HasColumnType("nvarchar(10)")
+                        .HasDefaultValue("en");
+
                     b.Property<string>("Email")
                         .HasMaxLength(200)
                         .HasColumnType("nvarchar(200)");
@@ -1573,11 +1661,19 @@ namespace SBERP.HumanResources.Migrations
                         .HasMaxLength(300)
                         .HasColumnType("nvarchar(300)");
 
+                    b.Property<string>("LegalNameAr")
+                        .HasMaxLength(300)
+                        .HasColumnType("nvarchar(300)");
+
                     b.Property<string>("LogoUrl")
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("Name")
                         .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<string>("NameAr")
                         .HasMaxLength(200)
                         .HasColumnType("nvarchar(200)");
 
@@ -1628,6 +1724,7 @@ namespace SBERP.HumanResources.Migrations
                             CreatedBy = "SYSTEM",
                             CreatedDate = new DateTime(2026, 1, 1, 10, 0, 0, 0, DateTimeKind.Utc),
                             CurrencyCode = "AED",
+                            DefaultLanguage = "en",
                             FinancialYearStartMonth = 1,
                             IsActive = true,
                             LegalName = "SBERP Default Company LLC",
@@ -1669,6 +1766,9 @@ namespace SBERP.HumanResources.Migrations
                     b.Property<string>("CurrencyCode")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<string>("DefaultLanguage")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<string>("Email")
                         .HasColumnType("nvarchar(max)");
 
@@ -1681,10 +1781,16 @@ namespace SBERP.HumanResources.Migrations
                     b.Property<string>("LegalName")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<string>("LegalNameAr")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<string>("LogoUrl")
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("Name")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("NameAr")
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("PerformedUser")
@@ -1733,10 +1839,16 @@ namespace SBERP.HumanResources.Migrations
                     b.Property<string>("Description")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<string>("DescriptionAr")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<bool?>("IsActive")
                         .HasColumnType("bit");
 
                     b.Property<string>("Name")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("NameAr")
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<int?>("SortOrder")
@@ -1859,6 +1971,9 @@ namespace SBERP.HumanResources.Migrations
                     b.Property<string>("Name")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<string>("NameAr")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<string>("PerformedUser")
                         .HasColumnType("nvarchar(max)");
 
@@ -1901,11 +2016,19 @@ namespace SBERP.HumanResources.Migrations
                         .HasMaxLength(300)
                         .HasColumnType("nvarchar(300)");
 
+                    b.Property<string>("DescriptionAr")
+                        .HasMaxLength(300)
+                        .HasColumnType("nvarchar(300)");
+
                     b.Property<bool?>("IsActive")
                         .HasColumnType("bit");
 
                     b.Property<string>("Name")
                         .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<string>("NameAr")
                         .HasMaxLength(200)
                         .HasColumnType("nvarchar(200)");
 
@@ -2011,6 +2134,9 @@ namespace SBERP.HumanResources.Migrations
                     b.Property<string>("Name")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<string>("NameAr")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<string>("PerformedUser")
                         .HasColumnType("nvarchar(max)");
 
@@ -2052,6 +2178,10 @@ namespace SBERP.HumanResources.Migrations
                         .HasMaxLength(500)
                         .HasColumnType("nvarchar(500)");
 
+                    b.Property<string>("DescriptionAr")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
                     b.Property<Guid?>("HeadEmployeeId")
                         .HasColumnType("uniqueidentifier");
 
@@ -2060,6 +2190,10 @@ namespace SBERP.HumanResources.Migrations
 
                     b.Property<string>("Name")
                         .IsRequired()
+                        .HasMaxLength(150)
+                        .HasColumnType("nvarchar(150)");
+
+                    b.Property<string>("NameAr")
                         .HasMaxLength(150)
                         .HasColumnType("nvarchar(150)");
 
@@ -2188,6 +2322,9 @@ namespace SBERP.HumanResources.Migrations
                     b.Property<string>("Description")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<string>("DescriptionAr")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<Guid?>("HeadEmployeeId")
                         .HasColumnType("uniqueidentifier");
 
@@ -2195,6 +2332,9 @@ namespace SBERP.HumanResources.Migrations
                         .HasColumnType("bit");
 
                     b.Property<string>("Name")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("NameAr")
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<Guid?>("ParentDepartmentId")
@@ -2234,6 +2374,10 @@ namespace SBERP.HumanResources.Migrations
                         .HasMaxLength(500)
                         .HasColumnType("nvarchar(500)");
 
+                    b.Property<string>("DescriptionAr")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
                     b.Property<int?>("Grade")
                         .HasColumnType("int");
 
@@ -2242,6 +2386,10 @@ namespace SBERP.HumanResources.Migrations
 
                     b.Property<string>("Name")
                         .IsRequired()
+                        .HasMaxLength(150)
+                        .HasColumnType("nvarchar(150)");
+
+                    b.Property<string>("NameAr")
                         .HasMaxLength(150)
                         .HasColumnType("nvarchar(150)");
 
@@ -2372,6 +2520,9 @@ namespace SBERP.HumanResources.Migrations
                     b.Property<string>("Description")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<string>("DescriptionAr")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<Guid>("DesignationId")
                         .HasColumnType("uniqueidentifier");
 
@@ -2382,6 +2533,9 @@ namespace SBERP.HumanResources.Migrations
                         .HasColumnType("bit");
 
                     b.Property<string>("Name")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("NameAr")
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("PerformedUser")
@@ -2466,7 +2620,15 @@ namespace SBERP.HumanResources.Migrations
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
 
+                    b.Property<string>("FirstNameAr")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
                     b.Property<string>("FullName")
+                        .HasMaxLength(300)
+                        .HasColumnType("nvarchar(300)");
+
+                    b.Property<string>("FullNameAr")
                         .HasMaxLength(300)
                         .HasColumnType("nvarchar(300)");
 
@@ -2483,10 +2645,18 @@ namespace SBERP.HumanResources.Migrations
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
 
+                    b.Property<string>("LastNameAr")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
                     b.Property<int?>("MaritalStatus")
                         .HasColumnType("int");
 
                     b.Property<string>("MiddleName")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("MiddleNameAr")
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
 
@@ -2544,6 +2714,10 @@ namespace SBERP.HumanResources.Migrations
                     b.Property<string>("SalaryCurrency")
                         .HasMaxLength(10)
                         .HasColumnType("nvarchar(10)");
+
+                    b.Property<string>("SearchText")
+                        .HasMaxLength(400)
+                        .HasColumnType("nvarchar(400)");
 
                     b.Property<string>("SignatureUrl")
                         .HasMaxLength(500)
@@ -3205,6 +3379,9 @@ namespace SBERP.HumanResources.Migrations
                     b.Property<string>("FullName")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<string>("FullNameAr")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<bool?>("IsActive")
                         .HasColumnType("bit");
 
@@ -3339,6 +3516,10 @@ namespace SBERP.HumanResources.Migrations
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
 
+                    b.Property<string>("NameAr")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
                     b.Property<int?>("SortOrder")
                         .HasColumnType("int");
 
@@ -3357,6 +3538,7 @@ namespace SBERP.HumanResources.Migrations
                             Code = "ACTIVE",
                             IsActive = true,
                             Name = "Active",
+                            NameAr = "نشط",
                             SortOrder = 1
                         },
                         new
@@ -3365,6 +3547,7 @@ namespace SBERP.HumanResources.Migrations
                             Code = "ON_LEAVE",
                             IsActive = true,
                             Name = "On Leave",
+                            NameAr = "في إجازة",
                             SortOrder = 2
                         },
                         new
@@ -3373,6 +3556,7 @@ namespace SBERP.HumanResources.Migrations
                             Code = "SUSPENDED",
                             IsActive = true,
                             Name = "Suspended",
+                            NameAr = "موقوف عن العمل",
                             SortOrder = 3
                         },
                         new
@@ -3381,6 +3565,7 @@ namespace SBERP.HumanResources.Migrations
                             Code = "RESIGNED",
                             IsActive = true,
                             Name = "Resigned",
+                            NameAr = "مستقيل",
                             SortOrder = 4
                         },
                         new
@@ -3389,6 +3574,7 @@ namespace SBERP.HumanResources.Migrations
                             Code = "TERMINATED",
                             IsActive = true,
                             Name = "Terminated",
+                            NameAr = "منتهية خدمته",
                             SortOrder = 5
                         },
                         new
@@ -3397,6 +3583,7 @@ namespace SBERP.HumanResources.Migrations
                             Code = "RETIRED",
                             IsActive = true,
                             Name = "Retired",
+                            NameAr = "متقاعد",
                             SortOrder = 6
                         });
                 });
@@ -3419,6 +3606,10 @@ namespace SBERP.HumanResources.Migrations
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
 
+                    b.Property<string>("NameAr")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
                     b.Property<int?>("SortOrder")
                         .HasColumnType("int");
 
@@ -3437,6 +3628,7 @@ namespace SBERP.HumanResources.Migrations
                             Code = "FULL_TIME",
                             IsActive = true,
                             Name = "Full Time",
+                            NameAr = "دوام كامل",
                             SortOrder = 1
                         },
                         new
@@ -3445,6 +3637,7 @@ namespace SBERP.HumanResources.Migrations
                             Code = "PART_TIME",
                             IsActive = true,
                             Name = "Part Time",
+                            NameAr = "دوام جزئي",
                             SortOrder = 2
                         },
                         new
@@ -3453,6 +3646,7 @@ namespace SBERP.HumanResources.Migrations
                             Code = "CONTRACT",
                             IsActive = true,
                             Name = "Contract",
+                            NameAr = "عقد",
                             SortOrder = 3
                         },
                         new
@@ -3461,6 +3655,7 @@ namespace SBERP.HumanResources.Migrations
                             Code = "INTERN",
                             IsActive = true,
                             Name = "Intern",
+                            NameAr = "متدرب",
                             SortOrder = 4
                         },
                         new
@@ -3469,6 +3664,7 @@ namespace SBERP.HumanResources.Migrations
                             Code = "CONSULTANT",
                             IsActive = true,
                             Name = "Consultant",
+                            NameAr = "مستشار",
                             SortOrder = 5
                         },
                         new
@@ -3477,6 +3673,7 @@ namespace SBERP.HumanResources.Migrations
                             Code = "PROBATION",
                             IsActive = true,
                             Name = "Probation",
+                            NameAr = "فترة تجربة",
                             SortOrder = 6
                         });
                 });
@@ -3599,6 +3796,10 @@ namespace SBERP.HumanResources.Migrations
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
 
+                    b.Property<string>("NameAr")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
                     b.Property<int?>("SortOrder")
                         .HasColumnType("int");
 
@@ -3617,6 +3818,7 @@ namespace SBERP.HumanResources.Migrations
                             Code = "MALE",
                             IsActive = true,
                             Name = "Male",
+                            NameAr = "ذكر",
                             SortOrder = 1
                         },
                         new
@@ -3625,6 +3827,7 @@ namespace SBERP.HumanResources.Migrations
                             Code = "FEMALE",
                             IsActive = true,
                             Name = "Female",
+                            NameAr = "أنثى",
                             SortOrder = 2
                         },
                         new
@@ -3633,6 +3836,7 @@ namespace SBERP.HumanResources.Migrations
                             Code = "OTHER",
                             IsActive = true,
                             Name = "Other",
+                            NameAr = "آخر",
                             SortOrder = 3
                         });
                 });
@@ -3792,6 +3996,10 @@ namespace SBERP.HumanResources.Migrations
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
 
+                    b.Property<string>("NameAr")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
                     b.Property<int?>("SortOrder")
                         .HasColumnType("int");
 
@@ -3806,6 +4014,7 @@ namespace SBERP.HumanResources.Migrations
                             Code = "DRAFT",
                             IsActive = true,
                             Name = "Draft",
+                            NameAr = "مسودة",
                             SortOrder = 1
                         },
                         new
@@ -3814,6 +4023,7 @@ namespace SBERP.HumanResources.Migrations
                             Code = "ACTIVE",
                             IsActive = true,
                             Name = "Active",
+                            NameAr = "نشط",
                             SortOrder = 2
                         },
                         new
@@ -3822,6 +4032,7 @@ namespace SBERP.HumanResources.Migrations
                             Code = "COMPLETED",
                             IsActive = true,
                             Name = "Completed",
+                            NameAr = "مكتمل",
                             SortOrder = 3
                         },
                         new
@@ -3830,6 +4041,7 @@ namespace SBERP.HumanResources.Migrations
                             Code = "CANCELLED",
                             IsActive = true,
                             Name = "Cancelled",
+                            NameAr = "ملغى",
                             SortOrder = 4
                         });
                 });
@@ -3951,7 +4163,7 @@ namespace SBERP.HumanResources.Migrations
                             RequireOfficeNetwork = true,
                             SickLeaveDays = 10,
                             TimeZoneId = "Asia/Dubai",
-                            WeeklyOffDays = "5,6"
+                            WeeklyOffDays = "0,6"
                         });
                 });
 
@@ -3981,11 +4193,19 @@ namespace SBERP.HumanResources.Migrations
                         .HasMaxLength(300)
                         .HasColumnType("nvarchar(300)");
 
+                    b.Property<string>("DescriptionAr")
+                        .HasMaxLength(300)
+                        .HasColumnType("nvarchar(300)");
+
                     b.Property<bool?>("IsActive")
                         .HasColumnType("bit");
 
                     b.Property<string>("Name")
                         .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<string>("NameAr")
                         .HasMaxLength(200)
                         .HasColumnType("nvarchar(200)");
 
@@ -4056,6 +4276,9 @@ namespace SBERP.HumanResources.Migrations
                     b.Property<string>("Name")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<string>("NameAr")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<string>("PerformedUser")
                         .HasColumnType("nvarchar(max)");
 
@@ -4105,6 +4328,10 @@ namespace SBERP.HumanResources.Migrations
 
                     b.Property<string>("Name")
                         .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<string>("NameAr")
                         .HasMaxLength(200)
                         .HasColumnType("nvarchar(200)");
 
@@ -4301,6 +4528,10 @@ namespace SBERP.HumanResources.Migrations
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
 
+                    b.Property<string>("NameAr")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
                     b.Property<int?>("SortOrder")
                         .HasColumnType("int");
 
@@ -4315,6 +4546,7 @@ namespace SBERP.HumanResources.Migrations
                             Code = "PUBLIC",
                             IsActive = true,
                             Name = "Public Holiday",
+                            NameAr = "عطلة رسمية",
                             SortOrder = 1
                         },
                         new
@@ -4323,6 +4555,7 @@ namespace SBERP.HumanResources.Migrations
                             Code = "RELIGIOUS",
                             IsActive = true,
                             Name = "Religious",
+                            NameAr = "دينية",
                             SortOrder = 2
                         },
                         new
@@ -4331,6 +4564,7 @@ namespace SBERP.HumanResources.Migrations
                             Code = "NATIONAL",
                             IsActive = true,
                             Name = "National",
+                            NameAr = "وطنية",
                             SortOrder = 3
                         },
                         new
@@ -4339,6 +4573,7 @@ namespace SBERP.HumanResources.Migrations
                             Code = "COMPANY",
                             IsActive = true,
                             Name = "Company Holiday",
+                            NameAr = "عطلة الشركة",
                             SortOrder = 4
                         },
                         new
@@ -4347,6 +4582,7 @@ namespace SBERP.HumanResources.Migrations
                             Code = "OPTIONAL",
                             IsActive = true,
                             Name = "Optional / Restricted",
+                            NameAr = "اختيارية / مقيدة",
                             SortOrder = 5
                         });
                 });
@@ -4483,6 +4719,10 @@ namespace SBERP.HumanResources.Migrations
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
 
+                    b.Property<string>("NameAr")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
                     b.Property<int?>("SortOrder")
                         .HasColumnType("int");
 
@@ -4497,6 +4737,7 @@ namespace SBERP.HumanResources.Migrations
                             Code = "INPERSON",
                             IsActive = true,
                             Name = "In Person",
+                            NameAr = "حضوري",
                             SortOrder = 1
                         },
                         new
@@ -4505,6 +4746,7 @@ namespace SBERP.HumanResources.Migrations
                             Code = "VIDEO",
                             IsActive = true,
                             Name = "Video Call",
+                            NameAr = "مكالمة فيديو",
                             SortOrder = 2
                         },
                         new
@@ -4513,6 +4755,7 @@ namespace SBERP.HumanResources.Migrations
                             Code = "PHONE",
                             IsActive = true,
                             Name = "Phone",
+                            NameAr = "هاتفي",
                             SortOrder = 3
                         },
                         new
@@ -4521,6 +4764,7 @@ namespace SBERP.HumanResources.Migrations
                             Code = "TEST",
                             IsActive = true,
                             Name = "Assessment Test",
+                            NameAr = "اختبار تقييم",
                             SortOrder = 4
                         });
                 });
@@ -4706,6 +4950,10 @@ namespace SBERP.HumanResources.Migrations
                         .HasMaxLength(300)
                         .HasColumnType("nvarchar(300)");
 
+                    b.Property<string>("DescriptionAr")
+                        .HasMaxLength(300)
+                        .HasColumnType("nvarchar(300)");
+
                     b.Property<string>("GradeCode")
                         .IsRequired()
                         .HasMaxLength(30)
@@ -4719,6 +4967,10 @@ namespace SBERP.HumanResources.Migrations
 
                     b.Property<string>("Name")
                         .IsRequired()
+                        .HasMaxLength(150)
+                        .HasColumnType("nvarchar(150)");
+
+                    b.Property<string>("NameAr")
                         .HasMaxLength(150)
                         .HasColumnType("nvarchar(150)");
 
@@ -4877,6 +5129,9 @@ namespace SBERP.HumanResources.Migrations
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<string>("Name")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("NameAr")
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("PerformedUser")
@@ -5182,6 +5437,10 @@ namespace SBERP.HumanResources.Migrations
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
 
+                    b.Property<string>("NameAr")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
                     b.Property<int?>("SortOrder")
                         .HasColumnType("int");
 
@@ -5196,6 +5455,7 @@ namespace SBERP.HumanResources.Migrations
                             Code = "DRAFT",
                             IsActive = true,
                             Name = "Draft",
+                            NameAr = "مسودة",
                             SortOrder = 1
                         },
                         new
@@ -5204,6 +5464,7 @@ namespace SBERP.HumanResources.Migrations
                             Code = "PUBLISHED",
                             IsActive = true,
                             Name = "Published",
+                            NameAr = "منشور",
                             SortOrder = 2
                         },
                         new
@@ -5212,6 +5473,7 @@ namespace SBERP.HumanResources.Migrations
                             Code = "PAUSED",
                             IsActive = true,
                             Name = "Paused",
+                            NameAr = "متوقف مؤقتًا",
                             SortOrder = 3
                         },
                         new
@@ -5220,6 +5482,7 @@ namespace SBERP.HumanResources.Migrations
                             Code = "CLOSED",
                             IsActive = true,
                             Name = "Closed",
+                            NameAr = "مغلق",
                             SortOrder = 4
                         },
                         new
@@ -5228,6 +5491,7 @@ namespace SBERP.HumanResources.Migrations
                             Code = "CANCELLED",
                             IsActive = true,
                             Name = "Cancelled",
+                            NameAr = "ملغى",
                             SortOrder = 5
                         });
                 });
@@ -5397,6 +5661,10 @@ namespace SBERP.HumanResources.Migrations
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
 
+                    b.Property<string>("NameAr")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
                     b.Property<int?>("SortOrder")
                         .HasColumnType("int");
 
@@ -5411,6 +5679,7 @@ namespace SBERP.HumanResources.Migrations
                             Code = "PENDING",
                             IsActive = true,
                             Name = "Pending",
+                            NameAr = "قيد الانتظار",
                             SortOrder = 1
                         },
                         new
@@ -5419,6 +5688,7 @@ namespace SBERP.HumanResources.Migrations
                             Code = "APPROVED",
                             IsActive = true,
                             Name = "Approved",
+                            NameAr = "معتمد",
                             SortOrder = 2
                         },
                         new
@@ -5427,6 +5697,7 @@ namespace SBERP.HumanResources.Migrations
                             Code = "REJECTED",
                             IsActive = true,
                             Name = "Rejected",
+                            NameAr = "مرفوض",
                             SortOrder = 3
                         },
                         new
@@ -5435,6 +5706,7 @@ namespace SBERP.HumanResources.Migrations
                             Code = "CANCELLED",
                             IsActive = true,
                             Name = "Cancelled",
+                            NameAr = "ملغى",
                             SortOrder = 4
                         },
                         new
@@ -5443,6 +5715,7 @@ namespace SBERP.HumanResources.Migrations
                             Code = "WITHDRAWN",
                             IsActive = true,
                             Name = "Withdrawn",
+                            NameAr = "مسحوب",
                             SortOrder = 5
                         });
                 });
@@ -5542,6 +5815,9 @@ namespace SBERP.HumanResources.Migrations
                         .HasColumnType("int");
 
                     b.Property<string>("Name")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("NameAr")
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("PolicyCode")
@@ -5681,6 +5957,10 @@ namespace SBERP.HumanResources.Migrations
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
 
+                    b.Property<string>("NameAr")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
                     b.Property<int?>("SortOrder")
                         .HasColumnType("int");
 
@@ -5695,6 +5975,7 @@ namespace SBERP.HumanResources.Migrations
                             Code = "GRANT",
                             IsActive = true,
                             Name = "Annual Grant",
+                            NameAr = "رصيد سنوي ممنوح",
                             SortOrder = 1
                         },
                         new
@@ -5703,6 +5984,7 @@ namespace SBERP.HumanResources.Migrations
                             Code = "ACCRUAL",
                             IsActive = true,
                             Name = "Monthly Accrual",
+                            NameAr = "استحقاق شهري",
                             SortOrder = 2
                         },
                         new
@@ -5711,6 +5993,7 @@ namespace SBERP.HumanResources.Migrations
                             Code = "CARRY_FORWARD",
                             IsActive = true,
                             Name = "Carry Forward",
+                            NameAr = "ترحيل الرصيد",
                             SortOrder = 3
                         },
                         new
@@ -5719,6 +6002,7 @@ namespace SBERP.HumanResources.Migrations
                             Code = "DEDUCTION",
                             IsActive = true,
                             Name = "Deduction (Approved Leave)",
+                            NameAr = "خصم (إجازة معتمدة)",
                             SortOrder = 4
                         },
                         new
@@ -5727,6 +6011,7 @@ namespace SBERP.HumanResources.Migrations
                             Code = "REVERSAL",
                             IsActive = true,
                             Name = "Reversal (Cancelled Leave)",
+                            NameAr = "عكس (إجازة ملغاة)",
                             SortOrder = 5
                         },
                         new
@@ -5735,6 +6020,7 @@ namespace SBERP.HumanResources.Migrations
                             Code = "ADJUSTMENT",
                             IsActive = true,
                             Name = "Manual Adjustment",
+                            NameAr = "تعديل يدوي",
                             SortOrder = 6
                         },
                         new
@@ -5743,6 +6029,7 @@ namespace SBERP.HumanResources.Migrations
                             Code = "ENCASHMENT",
                             IsActive = true,
                             Name = "Encashment",
+                            NameAr = "صرف بدل نقدي",
                             SortOrder = 7
                         });
                 });
@@ -5772,6 +6059,9 @@ namespace SBERP.HumanResources.Migrations
                     b.Property<string>("Description")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<string>("DescriptionAr")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<bool?>("IsActive")
                         .HasColumnType("bit");
 
@@ -5792,6 +6082,10 @@ namespace SBERP.HumanResources.Migrations
 
                     b.Property<string>("Name")
                         .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("NameAr")
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
 
@@ -5957,6 +6251,9 @@ namespace SBERP.HumanResources.Migrations
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<string>("Name")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("NameAr")
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("PerformedUser")
@@ -6151,6 +6448,10 @@ namespace SBERP.HumanResources.Migrations
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
 
+                    b.Property<string>("NameAr")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
                     b.Property<int?>("SortOrder")
                         .HasColumnType("int");
 
@@ -6165,6 +6466,7 @@ namespace SBERP.HumanResources.Migrations
                             Code = "ACTIVE",
                             IsActive = true,
                             Name = "Active",
+                            NameAr = "نشط",
                             SortOrder = 1
                         },
                         new
@@ -6173,6 +6475,7 @@ namespace SBERP.HumanResources.Migrations
                             Code = "CLOSED",
                             IsActive = true,
                             Name = "Closed",
+                            NameAr = "مغلق",
                             SortOrder = 2
                         },
                         new
@@ -6181,6 +6484,7 @@ namespace SBERP.HumanResources.Migrations
                             Code = "CANCELLED",
                             IsActive = true,
                             Name = "Cancelled",
+                            NameAr = "ملغى",
                             SortOrder = 3
                         });
                 });
@@ -6355,6 +6659,10 @@ namespace SBERP.HumanResources.Migrations
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
 
+                    b.Property<string>("NameAr")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
                     b.Property<int?>("SortOrder")
                         .HasColumnType("int");
 
@@ -6373,6 +6681,7 @@ namespace SBERP.HumanResources.Migrations
                             Code = "SINGLE",
                             IsActive = true,
                             Name = "Single",
+                            NameAr = "أعزب",
                             SortOrder = 1
                         },
                         new
@@ -6381,6 +6690,7 @@ namespace SBERP.HumanResources.Migrations
                             Code = "MARRIED",
                             IsActive = true,
                             Name = "Married",
+                            NameAr = "متزوج",
                             SortOrder = 2
                         },
                         new
@@ -6389,6 +6699,7 @@ namespace SBERP.HumanResources.Migrations
                             Code = "DIVORCED",
                             IsActive = true,
                             Name = "Divorced",
+                            NameAr = "مطلق",
                             SortOrder = 3
                         },
                         new
@@ -6397,6 +6708,7 @@ namespace SBERP.HumanResources.Migrations
                             Code = "WIDOWED",
                             IsActive = true,
                             Name = "Widowed",
+                            NameAr = "أرمل",
                             SortOrder = 4
                         },
                         new
@@ -6405,6 +6717,7 @@ namespace SBERP.HumanResources.Migrations
                             Code = "SEPARATED",
                             IsActive = true,
                             Name = "Separated",
+                            NameAr = "منفصل",
                             SortOrder = 5
                         });
                 });
@@ -6427,6 +6740,10 @@ namespace SBERP.HumanResources.Migrations
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
 
+                    b.Property<string>("NameAr")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
                     b.Property<int?>("SortOrder")
                         .HasColumnType("int");
 
@@ -6441,6 +6758,7 @@ namespace SBERP.HumanResources.Migrations
                             Code = "DRAFT",
                             IsActive = true,
                             Name = "Draft",
+                            NameAr = "مسودة",
                             SortOrder = 1
                         },
                         new
@@ -6449,6 +6767,7 @@ namespace SBERP.HumanResources.Migrations
                             Code = "ISSUED",
                             IsActive = true,
                             Name = "Issued",
+                            NameAr = "صادر",
                             SortOrder = 2
                         },
                         new
@@ -6457,6 +6776,7 @@ namespace SBERP.HumanResources.Migrations
                             Code = "ACCEPTED",
                             IsActive = true,
                             Name = "Accepted",
+                            NameAr = "مقبول",
                             SortOrder = 3
                         },
                         new
@@ -6465,6 +6785,7 @@ namespace SBERP.HumanResources.Migrations
                             Code = "DECLINED",
                             IsActive = true,
                             Name = "Declined",
+                            NameAr = "مرفوض",
                             SortOrder = 4
                         },
                         new
@@ -6473,6 +6794,7 @@ namespace SBERP.HumanResources.Migrations
                             Code = "EXPIRED",
                             IsActive = true,
                             Name = "Expired",
+                            NameAr = "منتهي الصلاحية",
                             SortOrder = 5
                         },
                         new
@@ -6481,6 +6803,7 @@ namespace SBERP.HumanResources.Migrations
                             Code = "WITHDRAWN",
                             IsActive = true,
                             Name = "Withdrawn",
+                            NameAr = "مسحوب",
                             SortOrder = 6
                         });
                 });
@@ -6635,6 +6958,10 @@ namespace SBERP.HumanResources.Migrations
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
 
+                    b.Property<string>("NameAr")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
                     b.Property<int?>("SortOrder")
                         .HasColumnType("int");
 
@@ -6649,6 +6976,7 @@ namespace SBERP.HumanResources.Migrations
                             Code = "INITIATED",
                             IsActive = true,
                             Name = "Initiated",
+                            NameAr = "بدأت",
                             SortOrder = 1
                         },
                         new
@@ -6657,6 +6985,7 @@ namespace SBERP.HumanResources.Migrations
                             Code = "INPROGRESS",
                             IsActive = true,
                             Name = "In Progress",
+                            NameAr = "قيد التنفيذ",
                             SortOrder = 2
                         },
                         new
@@ -6665,6 +6994,7 @@ namespace SBERP.HumanResources.Migrations
                             Code = "COMPLETED",
                             IsActive = true,
                             Name = "Completed",
+                            NameAr = "مكتمل",
                             SortOrder = 3
                         },
                         new
@@ -6673,6 +7003,7 @@ namespace SBERP.HumanResources.Migrations
                             Code = "CANCELLED",
                             IsActive = true,
                             Name = "Cancelled",
+                            NameAr = "ملغى",
                             SortOrder = 4
                         });
                 });
@@ -6752,6 +7083,10 @@ namespace SBERP.HumanResources.Migrations
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
 
+                    b.Property<string>("NameAr")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
                     b.Property<int?>("SortOrder")
                         .HasColumnType("int");
 
@@ -6766,6 +7101,7 @@ namespace SBERP.HumanResources.Migrations
                             Code = "PENDING",
                             IsActive = true,
                             Name = "Pending",
+                            NameAr = "قيد الانتظار",
                             SortOrder = 1
                         },
                         new
@@ -6774,6 +7110,7 @@ namespace SBERP.HumanResources.Migrations
                             Code = "INPROGRESS",
                             IsActive = true,
                             Name = "In Progress",
+                            NameAr = "قيد التنفيذ",
                             SortOrder = 2
                         },
                         new
@@ -6782,6 +7119,7 @@ namespace SBERP.HumanResources.Migrations
                             Code = "DONE",
                             IsActive = true,
                             Name = "Done",
+                            NameAr = "منجز",
                             SortOrder = 3
                         },
                         new
@@ -6790,6 +7128,7 @@ namespace SBERP.HumanResources.Migrations
                             Code = "NA",
                             IsActive = true,
                             Name = "Not Applicable",
+                            NameAr = "غير منطبق",
                             SortOrder = 4
                         });
                 });
@@ -6939,6 +7278,10 @@ namespace SBERP.HumanResources.Migrations
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
 
+                    b.Property<string>("NameAr")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
                     b.Property<int?>("SortOrder")
                         .HasColumnType("int");
 
@@ -6953,6 +7296,7 @@ namespace SBERP.HumanResources.Migrations
                             Code = "PENDING",
                             IsActive = true,
                             Name = "Pending",
+                            NameAr = "قيد الانتظار",
                             SortOrder = 1
                         },
                         new
@@ -6961,6 +7305,7 @@ namespace SBERP.HumanResources.Migrations
                             Code = "APPROVED",
                             IsActive = true,
                             Name = "Approved",
+                            NameAr = "معتمد",
                             SortOrder = 2
                         },
                         new
@@ -6969,6 +7314,7 @@ namespace SBERP.HumanResources.Migrations
                             Code = "REJECTED",
                             IsActive = true,
                             Name = "Rejected",
+                            NameAr = "مرفوض",
                             SortOrder = 3
                         },
                         new
@@ -6977,6 +7323,7 @@ namespace SBERP.HumanResources.Migrations
                             Code = "CANCELLED",
                             IsActive = true,
                             Name = "Cancelled",
+                            NameAr = "ملغى",
                             SortOrder = 4
                         });
                 });
@@ -7011,6 +7358,9 @@ namespace SBERP.HumanResources.Migrations
                     b.Property<string>("Description")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<string>("DescriptionAr")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<bool?>("IsActive")
                         .HasColumnType("bit");
 
@@ -7021,6 +7371,9 @@ namespace SBERP.HumanResources.Migrations
                         .HasColumnType("bit");
 
                     b.Property<string>("Name")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("NameAr")
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<int?>("SortOrder")
@@ -7176,6 +7529,9 @@ namespace SBERP.HumanResources.Migrations
                     b.Property<string>("Name")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<string>("NameAr")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<Guid>("PayComponentId")
                         .HasColumnType("uniqueidentifier");
 
@@ -7211,6 +7567,10 @@ namespace SBERP.HumanResources.Migrations
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
 
+                    b.Property<string>("NameAr")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
                     b.Property<int?>("SortOrder")
                         .HasColumnType("int");
 
@@ -7225,6 +7585,7 @@ namespace SBERP.HumanResources.Migrations
                             Code = "EARNING",
                             IsActive = true,
                             Name = "Earning",
+                            NameAr = "استحقاق",
                             SortOrder = 1
                         },
                         new
@@ -7233,6 +7594,7 @@ namespace SBERP.HumanResources.Migrations
                             Code = "DEDUCTION",
                             IsActive = true,
                             Name = "Deduction",
+                            NameAr = "استقطاع",
                             SortOrder = 2
                         });
                 });
@@ -7397,6 +7759,10 @@ namespace SBERP.HumanResources.Migrations
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
 
+                    b.Property<string>("NameAr")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
                     b.Property<int?>("SortOrder")
                         .HasColumnType("int");
 
@@ -7411,6 +7777,7 @@ namespace SBERP.HumanResources.Migrations
                             Code = "DRAFT",
                             IsActive = true,
                             Name = "Draft",
+                            NameAr = "مسودة",
                             SortOrder = 1
                         },
                         new
@@ -7419,6 +7786,7 @@ namespace SBERP.HumanResources.Migrations
                             Code = "PROCESSED",
                             IsActive = true,
                             Name = "Processed",
+                            NameAr = "تمت المعالجة",
                             SortOrder = 2
                         },
                         new
@@ -7427,6 +7795,7 @@ namespace SBERP.HumanResources.Migrations
                             Code = "APPROVED",
                             IsActive = true,
                             Name = "Approved",
+                            NameAr = "معتمد",
                             SortOrder = 3
                         },
                         new
@@ -7435,6 +7804,7 @@ namespace SBERP.HumanResources.Migrations
                             Code = "PAID",
                             IsActive = true,
                             Name = "Paid",
+                            NameAr = "مدفوع",
                             SortOrder = 4
                         },
                         new
@@ -7443,6 +7813,7 @@ namespace SBERP.HumanResources.Migrations
                             Code = "CANCELLED",
                             IsActive = true,
                             Name = "Cancelled",
+                            NameAr = "ملغى",
                             SortOrder = 5
                         });
                 });
@@ -7576,6 +7947,10 @@ namespace SBERP.HumanResources.Migrations
                         .HasMaxLength(500)
                         .HasColumnType("nvarchar(500)");
 
+                    b.Property<string>("DescriptionAr")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
                     b.Property<Guid?>("DesignationId")
                         .HasColumnType("uniqueidentifier");
 
@@ -7627,6 +8002,10 @@ namespace SBERP.HumanResources.Migrations
 
                     b.Property<string>("Title")
                         .IsRequired()
+                        .HasMaxLength(150)
+                        .HasColumnType("nvarchar(150)");
+
+                    b.Property<string>("TitleAr")
                         .HasMaxLength(150)
                         .HasColumnType("nvarchar(150)");
 
@@ -7881,6 +8260,9 @@ namespace SBERP.HumanResources.Migrations
                     b.Property<string>("Title")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<string>("TitleAr")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<string>("UpdatedBy")
                         .HasColumnType("nvarchar(max)");
 
@@ -7910,6 +8292,10 @@ namespace SBERP.HumanResources.Migrations
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
 
+                    b.Property<string>("NameAr")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
                     b.Property<int?>("SortOrder")
                         .HasColumnType("int");
 
@@ -7924,6 +8310,7 @@ namespace SBERP.HumanResources.Migrations
                             Code = "DRAFT",
                             IsActive = true,
                             Name = "Draft",
+                            NameAr = "مسودة",
                             SortOrder = 1
                         },
                         new
@@ -7932,6 +8319,7 @@ namespace SBERP.HumanResources.Migrations
                             Code = "OPEN",
                             IsActive = true,
                             Name = "Open",
+                            NameAr = "شاغرة",
                             SortOrder = 2
                         },
                         new
@@ -7940,6 +8328,7 @@ namespace SBERP.HumanResources.Migrations
                             Code = "FILLED",
                             IsActive = true,
                             Name = "Filled",
+                            NameAr = "مشغولة",
                             SortOrder = 3
                         },
                         new
@@ -7948,6 +8337,7 @@ namespace SBERP.HumanResources.Migrations
                             Code = "ON_HOLD",
                             IsActive = true,
                             Name = "On Hold",
+                            NameAr = "معلقة",
                             SortOrder = 4
                         },
                         new
@@ -7956,6 +8346,7 @@ namespace SBERP.HumanResources.Migrations
                             Code = "CLOSED",
                             IsActive = true,
                             Name = "Closed",
+                            NameAr = "مغلقة",
                             SortOrder = 5
                         });
                 });
@@ -7978,6 +8369,10 @@ namespace SBERP.HumanResources.Migrations
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
 
+                    b.Property<string>("NameAr")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
                     b.Property<int?>("SortOrder")
                         .HasColumnType("int");
 
@@ -7992,6 +8387,7 @@ namespace SBERP.HumanResources.Migrations
                             Code = "MOBILE",
                             IsActive = true,
                             Name = "Mobile App",
+                            NameAr = "تطبيق الجوال",
                             SortOrder = 1
                         },
                         new
@@ -8000,6 +8396,7 @@ namespace SBERP.HumanResources.Migrations
                             Code = "TERMINAL",
                             IsActive = true,
                             Name = "Door Terminal",
+                            NameAr = "جهاز الباب",
                             SortOrder = 2
                         },
                         new
@@ -8008,6 +8405,7 @@ namespace SBERP.HumanResources.Migrations
                             Code = "MANUAL",
                             IsActive = true,
                             Name = "Manual",
+                            NameAr = "يدوي",
                             SortOrder = 3
                         });
                 });
@@ -8030,6 +8428,10 @@ namespace SBERP.HumanResources.Migrations
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
 
+                    b.Property<string>("NameAr")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
                     b.Property<int?>("SortOrder")
                         .HasColumnType("int");
 
@@ -8044,6 +8446,7 @@ namespace SBERP.HumanResources.Migrations
                             Code = "ACCEPTED",
                             IsActive = true,
                             Name = "Accepted",
+                            NameAr = "مقبول",
                             SortOrder = 1
                         },
                         new
@@ -8052,6 +8455,7 @@ namespace SBERP.HumanResources.Migrations
                             Code = "DUPLICATE",
                             IsActive = true,
                             Name = "Duplicate",
+                            NameAr = "مكرر",
                             SortOrder = 2
                         },
                         new
@@ -8060,6 +8464,7 @@ namespace SBERP.HumanResources.Migrations
                             Code = "REJECTED",
                             IsActive = true,
                             Name = "Rejected",
+                            NameAr = "مرفوض",
                             SortOrder = 3
                         });
                 });
@@ -8082,6 +8487,10 @@ namespace SBERP.HumanResources.Migrations
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
 
+                    b.Property<string>("NameAr")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
                     b.Property<int?>("SortOrder")
                         .HasColumnType("int");
 
@@ -8096,6 +8505,7 @@ namespace SBERP.HumanResources.Migrations
                             Code = "GOAL",
                             IsActive = true,
                             Name = "Goal",
+                            NameAr = "هدف",
                             SortOrder = 1
                         },
                         new
@@ -8104,6 +8514,7 @@ namespace SBERP.HumanResources.Migrations
                             Code = "COMPETENCY",
                             IsActive = true,
                             Name = "Competency",
+                            NameAr = "جدارة",
                             SortOrder = 2
                         });
                 });
@@ -8126,6 +8537,10 @@ namespace SBERP.HumanResources.Migrations
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
 
+                    b.Property<string>("NameAr")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
                     b.Property<int?>("SortOrder")
                         .HasColumnType("int");
 
@@ -8140,6 +8555,7 @@ namespace SBERP.HumanResources.Migrations
                             Code = "PENDING",
                             IsActive = true,
                             Name = "Pending",
+                            NameAr = "قيد الانتظار",
                             SortOrder = 1
                         },
                         new
@@ -8148,6 +8564,7 @@ namespace SBERP.HumanResources.Migrations
                             Code = "APPROVED",
                             IsActive = true,
                             Name = "Approved",
+                            NameAr = "معتمد",
                             SortOrder = 2
                         },
                         new
@@ -8156,6 +8573,7 @@ namespace SBERP.HumanResources.Migrations
                             Code = "REJECTED",
                             IsActive = true,
                             Name = "Rejected",
+                            NameAr = "مرفوض",
                             SortOrder = 3
                         },
                         new
@@ -8164,6 +8582,7 @@ namespace SBERP.HumanResources.Migrations
                             Code = "CANCELLED",
                             IsActive = true,
                             Name = "Cancelled",
+                            NameAr = "ملغى",
                             SortOrder = 4
                         });
                 });
@@ -8186,6 +8605,10 @@ namespace SBERP.HumanResources.Migrations
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
 
+                    b.Property<string>("NameAr")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
                     b.Property<int?>("SortOrder")
                         .HasColumnType("int");
 
@@ -8200,6 +8623,7 @@ namespace SBERP.HumanResources.Migrations
                             Code = "MISSED_IN",
                             IsActive = true,
                             Name = "Missed Check-In",
+                            NameAr = "عدم تسجيل الحضور",
                             SortOrder = 1
                         },
                         new
@@ -8208,6 +8632,7 @@ namespace SBERP.HumanResources.Migrations
                             Code = "MISSED_OUT",
                             IsActive = true,
                             Name = "Missed Check-Out",
+                            NameAr = "عدم تسجيل الانصراف",
                             SortOrder = 2
                         },
                         new
@@ -8216,6 +8641,7 @@ namespace SBERP.HumanResources.Migrations
                             Code = "WRONG_TIME",
                             IsActive = true,
                             Name = "Wrong Punch Time",
+                            NameAr = "وقت بصمة خاطئ",
                             SortOrder = 3
                         },
                         new
@@ -8224,6 +8650,7 @@ namespace SBERP.HumanResources.Migrations
                             Code = "FORGOT",
                             IsActive = true,
                             Name = "Forgot to Punch",
+                            NameAr = "نسيان التسجيل",
                             SortOrder = 4
                         },
                         new
@@ -8232,6 +8659,7 @@ namespace SBERP.HumanResources.Migrations
                             Code = "ON_DUTY",
                             IsActive = true,
                             Name = "On Duty / Field Work",
+                            NameAr = "مهمة عمل / عمل ميداني",
                             SortOrder = 5
                         });
                 });
@@ -8254,6 +8682,10 @@ namespace SBERP.HumanResources.Migrations
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
 
+                    b.Property<string>("NameAr")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
                     b.Property<int?>("SortOrder")
                         .HasColumnType("int");
 
@@ -8268,6 +8700,7 @@ namespace SBERP.HumanResources.Migrations
                             Code = "DRAFT",
                             IsActive = true,
                             Name = "Draft",
+                            NameAr = "مسودة",
                             SortOrder = 1
                         },
                         new
@@ -8276,6 +8709,7 @@ namespace SBERP.HumanResources.Migrations
                             Code = "PENDING",
                             IsActive = true,
                             Name = "Pending Approval",
+                            NameAr = "بانتظار الاعتماد",
                             SortOrder = 2
                         },
                         new
@@ -8284,6 +8718,7 @@ namespace SBERP.HumanResources.Migrations
                             Code = "APPROVED",
                             IsActive = true,
                             Name = "Approved",
+                            NameAr = "معتمد",
                             SortOrder = 3
                         },
                         new
@@ -8292,6 +8727,7 @@ namespace SBERP.HumanResources.Migrations
                             Code = "REJECTED",
                             IsActive = true,
                             Name = "Rejected",
+                            NameAr = "مرفوض",
                             SortOrder = 4
                         },
                         new
@@ -8300,6 +8736,7 @@ namespace SBERP.HumanResources.Migrations
                             Code = "ONHOLD",
                             IsActive = true,
                             Name = "On Hold",
+                            NameAr = "معلق",
                             SortOrder = 5
                         },
                         new
@@ -8308,6 +8745,7 @@ namespace SBERP.HumanResources.Migrations
                             Code = "CLOSED",
                             IsActive = true,
                             Name = "Closed",
+                            NameAr = "مغلق",
                             SortOrder = 6
                         },
                         new
@@ -8316,6 +8754,7 @@ namespace SBERP.HumanResources.Migrations
                             Code = "FILLED",
                             IsActive = true,
                             Name = "Filled",
+                            NameAr = "تم شغل الوظيفة",
                             SortOrder = 7
                         });
                 });
@@ -8530,6 +8969,10 @@ namespace SBERP.HumanResources.Migrations
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
 
+                    b.Property<string>("NameAr")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
                     b.Property<int?>("SortOrder")
                         .HasColumnType("int");
 
@@ -8544,6 +8987,7 @@ namespace SBERP.HumanResources.Migrations
                             Code = "NOT_STARTED",
                             IsActive = true,
                             Name = "Not Started",
+                            NameAr = "لم يبدأ",
                             SortOrder = 1
                         },
                         new
@@ -8552,6 +8996,7 @@ namespace SBERP.HumanResources.Migrations
                             Code = "SELF_ASSESSMENT",
                             IsActive = true,
                             Name = "Self Assessment",
+                            NameAr = "التقييم الذاتي",
                             SortOrder = 2
                         },
                         new
@@ -8560,6 +9005,7 @@ namespace SBERP.HumanResources.Migrations
                             Code = "MANAGER_REVIEW",
                             IsActive = true,
                             Name = "Manager Review",
+                            NameAr = "تقييم المدير",
                             SortOrder = 3
                         },
                         new
@@ -8568,6 +9014,7 @@ namespace SBERP.HumanResources.Migrations
                             Code = "COMPLETED",
                             IsActive = true,
                             Name = "Completed",
+                            NameAr = "مكتمل",
                             SortOrder = 4
                         },
                         new
@@ -8576,6 +9023,7 @@ namespace SBERP.HumanResources.Migrations
                             Code = "ACKNOWLEDGED",
                             IsActive = true,
                             Name = "Acknowledged",
+                            NameAr = "تم الاطلاع",
                             SortOrder = 5
                         });
                 });
@@ -8986,6 +9434,10 @@ namespace SBERP.HumanResources.Migrations
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
 
+                    b.Property<string>("NameAr")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
                     b.Property<int?>("SortOrder")
                         .HasColumnType("int");
 
@@ -9000,6 +9452,7 @@ namespace SBERP.HumanResources.Migrations
                             Code = "DRAFT",
                             IsActive = true,
                             Name = "Draft",
+                            NameAr = "مسودة",
                             SortOrder = 1
                         },
                         new
@@ -9008,6 +9461,7 @@ namespace SBERP.HumanResources.Migrations
                             Code = "PENDING",
                             IsActive = true,
                             Name = "Pending Approval",
+                            NameAr = "بانتظار الاعتماد",
                             SortOrder = 2
                         },
                         new
@@ -9016,6 +9470,7 @@ namespace SBERP.HumanResources.Migrations
                             Code = "APPROVED",
                             IsActive = true,
                             Name = "Approved",
+                            NameAr = "معتمد",
                             SortOrder = 3
                         },
                         new
@@ -9024,6 +9479,7 @@ namespace SBERP.HumanResources.Migrations
                             Code = "IN_CLEARANCE",
                             IsActive = true,
                             Name = "In Clearance",
+                            NameAr = "قيد إخلاء الطرف",
                             SortOrder = 4
                         },
                         new
@@ -9032,6 +9488,7 @@ namespace SBERP.HumanResources.Migrations
                             Code = "SETTLED",
                             IsActive = true,
                             Name = "Settled",
+                            NameAr = "تمت التسوية",
                             SortOrder = 5
                         },
                         new
@@ -9040,6 +9497,7 @@ namespace SBERP.HumanResources.Migrations
                             Code = "COMPLETED",
                             IsActive = true,
                             Name = "Completed",
+                            NameAr = "مكتمل",
                             SortOrder = 6
                         },
                         new
@@ -9048,6 +9506,7 @@ namespace SBERP.HumanResources.Migrations
                             Code = "CANCELLED",
                             IsActive = true,
                             Name = "Cancelled",
+                            NameAr = "ملغى",
                             SortOrder = 7
                         });
                 });
@@ -9070,6 +9529,10 @@ namespace SBERP.HumanResources.Migrations
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
 
+                    b.Property<string>("NameAr")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
                     b.Property<int?>("SortOrder")
                         .HasColumnType("int");
 
@@ -9084,6 +9547,7 @@ namespace SBERP.HumanResources.Migrations
                             Code = "RESIGNATION",
                             IsActive = true,
                             Name = "Resignation",
+                            NameAr = "استقالة",
                             SortOrder = 1
                         },
                         new
@@ -9092,6 +9556,7 @@ namespace SBERP.HumanResources.Migrations
                             Code = "TERMINATION",
                             IsActive = true,
                             Name = "Termination",
+                            NameAr = "إنهاء خدمة",
                             SortOrder = 2
                         },
                         new
@@ -9100,6 +9565,7 @@ namespace SBERP.HumanResources.Migrations
                             Code = "RETIREMENT",
                             IsActive = true,
                             Name = "Retirement",
+                            NameAr = "تقاعد",
                             SortOrder = 3
                         },
                         new
@@ -9108,6 +9574,7 @@ namespace SBERP.HumanResources.Migrations
                             Code = "END_OF_CONTRACT",
                             IsActive = true,
                             Name = "End of Contract",
+                            NameAr = "انتهاء العقد",
                             SortOrder = 4
                         },
                         new
@@ -9116,6 +9583,7 @@ namespace SBERP.HumanResources.Migrations
                             Code = "DEATH",
                             IsActive = true,
                             Name = "Death",
+                            NameAr = "وفاة",
                             SortOrder = 5
                         });
                 });
@@ -9136,6 +9604,9 @@ namespace SBERP.HumanResources.Migrations
                         .HasColumnType("datetime2");
 
                     b.Property<string>("Description")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("DescriptionAr")
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<TimeSpan>("EndTime")
@@ -9163,6 +9634,10 @@ namespace SBERP.HumanResources.Migrations
 
                     b.Property<string>("Name")
                         .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("NameAr")
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
 
@@ -9207,7 +9682,7 @@ namespace SBERP.HumanResources.Migrations
                             BreakMinutes = 60,
                             CreatedBy = "C047D662-9F0E-4358-B323-15EC3081312C",
                             CreatedDate = new DateTime(2026, 1, 1, 10, 0, 0, 0, DateTimeKind.Utc),
-                            Description = "UAE standard office hours, Fri–Sat weekend",
+                            Description = "UAE standard office hours, Sat–Sun weekend",
                             EndTime = new TimeSpan(0, 17, 30, 0, 0),
                             FullDayHours = 8m,
                             GraceInMinutes = 15,
@@ -9218,7 +9693,7 @@ namespace SBERP.HumanResources.Migrations
                             Name = "General Shift",
                             ShiftCode = "SH-0001",
                             StartTime = new TimeSpan(0, 8, 30, 0, 0),
-                            WeekOffDays = "5,6"
+                            WeekOffDays = "0,6"
                         },
                         new
                         {
@@ -9237,7 +9712,7 @@ namespace SBERP.HumanResources.Migrations
                             Name = "Ramadan Shift",
                             ShiftCode = "SH-0002",
                             StartTime = new TimeSpan(0, 9, 0, 0, 0),
-                            WeekOffDays = "5,6"
+                            WeekOffDays = "0,6"
                         },
                         new
                         {
@@ -9282,6 +9757,9 @@ namespace SBERP.HumanResources.Migrations
                         .HasColumnType("bit");
 
                     b.Property<string>("Name")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("NameAr")
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("PerformedUser")

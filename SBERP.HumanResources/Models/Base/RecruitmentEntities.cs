@@ -26,6 +26,7 @@ namespace SBERP.HumanResources.Models.Base
         [Key] public Guid Id { get; set; }
         public string? PositionCode { get; set; }
         public string? Title { get; set; }
+        [MaxLength(150)] public string? TitleAr { get; set; }
         public Guid? DesignationId { get; set; }
         public Guid? DepartmentId { get; set; }
         public Guid? CompanyId { get; set; }
@@ -45,6 +46,7 @@ namespace SBERP.HumanResources.Models.Base
         public DateTime? EffectiveFrom { get; set; }
         public DateTime? EffectiveTo { get; set; }
         public string? Description { get; set; }
+        [MaxLength(500)] public string? DescriptionAr { get; set; }
         public string? CreatedBy { get; set; }
         public DateTime? CreatedDate { get; set; }
         public string? UpdatedBy { get; set; }
@@ -61,6 +63,7 @@ namespace SBERP.HumanResources.Models.Base
         public Guid PositionId { get; set; }
         public string? PositionCode { get; set; }
         public string? Title { get; set; }
+        public string? TitleAr { get; set; }
         public Guid? DesignationId { get; set; }
         public Guid? DepartmentId { get; set; }
         public int? BudgetedHeadcount { get; set; }

@@ -8,6 +8,7 @@ namespace SBERP.Security.Models.Base
         [Key]
         public Guid Id { get; set; }
         public string? Name { get; set; }
+        [MaxLength(100)] public string? NameAr { get; set; }   // Arabic menu label; Name is the fallback
         public bool? IsHeader { get; set; }
         public bool? IsModule { get; set; }
         public bool IsSubModule { get; set; }

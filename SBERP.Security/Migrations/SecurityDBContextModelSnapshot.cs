@@ -228,6 +228,10 @@ namespace SBERP.Security.Migrations
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
 
+                    b.Property<string>("NameAr")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
                     b.Property<Guid?>("ParentId")
                         .HasColumnType("uniqueidentifier")
                         .HasColumnName("ParentId");
@@ -283,6 +287,7 @@ namespace SBERP.Security.Migrations
                             IsRouteLink = false,
                             IsSubModule = false,
                             Name = "Home",
+                            NameAr = "الرئيسية",
                             Remark = "Header",
                             RouteLink = "",
                             RouteLinkClass = "",
@@ -303,6 +308,7 @@ namespace SBERP.Security.Migrations
                             IsRouteLink = true,
                             IsSubModule = false,
                             Name = "Dashboard",
+                            NameAr = "لوحة التحكم",
                             ParentId = new Guid("db0085b7-695d-4751-a190-6c52e3bb44f1"),
                             Remark = "Navigation Item",
                             RouteLink = "/business/home",
@@ -324,6 +330,7 @@ namespace SBERP.Security.Migrations
                             IsRouteLink = false,
                             IsSubModule = false,
                             Name = "Business",
+                            NameAr = "الأعمال",
                             Remark = "Header",
                             RouteLink = "",
                             RouteLinkClass = "",
@@ -345,6 +352,7 @@ namespace SBERP.Security.Migrations
                             IsRouteLink = false,
                             IsSubModule = false,
                             Name = "Security",
+                            NameAr = "الأمان",
                             ParentId = new Guid("f0f0183b-7f60-4eb4-97d8-d2c15a4ae62c"),
                             Remark = "Navigation Item",
                             RouteLink = "",
@@ -366,6 +374,7 @@ namespace SBERP.Security.Migrations
                             IsRouteLink = true,
                             IsSubModule = false,
                             Name = "User Role",
+                            NameAr = "دور المستخدم",
                             ParentId = new Guid("c15215c8-32ca-4182-9510-b57419708a80"),
                             Remark = "Navigation Item",
                             RouteLink = "/business/security/appuserrole",
@@ -387,6 +396,7 @@ namespace SBERP.Security.Migrations
                             IsRouteLink = true,
                             IsSubModule = false,
                             Name = "User Menu",
+                            NameAr = "قائمة المستخدم",
                             ParentId = new Guid("c15215c8-32ca-4182-9510-b57419708a80"),
                             Remark = "Navigation Item",
                             RouteLink = "/business/security/appusermenu",
@@ -408,6 +418,7 @@ namespace SBERP.Security.Migrations
                             IsRouteLink = true,
                             IsSubModule = false,
                             Name = "User Role Menu",
+                            NameAr = "قوائم دور المستخدم",
                             ParentId = new Guid("c15215c8-32ca-4182-9510-b57419708a80"),
                             Remark = "Navigation Item",
                             RouteLink = "/business/security/appuserrolemenu",
@@ -429,6 +440,7 @@ namespace SBERP.Security.Migrations
                             IsRouteLink = true,
                             IsSubModule = false,
                             Name = "User Profile",
+                            NameAr = "ملف المستخدم",
                             ParentId = new Guid("c15215c8-32ca-4182-9510-b57419708a80"),
                             Remark = "Navigation Item",
                             RouteLink = "/business/security/appuserprofile",
@@ -450,6 +462,7 @@ namespace SBERP.Security.Migrations
                             IsRouteLink = false,
                             IsSubModule = false,
                             Name = "Settings",
+                            NameAr = "الإعدادات",
                             Remark = "Header",
                             RouteLink = "",
                             RouteLinkClass = "",
@@ -470,6 +483,7 @@ namespace SBERP.Security.Migrations
                             IsRouteLink = true,
                             IsSubModule = false,
                             Name = "App Settings",
+                            NameAr = "إعدادات التطبيق",
                             ParentId = new Guid("52d7e13b-ef24-4f17-937b-d6e8005a6658"),
                             Remark = "Navigation Item",
                             RouteLink = "/business/appsettings",
@@ -492,6 +506,7 @@ namespace SBERP.Security.Migrations
                             IsRouteLink = false,
                             IsSubModule = false,
                             Name = "Human Resources",
+                            NameAr = "الموارد البشرية",
                             ParentId = new Guid("f0f0183b-7f60-4eb4-97d8-d2c15a4ae62c"),
                             Remark = "Navigation Item",
                             RouteLink = "",
@@ -513,6 +528,7 @@ namespace SBERP.Security.Migrations
                             IsRouteLink = true,
                             IsSubModule = false,
                             Name = "Department",
+                            NameAr = "القسم",
                             ParentId = new Guid("5e1d0000-0000-4000-8000-000000000100"),
                             Remark = "Navigation Item",
                             RouteLink = "/business/humanresources/corehr/department",
@@ -534,6 +550,7 @@ namespace SBERP.Security.Migrations
                             IsRouteLink = true,
                             IsSubModule = false,
                             Name = "Designation",
+                            NameAr = "المسمى الوظيفي",
                             ParentId = new Guid("5e1d0000-0000-4000-8000-000000000100"),
                             Remark = "Navigation Item",
                             RouteLink = "/business/humanresources/corehr/designation",
@@ -555,6 +572,7 @@ namespace SBERP.Security.Migrations
                             IsRouteLink = true,
                             IsSubModule = false,
                             Name = "Employee",
+                            NameAr = "الموظف",
                             ParentId = new Guid("5e1d0000-0000-4000-8000-000000000100"),
                             Remark = "Navigation Item",
                             RouteLink = "/business/humanresources/corehr/employee",
@@ -576,6 +594,7 @@ namespace SBERP.Security.Migrations
                             IsRouteLink = true,
                             IsSubModule = false,
                             Name = "HR Settings",
+                            NameAr = "إعدادات الموارد البشرية",
                             ParentId = new Guid("5e1d0000-0000-4000-8000-000000000100"),
                             Remark = "Navigation Item",
                             RouteLink = "/business/humanresources/corehr/settings",
@@ -597,6 +616,7 @@ namespace SBERP.Security.Migrations
                             IsRouteLink = true,
                             IsSubModule = false,
                             Name = "Company",
+                            NameAr = "الشركة",
                             ParentId = new Guid("5e1d0000-0000-4000-8000-000000000100"),
                             Remark = "Navigation Item",
                             RouteLink = "/business/humanresources/corehr/company",
@@ -618,6 +638,7 @@ namespace SBERP.Security.Migrations
                             IsRouteLink = true,
                             IsSubModule = false,
                             Name = "Branch",
+                            NameAr = "الفرع",
                             ParentId = new Guid("5e1d0000-0000-4000-8000-000000000100"),
                             Remark = "Navigation Item",
                             RouteLink = "/business/humanresources/corehr/branch",
@@ -640,6 +661,7 @@ namespace SBERP.Security.Migrations
                             IsRouteLink = false,
                             IsSubModule = true,
                             Name = "Organization Setup",
+                            NameAr = "إعداد المؤسسة",
                             ParentId = new Guid("2ac99ae0-c481-4a9c-a129-4cb3024b642e"),
                             Remark = "Navigation Item",
                             RouteLink = "",
@@ -661,6 +683,7 @@ namespace SBERP.Security.Migrations
                             IsRouteLink = true,
                             IsSubModule = false,
                             Name = "Position",
+                            NameAr = "الوظيفة",
                             ParentId = new Guid("5e1d0000-0000-4000-8000-000000000001"),
                             Remark = "Navigation Item",
                             RouteLink = "/business/humanresources/orgsetup/position",
@@ -682,6 +705,7 @@ namespace SBERP.Security.Migrations
                             IsRouteLink = true,
                             IsSubModule = false,
                             Name = "Cost Center",
+                            NameAr = "مركز التكلفة",
                             ParentId = new Guid("5e1d0000-0000-4000-8000-000000000001"),
                             Remark = "Navigation Item",
                             RouteLink = "/business/humanresources/orgsetup/cost-center",
@@ -703,6 +727,7 @@ namespace SBERP.Security.Migrations
                             IsRouteLink = true,
                             IsSubModule = false,
                             Name = "Job Grade",
+                            NameAr = "الدرجة الوظيفية",
                             ParentId = new Guid("5e1d0000-0000-4000-8000-000000000001"),
                             Remark = "Navigation Item",
                             RouteLink = "/business/humanresources/orgsetup/job-grade",
@@ -724,6 +749,7 @@ namespace SBERP.Security.Migrations
                             IsRouteLink = true,
                             IsSubModule = false,
                             Name = "Holiday Calendar",
+                            NameAr = "تقويم العطلات",
                             ParentId = new Guid("5e1d0000-0000-4000-8000-000000000001"),
                             Remark = "Navigation Item",
                             RouteLink = "/business/humanresources/orgsetup/holiday-calendar",
@@ -746,6 +772,7 @@ namespace SBERP.Security.Migrations
                             IsRouteLink = false,
                             IsSubModule = true,
                             Name = "Recruitment",
+                            NameAr = "التوظيف",
                             ParentId = new Guid("2ac99ae0-c481-4a9c-a129-4cb3024b642e"),
                             Remark = "Navigation Item",
                             RouteLink = "",
@@ -767,6 +794,7 @@ namespace SBERP.Security.Migrations
                             IsRouteLink = true,
                             IsSubModule = false,
                             Name = "Requisition",
+                            NameAr = "طلب التوظيف",
                             ParentId = new Guid("5e1d0000-0000-4000-8000-000000000006"),
                             Remark = "Navigation Item",
                             RouteLink = "/business/humanresources/recruitment/requisition",
@@ -788,6 +816,7 @@ namespace SBERP.Security.Migrations
                             IsRouteLink = true,
                             IsSubModule = false,
                             Name = "Job Posting",
+                            NameAr = "إعلان وظيفة",
                             ParentId = new Guid("5e1d0000-0000-4000-8000-000000000006"),
                             Remark = "Navigation Item",
                             RouteLink = "/business/humanresources/recruitment/job-posting",
@@ -809,6 +838,7 @@ namespace SBERP.Security.Migrations
                             IsRouteLink = true,
                             IsSubModule = false,
                             Name = "Applicant Pipeline",
+                            NameAr = "مسار المتقدمين",
                             ParentId = new Guid("5e1d0000-0000-4000-8000-000000000006"),
                             Remark = "Navigation Item",
                             RouteLink = "/business/humanresources/recruitment/pipeline",
@@ -831,6 +861,7 @@ namespace SBERP.Security.Migrations
                             IsRouteLink = false,
                             IsSubModule = true,
                             Name = "Onboarding",
+                            NameAr = "التهيئة الوظيفية",
                             ParentId = new Guid("2ac99ae0-c481-4a9c-a129-4cb3024b642e"),
                             Remark = "Navigation Item",
                             RouteLink = "",
@@ -852,6 +883,7 @@ namespace SBERP.Security.Migrations
                             IsRouteLink = true,
                             IsSubModule = false,
                             Name = "Onboarding",
+                            NameAr = "التهيئة الوظيفية",
                             ParentId = new Guid("5e1d0000-0000-4000-8000-000000000010"),
                             Remark = "Navigation Item",
                             RouteLink = "/business/humanresources/onboarding/list",
@@ -874,6 +906,7 @@ namespace SBERP.Security.Migrations
                             IsRouteLink = false,
                             IsSubModule = true,
                             Name = "Time & Attendance",
+                            NameAr = "الوقت والحضور",
                             ParentId = new Guid("2ac99ae0-c481-4a9c-a129-4cb3024b642e"),
                             Remark = "Navigation Item",
                             RouteLink = "",
@@ -895,6 +928,7 @@ namespace SBERP.Security.Migrations
                             IsRouteLink = true,
                             IsSubModule = false,
                             Name = "Shift",
+                            NameAr = "الوردية",
                             ParentId = new Guid("5e1d0000-0000-4000-8000-000000000012"),
                             Remark = "Navigation Item",
                             RouteLink = "/business/humanresources/attendance/shift",
@@ -916,6 +950,7 @@ namespace SBERP.Security.Migrations
                             IsRouteLink = true,
                             IsSubModule = false,
                             Name = "Overtime",
+                            NameAr = "العمل الإضافي",
                             ParentId = new Guid("5e1d0000-0000-4000-8000-000000000012"),
                             Remark = "Navigation Item",
                             RouteLink = "/business/humanresources/attendance/overtime",
@@ -937,6 +972,7 @@ namespace SBERP.Security.Migrations
                             IsRouteLink = true,
                             IsSubModule = false,
                             Name = "Attendance Summary",
+                            NameAr = "ملخص الحضور",
                             ParentId = new Guid("5e1d0000-0000-4000-8000-000000000012"),
                             Remark = "Navigation Item",
                             RouteLink = "/business/humanresources/attendance/summary",
@@ -959,6 +995,7 @@ namespace SBERP.Security.Migrations
                             IsRouteLink = false,
                             IsSubModule = true,
                             Name = "Leave",
+                            NameAr = "الإجازات",
                             ParentId = new Guid("2ac99ae0-c481-4a9c-a129-4cb3024b642e"),
                             Remark = "Navigation Item",
                             RouteLink = "",
@@ -980,6 +1017,7 @@ namespace SBERP.Security.Migrations
                             IsRouteLink = true,
                             IsSubModule = false,
                             Name = "Leave Application",
+                            NameAr = "طلب إجازة",
                             ParentId = new Guid("5e1d0000-0000-4000-8000-000000000016"),
                             Remark = "Navigation Item",
                             RouteLink = "/business/humanresources/leave/applications",
@@ -1001,6 +1039,7 @@ namespace SBERP.Security.Migrations
                             IsRouteLink = true,
                             IsSubModule = false,
                             Name = "Leave Type",
+                            NameAr = "نوع الإجازة",
                             ParentId = new Guid("5e1d0000-0000-4000-8000-000000000016"),
                             Remark = "Navigation Item",
                             RouteLink = "/business/humanresources/leave/types",
@@ -1022,6 +1061,7 @@ namespace SBERP.Security.Migrations
                             IsRouteLink = true,
                             IsSubModule = false,
                             Name = "Leave Policy",
+                            NameAr = "سياسة الإجازات",
                             ParentId = new Guid("5e1d0000-0000-4000-8000-000000000016"),
                             Remark = "Navigation Item",
                             RouteLink = "/business/humanresources/leave/policies",
@@ -1044,6 +1084,7 @@ namespace SBERP.Security.Migrations
                             IsRouteLink = false,
                             IsSubModule = true,
                             Name = "Payroll",
+                            NameAr = "الرواتب",
                             ParentId = new Guid("2ac99ae0-c481-4a9c-a129-4cb3024b642e"),
                             Remark = "Navigation Item",
                             RouteLink = "",
@@ -1065,6 +1106,7 @@ namespace SBERP.Security.Migrations
                             IsRouteLink = true,
                             IsSubModule = false,
                             Name = "Payroll Run",
+                            NameAr = "مسير الرواتب",
                             ParentId = new Guid("5e1d0000-0000-4000-8000-000000000020"),
                             Remark = "Navigation Item",
                             RouteLink = "/business/humanresources/payroll/runs",
@@ -1086,6 +1128,7 @@ namespace SBERP.Security.Migrations
                             IsRouteLink = true,
                             IsSubModule = false,
                             Name = "Salary Structure",
+                            NameAr = "هيكل الراتب",
                             ParentId = new Guid("5e1d0000-0000-4000-8000-000000000020"),
                             Remark = "Navigation Item",
                             RouteLink = "/business/humanresources/payroll/salary-structures",
@@ -1107,6 +1150,7 @@ namespace SBERP.Security.Migrations
                             IsRouteLink = true,
                             IsSubModule = false,
                             Name = "Pay Component",
+                            NameAr = "بند الراتب",
                             ParentId = new Guid("5e1d0000-0000-4000-8000-000000000020"),
                             Remark = "Navigation Item",
                             RouteLink = "/business/humanresources/payroll/components",
@@ -1128,6 +1172,7 @@ namespace SBERP.Security.Migrations
                             IsRouteLink = true,
                             IsSubModule = false,
                             Name = "Loan / Advance",
+                            NameAr = "قرض / سلفة",
                             ParentId = new Guid("5e1d0000-0000-4000-8000-000000000020"),
                             Remark = "Navigation Item",
                             RouteLink = "/business/humanresources/payroll/loans",
@@ -1150,6 +1195,7 @@ namespace SBERP.Security.Migrations
                             IsRouteLink = false,
                             IsSubModule = true,
                             Name = "Performance",
+                            NameAr = "الأداء",
                             ParentId = new Guid("2ac99ae0-c481-4a9c-a129-4cb3024b642e"),
                             Remark = "Navigation Item",
                             RouteLink = "",
@@ -1171,6 +1217,7 @@ namespace SBERP.Security.Migrations
                             IsRouteLink = true,
                             IsSubModule = false,
                             Name = "Appraisal Cycle",
+                            NameAr = "دورة التقييم",
                             ParentId = new Guid("5e1d0000-0000-4000-8000-000000000025"),
                             Remark = "Navigation Item",
                             RouteLink = "/business/humanresources/performance/cycles",
@@ -1192,6 +1239,7 @@ namespace SBERP.Security.Migrations
                             IsRouteLink = true,
                             IsSubModule = false,
                             Name = "Goal",
+                            NameAr = "الهدف",
                             ParentId = new Guid("5e1d0000-0000-4000-8000-000000000025"),
                             Remark = "Navigation Item",
                             RouteLink = "/business/humanresources/performance/goals",
@@ -1213,6 +1261,7 @@ namespace SBERP.Security.Migrations
                             IsRouteLink = true,
                             IsSubModule = false,
                             Name = "Review",
+                            NameAr = "تقييم الأداء",
                             ParentId = new Guid("5e1d0000-0000-4000-8000-000000000025"),
                             Remark = "Navigation Item",
                             RouteLink = "/business/humanresources/performance/reviews",
@@ -1234,6 +1283,7 @@ namespace SBERP.Security.Migrations
                             IsRouteLink = true,
                             IsSubModule = false,
                             Name = "Competency",
+                            NameAr = "الجدارة",
                             ParentId = new Guid("5e1d0000-0000-4000-8000-000000000025"),
                             Remark = "Navigation Item",
                             RouteLink = "/business/humanresources/performance/competencies",
@@ -1256,6 +1306,7 @@ namespace SBERP.Security.Migrations
                             IsRouteLink = false,
                             IsSubModule = true,
                             Name = "Separation",
+                            NameAr = "إنهاء الخدمة",
                             ParentId = new Guid("2ac99ae0-c481-4a9c-a129-4cb3024b642e"),
                             Remark = "Navigation Item",
                             RouteLink = "",
@@ -1277,6 +1328,7 @@ namespace SBERP.Security.Migrations
                             IsRouteLink = true,
                             IsSubModule = false,
                             Name = "Separation",
+                            NameAr = "إنهاء الخدمة",
                             ParentId = new Guid("5e1d0000-0000-4000-8000-000000000030"),
                             Remark = "Navigation Item",
                             RouteLink = "/business/humanresources/separation",
@@ -1299,6 +1351,7 @@ namespace SBERP.Security.Migrations
                             IsRouteLink = false,
                             IsSubModule = true,
                             Name = "Core HR",
+                            NameAr = "الموارد البشرية الأساسية",
                             ParentId = new Guid("2ac99ae0-c481-4a9c-a129-4cb3024b642e"),
                             Remark = "Navigation Item",
                             RouteLink = "",
@@ -1320,6 +1373,7 @@ namespace SBERP.Security.Migrations
                             IsRouteLink = true,
                             IsSubModule = false,
                             Name = "Biometric Registration",
+                            NameAr = "تسجيل البصمة",
                             ParentId = new Guid("5e1d0000-0000-4000-8000-000000000012"),
                             Remark = "Navigation Item",
                             RouteLink = "/business/humanresources/attendance/biometric-registrations",
@@ -1341,6 +1395,7 @@ namespace SBERP.Security.Migrations
                             IsRouteLink = true,
                             IsSubModule = false,
                             Name = "Attendance Punch Log",
+                            NameAr = "سجل البصمات",
                             ParentId = new Guid("5e1d0000-0000-4000-8000-000000000012"),
                             Remark = "Navigation Item",
                             RouteLink = "/business/humanresources/attendance/punches",
@@ -1362,6 +1417,7 @@ namespace SBERP.Security.Migrations
                             IsRouteLink = true,
                             IsSubModule = false,
                             Name = "Attendance Device",
+                            NameAr = "جهاز الحضور",
                             ParentId = new Guid("5e1d0000-0000-4000-8000-000000000012"),
                             Remark = "Navigation Item",
                             RouteLink = "/business/humanresources/attendance/devices",
@@ -1383,6 +1439,7 @@ namespace SBERP.Security.Migrations
                             IsRouteLink = true,
                             IsSubModule = false,
                             Name = "Office Zone",
+                            NameAr = "نطاق المكتب",
                             ParentId = new Guid("5e1d0000-0000-4000-8000-000000000012"),
                             Remark = "Navigation Item",
                             RouteLink = "/business/humanresources/attendance/zones",
@@ -1451,6 +1508,10 @@ namespace SBERP.Security.Migrations
                         .HasColumnName("IsSubModule");
 
                     b.Property<string>("Name")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("NameAr")
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
 
@@ -1523,6 +1584,10 @@ namespace SBERP.Security.Migrations
                         .HasMaxLength(200)
                         .HasColumnType("nvarchar(200)");
 
+                    b.Property<string>("FullNameAr")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
                     b.Property<bool?>("IsActive")
                         .HasColumnType("bit")
                         .HasColumnName("IsActive");
@@ -1530,6 +1595,17 @@ namespace SBERP.Security.Migrations
                     b.Property<string>("JobTitle")
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("JobTitleAr")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("PreferredLanguage")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(10)
+                        .HasColumnType("nvarchar(10)")
+                        .HasDefaultValue("en");
 
                     b.Property<Guid?>("ProfilePhotoId")
                         .HasColumnType("uniqueidentifier")
@@ -1577,6 +1653,7 @@ namespace SBERP.Security.Migrations
                             FullName = "Sreemonta Bhowmik",
                             IsActive = true,
                             JobTitle = "Chief Executive Officer",
+                            PreferredLanguage = "en",
                             UpdatedDate = new DateTime(2024, 1, 1, 10, 5, 0, 0, DateTimeKind.Utc)
                         },
                         new
@@ -1590,6 +1667,7 @@ namespace SBERP.Security.Migrations
                             FullName = "Anannya Rohine",
                             IsActive = true,
                             JobTitle = "Software Engineer",
+                            PreferredLanguage = "en",
                             UpdatedDate = new DateTime(2024, 1, 1, 10, 5, 0, 0, DateTimeKind.Utc)
                         });
                 });
@@ -1632,6 +1710,10 @@ namespace SBERP.Security.Migrations
                         .HasMaxLength(200)
                         .HasColumnType("nvarchar(200)");
 
+                    b.Property<string>("FullNameAr")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
                     b.Property<bool?>("IsActive")
                         .HasColumnType("bit")
                         .HasColumnName("IsActive");
@@ -1640,9 +1722,20 @@ namespace SBERP.Security.Migrations
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
 
+                    b.Property<string>("JobTitleAr")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
                     b.Property<string>("PerformedUser")
                         .HasColumnType("nvarchar(max)")
                         .HasColumnName("PerformedUser");
+
+                    b.Property<string>("PreferredLanguage")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(10)
+                        .HasColumnType("nvarchar(10)")
+                        .HasDefaultValue("en");
 
                     b.Property<Guid?>("ProfilePhotoId")
                         .HasColumnType("uniqueidentifier")
@@ -1756,6 +1849,10 @@ namespace SBERP.Security.Migrations
                         .HasMaxLength(50)
                         .HasColumnType("nvarchar(50)");
 
+                    b.Property<string>("RoleNameAr")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
                     b.Property<string>("UpdatedBy")
                         .HasColumnType("nvarchar(max)")
                         .HasColumnName("UpdatedBy");
@@ -1833,6 +1930,10 @@ namespace SBERP.Security.Migrations
                         .HasColumnName("PerformedUser");
 
                     b.Property<string>("RoleName")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<string>("RoleNameAr")
                         .HasMaxLength(50)
                         .HasColumnType("nvarchar(50)");
 

@@ -13,6 +13,9 @@ namespace SBERP.HumanResources.Models.Base
         [Required, MaxLength(100)]
         public string? Name { get; set; }        // display label, e.g. "Full Time"
 
+        [MaxLength(100)]
+        public string? NameAr { get; set; }      // Arabic label; English Name is the fallback
+
         public int? SortOrder { get; set; }      // controls dropdown order
 
         public bool? IsActive { get; set; }      // soft-disable without deleting

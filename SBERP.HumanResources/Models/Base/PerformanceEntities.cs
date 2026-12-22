@@ -48,7 +48,9 @@ namespace SBERP.HumanResources.Models.Base
         [Key] public Guid Id { get; set; }
         public string? CompetencyCode { get; set; }
         public string? Name { get; set; }
+        public string? NameAr { get; set; }
         public string? Description { get; set; }
+        public string? DescriptionAr { get; set; }
         public int? SortOrder { get; set; }
         public string? CreatedBy { get; set; }
         public DateTime? CreatedDate { get; set; }
@@ -63,6 +65,7 @@ namespace SBERP.HumanResources.Models.Base
         public Guid CompetencyId { get; set; }
         public string? CompetencyCode { get; set; }
         public string? Name { get; set; }
+        public string? NameAr { get; set; }
         public bool? IsActive { get; set; }
         public string? CreatedBy { get; set; }
         public DateTime? CreatedDate { get; set; }

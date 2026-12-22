@@ -1382,11 +1382,11 @@ BEGIN
     SET NOCOUNT ON;
     BEGIN TRY
         INSERT INTO dbo.CompaniesLog
-            (Id, CompanyId, CompanyCode, [Name], LegalName, RegistrationNumber, TaxNumber,
+            (Id, CompanyId, CompanyCode, [Name], NameAr, LegalName, LegalNameAr, DefaultLanguage, RegistrationNumber, TaxNumber,
              Address, City, Country, Phone, Email, Website, LogoUrl, CurrencyCode,
              FinancialYearStartMonth, CreatedBy, CreatedDate, UpdatedBy, UpdatedDate,
              IsActive, PerformedUser, [Action])
-        SELECT NEWID(), I.Id, I.CompanyCode, I.[Name], I.LegalName, I.RegistrationNumber, I.TaxNumber,
+        SELECT NEWID(), I.Id, I.CompanyCode, I.[Name], I.NameAr, I.LegalName, I.LegalNameAr, I.DefaultLanguage, I.RegistrationNumber, I.TaxNumber,
                I.Address, I.City, I.Country, I.Phone, I.Email, I.Website, I.LogoUrl, I.CurrencyCode,
                I.FinancialYearStartMonth, I.CreatedBy, I.CreatedDate, I.UpdatedBy, I.UpdatedDate,
                I.IsActive,
@@ -1410,11 +1410,11 @@ BEGIN
     SET NOCOUNT ON;
     BEGIN TRY
         INSERT INTO dbo.CompaniesLog
-            (Id, CompanyId, CompanyCode, [Name], LegalName, RegistrationNumber, TaxNumber,
+            (Id, CompanyId, CompanyCode, [Name], NameAr, LegalName, LegalNameAr, DefaultLanguage, RegistrationNumber, TaxNumber,
              Address, City, Country, Phone, Email, Website, LogoUrl, CurrencyCode,
              FinancialYearStartMonth, CreatedBy, CreatedDate, UpdatedBy, UpdatedDate,
              IsActive, PerformedUser, [Action])
-        SELECT NEWID(), I.Id, I.CompanyCode, I.[Name], I.LegalName, I.RegistrationNumber, I.TaxNumber,
+        SELECT NEWID(), I.Id, I.CompanyCode, I.[Name], I.NameAr, I.LegalName, I.LegalNameAr, I.DefaultLanguage, I.RegistrationNumber, I.TaxNumber,
                I.Address, I.City, I.Country, I.Phone, I.Email, I.Website, I.LogoUrl, I.CurrencyCode,
                I.FinancialYearStartMonth, I.CreatedBy, I.CreatedDate, I.UpdatedBy, I.UpdatedDate,
                I.IsActive,
@@ -1438,11 +1438,11 @@ BEGIN
     SET NOCOUNT ON;
     BEGIN TRY
         INSERT INTO dbo.CompaniesLog
-            (Id, CompanyId, CompanyCode, [Name], LegalName, RegistrationNumber, TaxNumber,
+            (Id, CompanyId, CompanyCode, [Name], NameAr, LegalName, LegalNameAr, DefaultLanguage, RegistrationNumber, TaxNumber,
              Address, City, Country, Phone, Email, Website, LogoUrl, CurrencyCode,
              FinancialYearStartMonth, CreatedBy, CreatedDate, UpdatedBy, UpdatedDate,
              IsActive, PerformedUser, [Action])
-        SELECT NEWID(), D.Id, D.CompanyCode, D.[Name], D.LegalName, D.RegistrationNumber, D.TaxNumber,
+        SELECT NEWID(), D.Id, D.CompanyCode, D.[Name], D.NameAr, D.LegalName, D.LegalNameAr, D.DefaultLanguage, D.RegistrationNumber, D.TaxNumber,
                D.Address, D.City, D.Country, D.Phone, D.Email, D.Website, D.LogoUrl, D.CurrencyCode,
                D.FinancialYearStartMonth, D.CreatedBy, D.CreatedDate, D.UpdatedBy, D.UpdatedDate,
                D.IsActive,
@@ -1469,9 +1469,9 @@ BEGIN
     SET NOCOUNT ON;
     BEGIN TRY
         INSERT INTO dbo.BranchesLog
-            (Id, BranchId, CompanyId, BranchCode, [Name], Address, City, Country, Phone, Email,
+            (Id, BranchId, CompanyId, BranchCode, [Name], NameAr, Address, City, Country, Phone, Email,
              IsHeadOffice, CreatedBy, CreatedDate, UpdatedBy, UpdatedDate, IsActive, PerformedUser, [Action])
-        SELECT NEWID(), I.Id, I.CompanyId, I.BranchCode, I.[Name], I.Address, I.City, I.Country, I.Phone, I.Email,
+        SELECT NEWID(), I.Id, I.CompanyId, I.BranchCode, I.[Name], I.NameAr, I.Address, I.City, I.Country, I.Phone, I.Email,
                I.IsHeadOffice, I.CreatedBy, I.CreatedDate, I.UpdatedBy, I.UpdatedDate, I.IsActive,
                (SELECT TOP 1 FullName FROM dbo.Employees WHERE Id = TRY_CAST(I.CreatedBy AS UNIQUEIDENTIFIER)),
                'Created'
@@ -1493,9 +1493,9 @@ BEGIN
     SET NOCOUNT ON;
     BEGIN TRY
         INSERT INTO dbo.BranchesLog
-            (Id, BranchId, CompanyId, BranchCode, [Name], Address, City, Country, Phone, Email,
+            (Id, BranchId, CompanyId, BranchCode, [Name], NameAr, Address, City, Country, Phone, Email,
              IsHeadOffice, CreatedBy, CreatedDate, UpdatedBy, UpdatedDate, IsActive, PerformedUser, [Action])
-        SELECT NEWID(), I.Id, I.CompanyId, I.BranchCode, I.[Name], I.Address, I.City, I.Country, I.Phone, I.Email,
+        SELECT NEWID(), I.Id, I.CompanyId, I.BranchCode, I.[Name], I.NameAr, I.Address, I.City, I.Country, I.Phone, I.Email,
                I.IsHeadOffice, I.CreatedBy, I.CreatedDate, I.UpdatedBy, I.UpdatedDate, I.IsActive,
                (SELECT TOP 1 FullName FROM dbo.Employees WHERE Id = TRY_CAST(I.UpdatedBy AS UNIQUEIDENTIFIER)),
                'Updated'
@@ -1517,9 +1517,9 @@ BEGIN
     SET NOCOUNT ON;
     BEGIN TRY
         INSERT INTO dbo.BranchesLog
-            (Id, BranchId, CompanyId, BranchCode, [Name], Address, City, Country, Phone, Email,
+            (Id, BranchId, CompanyId, BranchCode, [Name], NameAr, Address, City, Country, Phone, Email,
              IsHeadOffice, CreatedBy, CreatedDate, UpdatedBy, UpdatedDate, IsActive, PerformedUser, [Action])
-        SELECT NEWID(), D.Id, D.CompanyId, D.BranchCode, D.[Name], D.Address, D.City, D.Country, D.Phone, D.Email,
+        SELECT NEWID(), D.Id, D.CompanyId, D.BranchCode, D.[Name], D.NameAr, D.Address, D.City, D.Country, D.Phone, D.Email,
                D.IsHeadOffice, D.CreatedBy, D.CreatedDate, D.UpdatedBy, D.UpdatedDate, D.IsActive,
                (SELECT TOP 1 FullName FROM dbo.Employees WHERE Id = TRY_CAST(D.UpdatedBy AS UNIQUEIDENTIFIER)),
                'Deleted'
@@ -1544,10 +1544,10 @@ BEGIN
     SET NOCOUNT ON;
     BEGIN TRY
         INSERT INTO dbo.DepartmentsLog
-            (Id, DepartmentId, DepartmentCode, [Name], [Description],
+            (Id, DepartmentId, DepartmentCode, [Name], NameAr, [Description], DescriptionAr,
              ParentDepartmentId, HeadEmployeeId, CompanyId, BranchId, CreatedBy, CreatedDate,
              UpdatedBy, UpdatedDate, IsActive, PerformedUser, [Action])
-        SELECT NEWID(), I.Id, I.DepartmentCode, I.[Name], I.[Description],
+        SELECT NEWID(), I.Id, I.DepartmentCode, I.[Name], I.NameAr, I.[Description], I.DescriptionAr,
                I.ParentDepartmentId, I.HeadEmployeeId, I.CompanyId, I.BranchId, I.CreatedBy, I.CreatedDate,
                I.UpdatedBy, I.UpdatedDate, I.IsActive,
                (SELECT TOP 1 FullName FROM dbo.Employees WHERE Id = TRY_CAST(I.CreatedBy AS UNIQUEIDENTIFIER)),
@@ -1570,10 +1570,10 @@ BEGIN
     SET NOCOUNT ON;
     BEGIN TRY
         INSERT INTO dbo.DepartmentsLog
-            (Id, DepartmentId, DepartmentCode, [Name], [Description],
+            (Id, DepartmentId, DepartmentCode, [Name], NameAr, [Description], DescriptionAr,
              ParentDepartmentId, HeadEmployeeId, CompanyId, BranchId, CreatedBy, CreatedDate,
              UpdatedBy, UpdatedDate, IsActive, PerformedUser, [Action])
-        SELECT NEWID(), I.Id, I.DepartmentCode, I.[Name], I.[Description],
+        SELECT NEWID(), I.Id, I.DepartmentCode, I.[Name], I.NameAr, I.[Description], I.DescriptionAr,
                I.ParentDepartmentId, I.HeadEmployeeId, I.CompanyId, I.BranchId, I.CreatedBy, I.CreatedDate,
                I.UpdatedBy, I.UpdatedDate, I.IsActive,
                (SELECT TOP 1 FullName FROM dbo.Employees WHERE Id = TRY_CAST(I.UpdatedBy AS UNIQUEIDENTIFIER)),
@@ -1596,10 +1596,10 @@ BEGIN
     SET NOCOUNT ON;
     BEGIN TRY
         INSERT INTO dbo.DepartmentsLog
-            (Id, DepartmentId, DepartmentCode, [Name], [Description],
+            (Id, DepartmentId, DepartmentCode, [Name], NameAr, [Description], DescriptionAr,
              ParentDepartmentId, HeadEmployeeId, CompanyId, BranchId, CreatedBy, CreatedDate,
              UpdatedBy, UpdatedDate, IsActive, PerformedUser, [Action])
-        SELECT NEWID(), D.Id, D.DepartmentCode, D.[Name], D.[Description],
+        SELECT NEWID(), D.Id, D.DepartmentCode, D.[Name], D.NameAr, D.[Description], D.DescriptionAr,
                D.ParentDepartmentId, D.HeadEmployeeId, D.CompanyId, D.BranchId, D.CreatedBy, D.CreatedDate,
                D.UpdatedBy, D.UpdatedDate, D.IsActive,
                (SELECT TOP 1 FullName FROM dbo.Employees WHERE Id = TRY_CAST(D.UpdatedBy AS UNIQUEIDENTIFIER)),
@@ -1623,10 +1623,10 @@ CREATE TRIGGER dbo.TRG_InsertDesignations ON dbo.Designations AFTER INSERT
 AS
 BEGIN
     SET NOCOUNT ON;
-    INSERT INTO dbo.DesignationsLog (Id, DesignationId, [Name], [Code], [Description], Grade,
+    INSERT INTO dbo.DesignationsLog (Id, DesignationId, [Name], NameAr, [Code], [Description], DescriptionAr, Grade,
                                       CreatedBy, CreatedDate, UpdatedBy, UpdatedDate, IsActive,
                                       PerformedUser, [Action])
-    SELECT NEWID(), I.Id, I.[Name], I.[Code], I.[Description], I.Grade,
+    SELECT NEWID(), I.Id, I.[Name], I.NameAr, I.[Code], I.[Description], I.DescriptionAr, I.Grade,
            I.CreatedBy, I.CreatedDate, I.UpdatedBy, I.UpdatedDate, I.IsActive,
            (SELECT TOP 1 FullName FROM dbo.Employees WHERE Id = TRY_CAST(I.CreatedBy AS UNIQUEIDENTIFIER)),
            'Created'
@@ -1641,10 +1641,10 @@ CREATE TRIGGER dbo.TRG_UpdateDesignations ON dbo.Designations AFTER UPDATE
 AS
 BEGIN
     SET NOCOUNT ON;
-    INSERT INTO dbo.DesignationsLog (Id, DesignationId, [Name], [Code], [Description], Grade,
+    INSERT INTO dbo.DesignationsLog (Id, DesignationId, [Name], NameAr, [Code], [Description], DescriptionAr, Grade,
                                       CreatedBy, CreatedDate, UpdatedBy, UpdatedDate, IsActive,
                                       PerformedUser, [Action])
-    SELECT NEWID(), I.Id, I.[Name], I.[Code], I.[Description], I.Grade,
+    SELECT NEWID(), I.Id, I.[Name], I.NameAr, I.[Code], I.[Description], I.DescriptionAr, I.Grade,
            I.CreatedBy, I.CreatedDate, I.UpdatedBy, I.UpdatedDate, I.IsActive,
            (SELECT TOP 1 FullName FROM dbo.Employees WHERE Id = TRY_CAST(I.UpdatedBy AS UNIQUEIDENTIFIER)),
            'Updated'
@@ -1659,10 +1659,10 @@ CREATE TRIGGER dbo.TRG_DeleteDesignations ON dbo.Designations AFTER DELETE
 AS
 BEGIN
     SET NOCOUNT ON;
-    INSERT INTO dbo.DesignationsLog (Id, DesignationId, [Name], [Code], [Description], Grade,
+    INSERT INTO dbo.DesignationsLog (Id, DesignationId, [Name], NameAr, [Code], [Description], DescriptionAr, Grade,
                                       CreatedBy, CreatedDate, UpdatedBy, UpdatedDate, IsActive,
                                       PerformedUser, [Action])
-    SELECT NEWID(), D.Id, D.[Name], D.[Code], D.[Description], D.Grade,
+    SELECT NEWID(), D.Id, D.[Name], D.NameAr, D.[Code], D.[Description], D.DescriptionAr, D.Grade,
            D.CreatedBy, D.CreatedDate, D.UpdatedBy, D.UpdatedDate, D.IsActive,
            (SELECT TOP 1 FullName FROM dbo.Employees WHERE Id = TRY_CAST(D.UpdatedBy AS UNIQUEIDENTIFIER)),
            'Deleted'
@@ -1681,10 +1681,10 @@ AS
 BEGIN
     SET NOCOUNT ON;
     INSERT INTO dbo.EmployeesLog
-        (Id, EmployeeId, EmployeeCode, FullName, OfficialEmail, CompanyId, BranchId, DepartmentId, DesignationId,
+        (Id, EmployeeId, EmployeeCode, FullName, FullNameAr, OfficialEmail, CompanyId, BranchId, DepartmentId, DesignationId,
          EmploymentStatus, DateOfJoining, DateOfLeaving, PhotoId, PhotoLocation,
          CreatedBy, CreatedDate, UpdatedBy, UpdatedDate, IsActive, PerformedUser, [Action])
-    SELECT NEWID(), I.Id, I.EmployeeCode, I.FullName, I.OfficialEmail,
+    SELECT NEWID(), I.Id, I.EmployeeCode, I.FullName, I.FullNameAr, I.OfficialEmail,
            I.CompanyId, I.BranchId, I.DepartmentId, I.DesignationId,
            I.EmploymentStatus, I.DateOfJoining, I.DateOfLeaving, I.PhotoId, I.PhotoLocation,
            I.CreatedBy, I.CreatedDate, I.UpdatedBy, I.UpdatedDate, I.IsActive,
@@ -1702,10 +1702,10 @@ AS
 BEGIN
     SET NOCOUNT ON;
     INSERT INTO dbo.EmployeesLog
-        (Id, EmployeeId, EmployeeCode, FullName, OfficialEmail, CompanyId, BranchId, DepartmentId, DesignationId,
+        (Id, EmployeeId, EmployeeCode, FullName, FullNameAr, OfficialEmail, CompanyId, BranchId, DepartmentId, DesignationId,
          EmploymentStatus, DateOfJoining, DateOfLeaving, PhotoId, PhotoLocation,
          CreatedBy, CreatedDate, UpdatedBy, UpdatedDate, IsActive, PerformedUser, [Action])
-    SELECT NEWID(), I.Id, I.EmployeeCode, I.FullName, I.OfficialEmail,
+    SELECT NEWID(), I.Id, I.EmployeeCode, I.FullName, I.FullNameAr, I.OfficialEmail,
            I.CompanyId, I.BranchId, I.DepartmentId, I.DesignationId,
            I.EmploymentStatus, I.DateOfJoining, I.DateOfLeaving, I.PhotoId, I.PhotoLocation,
            I.CreatedBy, I.CreatedDate, I.UpdatedBy, I.UpdatedDate, I.IsActive,
@@ -1723,10 +1723,10 @@ AS
 BEGIN
     SET NOCOUNT ON;
     INSERT INTO dbo.EmployeesLog
-        (Id, EmployeeId, EmployeeCode, FullName, OfficialEmail, CompanyId, BranchId, DepartmentId, DesignationId,
+        (Id, EmployeeId, EmployeeCode, FullName, FullNameAr, OfficialEmail, CompanyId, BranchId, DepartmentId, DesignationId,
          EmploymentStatus, DateOfJoining, DateOfLeaving, PhotoId, PhotoLocation,
          CreatedBy, CreatedDate, UpdatedBy, UpdatedDate, IsActive, PerformedUser, [Action])
-    SELECT NEWID(), D.Id, D.EmployeeCode, D.FullName, D.OfficialEmail,
+    SELECT NEWID(), D.Id, D.EmployeeCode, D.FullName, D.FullNameAr, D.OfficialEmail,
            D.CompanyId, D.BranchId, D.DepartmentId, D.DesignationId,
            D.EmploymentStatus, D.DateOfJoining, D.DateOfLeaving, D.PhotoId, D.PhotoLocation,
            D.CreatedBy, D.CreatedDate, D.UpdatedBy, D.UpdatedDate, D.IsActive,
@@ -1965,8 +1965,8 @@ GO
 CREATE TRIGGER dbo.TRG_InsertCostCenters ON dbo.CostCenters AFTER INSERT AS
 BEGIN
     SET NOCOUNT ON;
-    INSERT INTO dbo.CostCentersLog (Id,CostCenterId,CostCenterCode,[Name],IsActive,CreatedBy,CreatedDate,UpdatedBy,UpdatedDate,PerformedUser,[Action])
-    SELECT NEWID(),I.Id,I.CostCenterCode,I.[Name],I.IsActive,I.CreatedBy,I.CreatedDate,I.UpdatedBy,I.UpdatedDate,
+    INSERT INTO dbo.CostCentersLog (Id,CostCenterId,CostCenterCode,[Name], NameAr,IsActive,CreatedBy,CreatedDate,UpdatedBy,UpdatedDate,PerformedUser,[Action])
+    SELECT NEWID(),I.Id,I.CostCenterCode,I.[Name], I.NameAr,I.IsActive,I.CreatedBy,I.CreatedDate,I.UpdatedBy,I.UpdatedDate,
            (SELECT TOP 1 FullName FROM dbo.Employees WHERE Id = TRY_CAST(I.CreatedBy AS UNIQUEIDENTIFIER)),'Created' FROM inserted I;
 END
 GO
@@ -1977,8 +1977,8 @@ GO
 CREATE TRIGGER dbo.TRG_UpdateCostCenters ON dbo.CostCenters AFTER UPDATE AS
 BEGIN
     SET NOCOUNT ON;
-    INSERT INTO dbo.CostCentersLog (Id,CostCenterId,CostCenterCode,[Name],IsActive,CreatedBy,CreatedDate,UpdatedBy,UpdatedDate,PerformedUser,[Action])
-    SELECT NEWID(),I.Id,I.CostCenterCode,I.[Name],I.IsActive,I.CreatedBy,I.CreatedDate,I.UpdatedBy,I.UpdatedDate,
+    INSERT INTO dbo.CostCentersLog (Id,CostCenterId,CostCenterCode,[Name], NameAr,IsActive,CreatedBy,CreatedDate,UpdatedBy,UpdatedDate,PerformedUser,[Action])
+    SELECT NEWID(),I.Id,I.CostCenterCode,I.[Name], I.NameAr,I.IsActive,I.CreatedBy,I.CreatedDate,I.UpdatedBy,I.UpdatedDate,
            (SELECT TOP 1 FullName FROM dbo.Employees WHERE Id = TRY_CAST(I.UpdatedBy AS UNIQUEIDENTIFIER)),'Updated' FROM inserted I;
 END
 GO
@@ -1989,8 +1989,8 @@ GO
 CREATE TRIGGER dbo.TRG_InsertJobGrades ON dbo.JobGrades AFTER INSERT AS
 BEGIN
     SET NOCOUNT ON;
-    INSERT INTO dbo.JobGradesLog (Id,JobGradeId,GradeCode,[Name],GradeLevel,IsActive,CreatedBy,CreatedDate,UpdatedBy,UpdatedDate,PerformedUser,[Action])
-    SELECT NEWID(),I.Id,I.GradeCode,I.[Name],I.GradeLevel,I.IsActive,I.CreatedBy,I.CreatedDate,I.UpdatedBy,I.UpdatedDate,
+    INSERT INTO dbo.JobGradesLog (Id,JobGradeId,GradeCode,[Name], NameAr,GradeLevel,IsActive,CreatedBy,CreatedDate,UpdatedBy,UpdatedDate,PerformedUser,[Action])
+    SELECT NEWID(),I.Id,I.GradeCode,I.[Name], I.NameAr,I.GradeLevel,I.IsActive,I.CreatedBy,I.CreatedDate,I.UpdatedBy,I.UpdatedDate,
            (SELECT TOP 1 FullName FROM dbo.Employees WHERE Id = TRY_CAST(I.CreatedBy AS UNIQUEIDENTIFIER)),'Created' FROM inserted I;
 END
 GO
@@ -2001,8 +2001,8 @@ GO
 CREATE TRIGGER dbo.TRG_UpdateJobGrades ON dbo.JobGrades AFTER UPDATE AS
 BEGIN
     SET NOCOUNT ON;
-    INSERT INTO dbo.JobGradesLog (Id,JobGradeId,GradeCode,[Name],GradeLevel,IsActive,CreatedBy,CreatedDate,UpdatedBy,UpdatedDate,PerformedUser,[Action])
-    SELECT NEWID(),I.Id,I.GradeCode,I.[Name],I.GradeLevel,I.IsActive,I.CreatedBy,I.CreatedDate,I.UpdatedBy,I.UpdatedDate,
+    INSERT INTO dbo.JobGradesLog (Id,JobGradeId,GradeCode,[Name], NameAr,GradeLevel,IsActive,CreatedBy,CreatedDate,UpdatedBy,UpdatedDate,PerformedUser,[Action])
+    SELECT NEWID(),I.Id,I.GradeCode,I.[Name], I.NameAr,I.GradeLevel,I.IsActive,I.CreatedBy,I.CreatedDate,I.UpdatedBy,I.UpdatedDate,
            (SELECT TOP 1 FullName FROM dbo.Employees WHERE Id = TRY_CAST(I.UpdatedBy AS UNIQUEIDENTIFIER)),'Updated' FROM inserted I;
 END
 GO
@@ -2013,8 +2013,8 @@ GO
 CREATE TRIGGER dbo.TRG_InsertHolidayCalendars ON dbo.HolidayCalendars AFTER INSERT AS
 BEGIN
     SET NOCOUNT ON;
-    INSERT INTO dbo.HolidayCalendarsLog (Id,HolidayCalendarId,CalendarCode,[Name],IsActive,CreatedBy,CreatedDate,UpdatedBy,UpdatedDate,PerformedUser,[Action])
-    SELECT NEWID(),I.Id,I.CalendarCode,I.[Name],I.IsActive,I.CreatedBy,I.CreatedDate,I.UpdatedBy,I.UpdatedDate,
+    INSERT INTO dbo.HolidayCalendarsLog (Id,HolidayCalendarId,CalendarCode,[Name], NameAr,IsActive,CreatedBy,CreatedDate,UpdatedBy,UpdatedDate,PerformedUser,[Action])
+    SELECT NEWID(),I.Id,I.CalendarCode,I.[Name], I.NameAr,I.IsActive,I.CreatedBy,I.CreatedDate,I.UpdatedBy,I.UpdatedDate,
            (SELECT TOP 1 FullName FROM dbo.Employees WHERE Id = TRY_CAST(I.CreatedBy AS UNIQUEIDENTIFIER)),'Created' FROM inserted I;
 END
 GO
@@ -2025,8 +2025,8 @@ GO
 CREATE TRIGGER dbo.TRG_UpdateHolidayCalendars ON dbo.HolidayCalendars AFTER UPDATE AS
 BEGIN
     SET NOCOUNT ON;
-    INSERT INTO dbo.HolidayCalendarsLog (Id,HolidayCalendarId,CalendarCode,[Name],IsActive,CreatedBy,CreatedDate,UpdatedBy,UpdatedDate,PerformedUser,[Action])
-    SELECT NEWID(),I.Id,I.CalendarCode,I.[Name],I.IsActive,I.CreatedBy,I.CreatedDate,I.UpdatedBy,I.UpdatedDate,
+    INSERT INTO dbo.HolidayCalendarsLog (Id,HolidayCalendarId,CalendarCode,[Name], NameAr,IsActive,CreatedBy,CreatedDate,UpdatedBy,UpdatedDate,PerformedUser,[Action])
+    SELECT NEWID(),I.Id,I.CalendarCode,I.[Name], I.NameAr,I.IsActive,I.CreatedBy,I.CreatedDate,I.UpdatedBy,I.UpdatedDate,
            (SELECT TOP 1 FullName FROM dbo.Employees WHERE Id = TRY_CAST(I.UpdatedBy AS UNIQUEIDENTIFIER)),'Updated' FROM inserted I;
 END
 GO
@@ -2713,10 +2713,10 @@ BEGIN
     SET NOCOUNT ON;
     BEGIN TRY
         INSERT INTO dbo.PositionsLog
-            (Id, PositionId, PositionCode, Title, DesignationId, DepartmentId,
+            (Id, PositionId, PositionCode, Title, TitleAr, DesignationId, DepartmentId,
              BudgetedHeadcount, FilledHeadcount, StatusId, CreatedBy, CreatedDate, UpdatedBy, UpdatedDate,
              IsActive, PerformedUser, [Action])
-        SELECT NEWID(), I.Id, I.PositionCode, I.Title, I.DesignationId, I.DepartmentId,
+        SELECT NEWID(), I.Id, I.PositionCode, I.Title, I.TitleAr, I.DesignationId, I.DepartmentId,
                I.BudgetedHeadcount, I.FilledHeadcount, I.StatusId, I.CreatedBy, I.CreatedDate, I.UpdatedBy, I.UpdatedDate,
                I.IsActive,
                (SELECT TOP 1 FullName FROM dbo.Employees WHERE Id = TRY_CAST(I.CreatedBy AS UNIQUEIDENTIFIER)),
@@ -2738,10 +2738,10 @@ BEGIN
     SET NOCOUNT ON;
     BEGIN TRY
         INSERT INTO dbo.PositionsLog
-            (Id, PositionId, PositionCode, Title, DesignationId, DepartmentId,
+            (Id, PositionId, PositionCode, Title, TitleAr, DesignationId, DepartmentId,
              BudgetedHeadcount, FilledHeadcount, StatusId, CreatedBy, CreatedDate, UpdatedBy, UpdatedDate,
              IsActive, PerformedUser, [Action])
-        SELECT NEWID(), I.Id, I.PositionCode, I.Title, I.DesignationId, I.DepartmentId,
+        SELECT NEWID(), I.Id, I.PositionCode, I.Title, I.TitleAr, I.DesignationId, I.DepartmentId,
                I.BudgetedHeadcount, I.FilledHeadcount, I.StatusId, I.CreatedBy, I.CreatedDate, I.UpdatedBy, I.UpdatedDate,
                I.IsActive,
                (SELECT TOP 1 FullName FROM dbo.Employees WHERE Id = TRY_CAST(I.UpdatedBy AS UNIQUEIDENTIFIER)),
@@ -2763,10 +2763,10 @@ BEGIN
     SET NOCOUNT ON;
     BEGIN TRY
         INSERT INTO dbo.PositionsLog
-            (Id, PositionId, PositionCode, Title, DesignationId, DepartmentId,
+            (Id, PositionId, PositionCode, Title, TitleAr, DesignationId, DepartmentId,
              BudgetedHeadcount, FilledHeadcount, StatusId, CreatedBy, CreatedDate, UpdatedBy, UpdatedDate,
              IsActive, PerformedUser, [Action])
-        SELECT NEWID(), D.Id, D.PositionCode, D.Title, D.DesignationId, D.DepartmentId,
+        SELECT NEWID(), D.Id, D.PositionCode, D.Title, D.TitleAr, D.DesignationId, D.DepartmentId,
                D.BudgetedHeadcount, D.FilledHeadcount, D.StatusId, D.CreatedBy, D.CreatedDate, D.UpdatedBy, D.UpdatedDate,
                D.IsActive,
                (SELECT TOP 1 FullName FROM dbo.Employees WHERE Id = TRY_CAST(D.UpdatedBy AS UNIQUEIDENTIFIER)),
@@ -3853,8 +3853,8 @@ GO
 CREATE TRIGGER dbo.TRG_InsertShifts ON dbo.Shifts AFTER INSERT AS
 BEGIN
     SET NOCOUNT ON;
-    INSERT INTO dbo.ShiftsLog (Id,ShiftId,ShiftCode,[Name],StartTime,EndTime,CreatedBy,CreatedDate,UpdatedBy,UpdatedDate,IsActive,PerformedUser,[Action])
-    SELECT NEWID(),I.Id,I.ShiftCode,I.[Name],I.StartTime,I.EndTime,I.CreatedBy,I.CreatedDate,I.UpdatedBy,I.UpdatedDate,I.IsActive,
+    INSERT INTO dbo.ShiftsLog (Id,ShiftId,ShiftCode,[Name], NameAr,StartTime,EndTime,CreatedBy,CreatedDate,UpdatedBy,UpdatedDate,IsActive,PerformedUser,[Action])
+    SELECT NEWID(),I.Id,I.ShiftCode,I.[Name], I.NameAr,I.StartTime,I.EndTime,I.CreatedBy,I.CreatedDate,I.UpdatedBy,I.UpdatedDate,I.IsActive,
            (SELECT TOP 1 FullName FROM dbo.Employees WHERE Id = TRY_CAST(I.CreatedBy AS UNIQUEIDENTIFIER)),'Created'
     FROM inserted I;
 END
@@ -3866,8 +3866,8 @@ GO
 CREATE TRIGGER dbo.TRG_UpdateShifts ON dbo.Shifts AFTER UPDATE AS
 BEGIN
     SET NOCOUNT ON;
-    INSERT INTO dbo.ShiftsLog (Id,ShiftId,ShiftCode,[Name],StartTime,EndTime,CreatedBy,CreatedDate,UpdatedBy,UpdatedDate,IsActive,PerformedUser,[Action])
-    SELECT NEWID(),I.Id,I.ShiftCode,I.[Name],I.StartTime,I.EndTime,I.CreatedBy,I.CreatedDate,I.UpdatedBy,I.UpdatedDate,I.IsActive,
+    INSERT INTO dbo.ShiftsLog (Id,ShiftId,ShiftCode,[Name], NameAr,StartTime,EndTime,CreatedBy,CreatedDate,UpdatedBy,UpdatedDate,IsActive,PerformedUser,[Action])
+    SELECT NEWID(),I.Id,I.ShiftCode,I.[Name], I.NameAr,I.StartTime,I.EndTime,I.CreatedBy,I.CreatedDate,I.UpdatedBy,I.UpdatedDate,I.IsActive,
            (SELECT TOP 1 FullName FROM dbo.Employees WHERE Id = TRY_CAST(I.UpdatedBy AS UNIQUEIDENTIFIER)),'Updated'
     FROM inserted I;
 END
@@ -3879,8 +3879,8 @@ GO
 CREATE TRIGGER dbo.TRG_DeleteShifts ON dbo.Shifts AFTER DELETE AS
 BEGIN
     SET NOCOUNT ON;
-    INSERT INTO dbo.ShiftsLog (Id,ShiftId,ShiftCode,[Name],StartTime,EndTime,CreatedBy,CreatedDate,UpdatedBy,UpdatedDate,IsActive,PerformedUser,[Action])
-    SELECT NEWID(),D.Id,D.ShiftCode,D.[Name],D.StartTime,D.EndTime,D.CreatedBy,D.CreatedDate,D.UpdatedBy,D.UpdatedDate,D.IsActive,NULL,'Deleted'
+    INSERT INTO dbo.ShiftsLog (Id,ShiftId,ShiftCode,[Name], NameAr,StartTime,EndTime,CreatedBy,CreatedDate,UpdatedBy,UpdatedDate,IsActive,PerformedUser,[Action])
+    SELECT NEWID(),D.Id,D.ShiftCode,D.[Name], D.NameAr,D.StartTime,D.EndTime,D.CreatedBy,D.CreatedDate,D.UpdatedBy,D.UpdatedDate,D.IsActive,NULL,'Deleted'
     FROM deleted D;
 END
 GO
@@ -4410,8 +4410,8 @@ GO
 CREATE TRIGGER dbo.TRG_InsertLeaveTypes ON dbo.LeaveTypes AFTER INSERT AS
 BEGIN
     SET NOCOUNT ON;
-    INSERT INTO dbo.LeaveTypesLog (Id,LeaveTypeId,LeaveTypeCode,[Name],IsPaid,IsActive,CreatedBy,CreatedDate,UpdatedBy,UpdatedDate,PerformedUser,[Action])
-    SELECT NEWID(),I.Id,I.LeaveTypeCode,I.[Name],I.IsPaid,I.IsActive,I.CreatedBy,I.CreatedDate,I.UpdatedBy,I.UpdatedDate,
+    INSERT INTO dbo.LeaveTypesLog (Id,LeaveTypeId,LeaveTypeCode,[Name], NameAr,IsPaid,IsActive,CreatedBy,CreatedDate,UpdatedBy,UpdatedDate,PerformedUser,[Action])
+    SELECT NEWID(),I.Id,I.LeaveTypeCode,I.[Name], I.NameAr,I.IsPaid,I.IsActive,I.CreatedBy,I.CreatedDate,I.UpdatedBy,I.UpdatedDate,
            (SELECT TOP 1 FullName FROM dbo.Employees WHERE Id = TRY_CAST(I.CreatedBy AS UNIQUEIDENTIFIER)),'Created'
     FROM inserted I;
 END
@@ -4423,8 +4423,8 @@ GO
 CREATE TRIGGER dbo.TRG_UpdateLeaveTypes ON dbo.LeaveTypes AFTER UPDATE AS
 BEGIN
     SET NOCOUNT ON;
-    INSERT INTO dbo.LeaveTypesLog (Id,LeaveTypeId,LeaveTypeCode,[Name],IsPaid,IsActive,CreatedBy,CreatedDate,UpdatedBy,UpdatedDate,PerformedUser,[Action])
-    SELECT NEWID(),I.Id,I.LeaveTypeCode,I.[Name],I.IsPaid,I.IsActive,I.CreatedBy,I.CreatedDate,I.UpdatedBy,I.UpdatedDate,
+    INSERT INTO dbo.LeaveTypesLog (Id,LeaveTypeId,LeaveTypeCode,[Name], NameAr,IsPaid,IsActive,CreatedBy,CreatedDate,UpdatedBy,UpdatedDate,PerformedUser,[Action])
+    SELECT NEWID(),I.Id,I.LeaveTypeCode,I.[Name], I.NameAr,I.IsPaid,I.IsActive,I.CreatedBy,I.CreatedDate,I.UpdatedBy,I.UpdatedDate,
            (SELECT TOP 1 FullName FROM dbo.Employees WHERE Id = TRY_CAST(I.UpdatedBy AS UNIQUEIDENTIFIER)),'Updated'
     FROM inserted I;
 END
@@ -5035,8 +5035,8 @@ GO
 CREATE TRIGGER dbo.TRG_InsertPayComponents ON dbo.PayComponents AFTER INSERT AS
 BEGIN
     SET NOCOUNT ON;
-    INSERT INTO dbo.PayComponentsLog (Id,PayComponentId,ComponentCode,[Name],ComponentTypeId,CalcMethod,IsActive,CreatedBy,CreatedDate,UpdatedBy,UpdatedDate,PerformedUser,[Action])
-    SELECT NEWID(),I.Id,I.ComponentCode,I.[Name],I.ComponentTypeId,I.CalcMethod,I.IsActive,I.CreatedBy,I.CreatedDate,I.UpdatedBy,I.UpdatedDate,
+    INSERT INTO dbo.PayComponentsLog (Id,PayComponentId,ComponentCode,[Name], NameAr,ComponentTypeId,CalcMethod,IsActive,CreatedBy,CreatedDate,UpdatedBy,UpdatedDate,PerformedUser,[Action])
+    SELECT NEWID(),I.Id,I.ComponentCode,I.[Name], I.NameAr,I.ComponentTypeId,I.CalcMethod,I.IsActive,I.CreatedBy,I.CreatedDate,I.UpdatedBy,I.UpdatedDate,
            (SELECT TOP 1 FullName FROM dbo.Employees WHERE Id = TRY_CAST(I.CreatedBy AS UNIQUEIDENTIFIER)),'Created'
     FROM inserted I;
 END
@@ -5048,8 +5048,8 @@ GO
 CREATE TRIGGER dbo.TRG_UpdatePayComponents ON dbo.PayComponents AFTER UPDATE AS
 BEGIN
     SET NOCOUNT ON;
-    INSERT INTO dbo.PayComponentsLog (Id,PayComponentId,ComponentCode,[Name],ComponentTypeId,CalcMethod,IsActive,CreatedBy,CreatedDate,UpdatedBy,UpdatedDate,PerformedUser,[Action])
-    SELECT NEWID(),I.Id,I.ComponentCode,I.[Name],I.ComponentTypeId,I.CalcMethod,I.IsActive,I.CreatedBy,I.CreatedDate,I.UpdatedBy,I.UpdatedDate,
+    INSERT INTO dbo.PayComponentsLog (Id,PayComponentId,ComponentCode,[Name], NameAr,ComponentTypeId,CalcMethod,IsActive,CreatedBy,CreatedDate,UpdatedBy,UpdatedDate,PerformedUser,[Action])
+    SELECT NEWID(),I.Id,I.ComponentCode,I.[Name], I.NameAr,I.ComponentTypeId,I.CalcMethod,I.IsActive,I.CreatedBy,I.CreatedDate,I.UpdatedBy,I.UpdatedDate,
            (SELECT TOP 1 FullName FROM dbo.Employees WHERE Id = TRY_CAST(I.UpdatedBy AS UNIQUEIDENTIFIER)),'Updated'
     FROM inserted I;
 END
@@ -5613,8 +5613,8 @@ GO
 CREATE TRIGGER dbo.TRG_InsertCompetencies ON dbo.Competencies AFTER INSERT AS
 BEGIN
     SET NOCOUNT ON;
-    INSERT INTO dbo.CompetenciesLog (Id,CompetencyId,CompetencyCode,[Name],IsActive,CreatedBy,CreatedDate,UpdatedBy,UpdatedDate,PerformedUser,[Action])
-    SELECT NEWID(),I.Id,I.CompetencyCode,I.[Name],I.IsActive,I.CreatedBy,I.CreatedDate,I.UpdatedBy,I.UpdatedDate,
+    INSERT INTO dbo.CompetenciesLog (Id,CompetencyId,CompetencyCode,[Name], NameAr,IsActive,CreatedBy,CreatedDate,UpdatedBy,UpdatedDate,PerformedUser,[Action])
+    SELECT NEWID(),I.Id,I.CompetencyCode,I.[Name], I.NameAr,I.IsActive,I.CreatedBy,I.CreatedDate,I.UpdatedBy,I.UpdatedDate,
            (SELECT TOP 1 FullName FROM dbo.Employees WHERE Id = TRY_CAST(I.CreatedBy AS UNIQUEIDENTIFIER)),'Created'
     FROM inserted I;
 END
@@ -5626,8 +5626,8 @@ GO
 CREATE TRIGGER dbo.TRG_UpdateCompetencies ON dbo.Competencies AFTER UPDATE AS
 BEGIN
     SET NOCOUNT ON;
-    INSERT INTO dbo.CompetenciesLog (Id,CompetencyId,CompetencyCode,[Name],IsActive,CreatedBy,CreatedDate,UpdatedBy,UpdatedDate,PerformedUser,[Action])
-    SELECT NEWID(),I.Id,I.CompetencyCode,I.[Name],I.IsActive,I.CreatedBy,I.CreatedDate,I.UpdatedBy,I.UpdatedDate,
+    INSERT INTO dbo.CompetenciesLog (Id,CompetencyId,CompetencyCode,[Name], NameAr,IsActive,CreatedBy,CreatedDate,UpdatedBy,UpdatedDate,PerformedUser,[Action])
+    SELECT NEWID(),I.Id,I.CompetencyCode,I.[Name], I.NameAr,I.IsActive,I.CreatedBy,I.CreatedDate,I.UpdatedBy,I.UpdatedDate,
            (SELECT TOP 1 FullName FROM dbo.Employees WHERE Id = TRY_CAST(I.UpdatedBy AS UNIQUEIDENTIFIER)),'Updated'
     FROM inserted I;
 END
@@ -6357,8 +6357,8 @@ GO
 CREATE TRIGGER dbo.TRG_InsertAttendanceDevices ON dbo.AttendanceDevices AFTER INSERT AS
 BEGIN
     SET NOCOUNT ON;
-    INSERT INTO dbo.AttendanceDevicesLog (Id,AttendanceDeviceId,DeviceCode,[Name],SerialNumber,Protocol,IpAddress,CreatedBy,CreatedDate,UpdatedBy,UpdatedDate,IsActive,PerformedUser,[Action])
-    SELECT NEWID(),I.Id,I.DeviceCode,I.[Name],I.SerialNumber,I.Protocol,I.IpAddress,I.CreatedBy,I.CreatedDate,I.UpdatedBy,I.UpdatedDate,I.IsActive,
+    INSERT INTO dbo.AttendanceDevicesLog (Id,AttendanceDeviceId,DeviceCode,[Name], NameAr,SerialNumber,Protocol,IpAddress,CreatedBy,CreatedDate,UpdatedBy,UpdatedDate,IsActive,PerformedUser,[Action])
+    SELECT NEWID(),I.Id,I.DeviceCode,I.[Name], I.NameAr,I.SerialNumber,I.Protocol,I.IpAddress,I.CreatedBy,I.CreatedDate,I.UpdatedBy,I.UpdatedDate,I.IsActive,
            (SELECT TOP 1 FullName FROM dbo.Employees WHERE Id = TRY_CAST(I.CreatedBy AS UNIQUEIDENTIFIER)),'Created'
     FROM inserted I;
 END
@@ -6372,8 +6372,8 @@ BEGIN
     IF NOT (UPDATE(DeviceCode) OR UPDATE([Name]) OR UPDATE(Vendor) OR UPDATE(Model) OR UPDATE(SerialNumber) OR UPDATE(Protocol)
             OR UPDATE(BranchId) OR UPDATE([Location]) OR UPDATE(IpAddress) OR UPDATE(ApiKeyHash) OR UPDATE(Remarks) OR UPDATE(IsActive))
         RETURN;
-    INSERT INTO dbo.AttendanceDevicesLog (Id,AttendanceDeviceId,DeviceCode,[Name],SerialNumber,Protocol,IpAddress,CreatedBy,CreatedDate,UpdatedBy,UpdatedDate,IsActive,PerformedUser,[Action])
-    SELECT NEWID(),I.Id,I.DeviceCode,I.[Name],I.SerialNumber,I.Protocol,I.IpAddress,I.CreatedBy,I.CreatedDate,I.UpdatedBy,I.UpdatedDate,I.IsActive,
+    INSERT INTO dbo.AttendanceDevicesLog (Id,AttendanceDeviceId,DeviceCode,[Name], NameAr,SerialNumber,Protocol,IpAddress,CreatedBy,CreatedDate,UpdatedBy,UpdatedDate,IsActive,PerformedUser,[Action])
+    SELECT NEWID(),I.Id,I.DeviceCode,I.[Name], I.NameAr,I.SerialNumber,I.Protocol,I.IpAddress,I.CreatedBy,I.CreatedDate,I.UpdatedBy,I.UpdatedDate,I.IsActive,
            (SELECT TOP 1 FullName FROM dbo.Employees WHERE Id = TRY_CAST(I.UpdatedBy AS UNIQUEIDENTIFIER)),'Updated'
     FROM inserted I;
 END
@@ -6384,8 +6384,8 @@ GO
 CREATE TRIGGER dbo.TRG_InsertAttendanceZones ON dbo.AttendanceZones AFTER INSERT AS
 BEGIN
     SET NOCOUNT ON;
-    INSERT INTO dbo.AttendanceZonesLog (Id,AttendanceZoneId,ZoneCode,[Name],AllowedIpRanges,AllowedWifiBssids,CreatedBy,CreatedDate,UpdatedBy,UpdatedDate,IsActive,PerformedUser,[Action])
-    SELECT NEWID(),I.Id,I.ZoneCode,I.[Name],I.AllowedIpRanges,I.AllowedWifiBssids,I.CreatedBy,I.CreatedDate,I.UpdatedBy,I.UpdatedDate,I.IsActive,
+    INSERT INTO dbo.AttendanceZonesLog (Id,AttendanceZoneId,ZoneCode,[Name], NameAr,AllowedIpRanges,AllowedWifiBssids,CreatedBy,CreatedDate,UpdatedBy,UpdatedDate,IsActive,PerformedUser,[Action])
+    SELECT NEWID(),I.Id,I.ZoneCode,I.[Name], I.NameAr,I.AllowedIpRanges,I.AllowedWifiBssids,I.CreatedBy,I.CreatedDate,I.UpdatedBy,I.UpdatedDate,I.IsActive,
            (SELECT TOP 1 FullName FROM dbo.Employees WHERE Id = TRY_CAST(I.CreatedBy AS UNIQUEIDENTIFIER)),'Created'
     FROM inserted I;
 END
@@ -6395,8 +6395,8 @@ GO
 CREATE TRIGGER dbo.TRG_UpdateAttendanceZones ON dbo.AttendanceZones AFTER UPDATE AS
 BEGIN
     SET NOCOUNT ON;
-    INSERT INTO dbo.AttendanceZonesLog (Id,AttendanceZoneId,ZoneCode,[Name],AllowedIpRanges,AllowedWifiBssids,CreatedBy,CreatedDate,UpdatedBy,UpdatedDate,IsActive,PerformedUser,[Action])
-    SELECT NEWID(),I.Id,I.ZoneCode,I.[Name],I.AllowedIpRanges,I.AllowedWifiBssids,I.CreatedBy,I.CreatedDate,I.UpdatedBy,I.UpdatedDate,I.IsActive,
+    INSERT INTO dbo.AttendanceZonesLog (Id,AttendanceZoneId,ZoneCode,[Name], NameAr,AllowedIpRanges,AllowedWifiBssids,CreatedBy,CreatedDate,UpdatedBy,UpdatedDate,IsActive,PerformedUser,[Action])
+    SELECT NEWID(),I.Id,I.ZoneCode,I.[Name], I.NameAr,I.AllowedIpRanges,I.AllowedWifiBssids,I.CreatedBy,I.CreatedDate,I.UpdatedBy,I.UpdatedDate,I.IsActive,
            (SELECT TOP 1 FullName FROM dbo.Employees WHERE Id = TRY_CAST(I.UpdatedBy AS UNIQUEIDENTIFIER)),'Updated'
     FROM inserted I;
 END

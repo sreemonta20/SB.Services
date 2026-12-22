@@ -18,7 +18,9 @@ namespace SBERP.HumanResources.Models.Base
         [Key] public Guid Id { get; set; }
         public string? DepartmentCode { get; set; }   // unique short code, e.g. ENG
         public string? Name { get; set; }
+        [MaxLength(150)] public string? NameAr { get; set; }
         public string? Description { get; set; }
+        [MaxLength(500)] public string? DescriptionAr { get; set; }
         public Guid? ParentDepartmentId { get; set; } // null for top-level
         public Guid? HeadEmployeeId { get; set; }     // department head — nullable
 
@@ -45,7 +47,9 @@ namespace SBERP.HumanResources.Models.Base
         public Guid DepartmentId { get; set; }
         public string? DepartmentCode { get; set; }
         public string? Name { get; set; }
+        public string? NameAr { get; set; }
         public string? Description { get; set; }
+        public string? DescriptionAr { get; set; }
         public Guid? ParentDepartmentId { get; set; }
         public Guid? HeadEmployeeId { get; set; }
         public Guid? CompanyId { get; set; }

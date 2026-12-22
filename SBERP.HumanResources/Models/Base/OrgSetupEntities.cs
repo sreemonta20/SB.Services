@@ -18,11 +18,13 @@ namespace SBERP.HumanResources.Models.Base
         [Key] public Guid Id { get; set; }
         public string? CostCenterCode { get; set; }
         public string? Name { get; set; }
+        [MaxLength(200)] public string? NameAr { get; set; }
         public Guid? CompanyId { get; set; }
         public Guid? BranchId { get; set; }
         public Guid? ParentCostCenterId { get; set; }
         public Guid? OwnerEmployeeId { get; set; }
         public string? Description { get; set; }
+        [MaxLength(300)] public string? DescriptionAr { get; set; }
         public string? CreatedBy { get; set; }
         public DateTime? CreatedDate { get; set; }
         public string? UpdatedBy { get; set; }
@@ -36,6 +38,7 @@ namespace SBERP.HumanResources.Models.Base
         [Key] public Guid Id { get; set; }
         public string? GradeCode { get; set; }
         public string? Name { get; set; }
+        [MaxLength(150)] public string? NameAr { get; set; }
         public int GradeLevel { get; set; }
         public string? Band { get; set; }
         [Column(TypeName = "decimal(18,2)")] public decimal? RefMinSalary { get; set; }
@@ -43,6 +46,7 @@ namespace SBERP.HumanResources.Models.Base
         [Column(TypeName = "decimal(18,2)")] public decimal? RefMaxSalary { get; set; }
         public string? CurrencyCode { get; set; }
         public string? Description { get; set; }
+        [MaxLength(300)] public string? DescriptionAr { get; set; }
         public string? CreatedBy { get; set; }
         public DateTime? CreatedDate { get; set; }
         public string? UpdatedBy { get; set; }
@@ -57,9 +61,11 @@ namespace SBERP.HumanResources.Models.Base
         [Key] public Guid Id { get; set; }
         public string? CalendarCode { get; set; }
         public string? Name { get; set; }
+        [MaxLength(200)] public string? NameAr { get; set; }
         public int? Year { get; set; }
         public string? Country { get; set; }
         public string? Description { get; set; }
+        [MaxLength(300)] public string? DescriptionAr { get; set; }
         public string? CreatedBy { get; set; }
         public DateTime? CreatedDate { get; set; }
         public string? UpdatedBy { get; set; }
@@ -73,6 +79,7 @@ namespace SBERP.HumanResources.Models.Base
         [Key] public Guid Id { get; set; }
         public Guid HolidayCalendarId { get; set; }
         public string? Name { get; set; }
+        [MaxLength(200)] public string? NameAr { get; set; }
         public DateTime HolidayDate1 { get; set; }   // column "HolidayDate" (property can't share the class name)
         public int HolidayTypeId { get; set; }
         public bool IsRecurring { get; set; }
@@ -92,6 +99,7 @@ namespace SBERP.HumanResources.Models.Base
         public Guid CostCenterId { get; set; }
         public string? CostCenterCode { get; set; }
         public string? Name { get; set; }
+        public string? NameAr { get; set; }
         public bool? IsActive { get; set; }
         public string? CreatedBy { get; set; }
         public DateTime? CreatedDate { get; set; }
@@ -107,6 +115,7 @@ namespace SBERP.HumanResources.Models.Base
         public Guid JobGradeId { get; set; }
         public string? GradeCode { get; set; }
         public string? Name { get; set; }
+        public string? NameAr { get; set; }
         public int? GradeLevel { get; set; }
         public bool? IsActive { get; set; }
         public string? CreatedBy { get; set; }
@@ -123,6 +132,7 @@ namespace SBERP.HumanResources.Models.Base
         public Guid HolidayCalendarId { get; set; }
         public string? CalendarCode { get; set; }
         public string? Name { get; set; }
+        public string? NameAr { get; set; }
         public bool? IsActive { get; set; }
         public string? CreatedBy { get; set; }
         public DateTime? CreatedDate { get; set; }

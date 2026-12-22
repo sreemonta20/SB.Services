@@ -12,6 +12,7 @@ namespace SBERP.HumanResources.Models.Base
         [Key] public Guid Id { get; set; }
         public string? ComponentCode { get; set; }
         public string? Name { get; set; }
+        public string? NameAr { get; set; }
         public int ComponentTypeId { get; set; }   // 1 Earning / 2 Deduction
         public int CalcMethod { get; set; }         // 1 Fixed / 2 % of basic
         [Column(TypeName = "decimal(18,2)")] public decimal? DefaultValue { get; set; }
@@ -19,6 +20,7 @@ namespace SBERP.HumanResources.Models.Base
         public bool IsProrated { get; set; }
         public int? SortOrder { get; set; }
         public string? Description { get; set; }
+        public string? DescriptionAr { get; set; }
         public string? CreatedBy { get; set; }
         public DateTime? CreatedDate { get; set; }
         public string? UpdatedBy { get; set; }
@@ -32,6 +34,7 @@ namespace SBERP.HumanResources.Models.Base
         public Guid PayComponentId { get; set; }
         public string? ComponentCode { get; set; }
         public string? Name { get; set; }
+        public string? NameAr { get; set; }
         public int? ComponentTypeId { get; set; }
         public int? CalcMethod { get; set; }
         public bool? IsActive { get; set; }

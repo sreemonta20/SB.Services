@@ -8,6 +8,7 @@ namespace SBERP.Security.Models.Base
         public Guid Id { get; set; }
         public Guid AppUserMenuId { get; set; }
         public string? Name { get; set; }
+        [MaxLength(100)] public string? NameAr { get; set; }
         public bool? IsHeader { get; set; }
         public bool? IsModule { get; set; }
         public bool? IsSubModule { get; set; }

@@ -19,6 +19,7 @@ namespace SBERP.HumanResources.Models.Base
         [Key] public Guid Id { get; set; }
         public string? DeviceCode { get; set; }
         public string? Name { get; set; }
+        [MaxLength(100)] public string? NameAr { get; set; }
         public string? Vendor { get; set; }
         public string? Model { get; set; }
         public string? SerialNumber { get; set; }
@@ -44,6 +45,7 @@ namespace SBERP.HumanResources.Models.Base
         public Guid AttendanceDeviceId { get; set; }
         public string? DeviceCode { get; set; }
         public string? Name { get; set; }
+        public string? NameAr { get; set; }
         public string? SerialNumber { get; set; }
         public int? Protocol { get; set; }
         public string? IpAddress { get; set; }
@@ -67,6 +69,7 @@ namespace SBERP.HumanResources.Models.Base
         [Key] public Guid Id { get; set; }
         public string? ZoneCode { get; set; }
         public string? Name { get; set; }
+        [MaxLength(100)] public string? NameAr { get; set; }
         public Guid? BranchId { get; set; }
         /// <summary>CSV of CIDR ranges, e.g. "192.168.1.0/24,203.0.113.10/32".</summary>
         public string? AllowedIpRanges { get; set; }
@@ -89,6 +92,7 @@ namespace SBERP.HumanResources.Models.Base
         public Guid AttendanceZoneId { get; set; }
         public string? ZoneCode { get; set; }
         public string? Name { get; set; }
+        public string? NameAr { get; set; }
         public string? AllowedIpRanges { get; set; }
         public string? AllowedWifiBssids { get; set; }
         public string? CreatedBy { get; set; }

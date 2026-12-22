@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using SBERP.Security.Models.Base;
 using SBERP.Security.Helper;
+using SBERP.Security.Persistence.Seed;
 using StackExchange.Redis;
 using FluentEmail.Core.Models;
 using SSBERP.Security.Models.Base;
@@ -163,6 +164,7 @@ namespace SBERP.Security.Persistence
                 entity.Property(x => x.Email).HasMaxLength(200);
                 entity.Property(x => x.AppUserRoleId).HasColumnName("AppUserRoleId");
                 entity.Property(x => x.JobTitle).HasMaxLength(100);
+                entity.Property(x => x.PreferredLanguage).HasMaxLength(10).IsRequired().HasDefaultValue("en");
                 entity.Property(x => x.ProfilePhotoId).HasColumnName("ProfilePhotoId");
                 entity.Property(x => x.ProfilePhotoLocation).HasMaxLength(500);
                 entity.Property(x => x.CreatedBy).HasColumnName("CreatedBy");
@@ -194,6 +196,7 @@ namespace SBERP.Security.Persistence
                 entity.Property(x => x.Email).HasMaxLength(200);
                 entity.Property(x => x.AppUserRoleId).HasColumnName("AppUserRoleId");
                 entity.Property(x => x.JobTitle).HasMaxLength(100);
+                entity.Property(x => x.PreferredLanguage).HasMaxLength(10).IsRequired().HasDefaultValue("en");
                 entity.Property(x => x.ProfilePhotoId).HasColumnName("ProfilePhotoId");
                 entity.Property(x => x.ProfilePhotoLocation).HasMaxLength(500);
                 entity.Property(x => x.CreatedBy).HasColumnName("CreatedBy");
@@ -444,7 +447,7 @@ namespace SBERP.Security.Persistence
             // ------------------------------------------------------------------
             // Seed: AppUserMenu
             // ------------------------------------------------------------------
-            modelBuilder.Entity<AppUserMenu>().HasData(
+            modelBuilder.Entity<AppUserMenu>().HasData(ArabicMenuText.WithArabic(new[] {
                 new AppUserMenu
                 {
                     Id = new Guid("DB0085B7-695D-4751-A190-6C52E3BB44F1"),
@@ -820,7 +823,7 @@ namespace SBERP.Security.Persistence
                     UpdatedBy = null,
                     UpdatedDate = menuTime,
                     IsActive = true
-                });
+                } }));
 
             // ------------------------------------------------------------------
             // Seed: AppUserRoleMenu
@@ -1356,7 +1359,7 @@ namespace SBERP.Security.Persistence
                 roleMenus.Add(Grant(RoleMenuId(200 + i), AdminRoleId, itemId, true, true));
             }
 
-            modelBuilder.Entity<AppUserMenu>().HasData(menus);
+            modelBuilder.Entity<AppUserMenu>().HasData(ArabicMenuText.WithArabic(menus));
             modelBuilder.Entity<AppUserRoleMenu>().HasData(roleMenus);
         }
         #endregion

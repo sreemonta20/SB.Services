@@ -11,6 +11,7 @@ namespace SBERP.Security.Models.Base
         [Key]
         public Guid Id { get; set; }
         public string? RoleName { get; set; }
+        [MaxLength(50)] public string? RoleNameAr { get; set; }   // optional Arabic display name
         public string? Description { get; set; }
         public string? CreatedBy { get; set; }
         public DateTime? CreatedDate { get; set; }
