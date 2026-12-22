@@ -1,150 +1,79 @@
-# Database Object Setup (Before Running EF Core Code-First Commands)
+# Database setup (EF Core code-first + one SQL file per service)
 
-This document explains how to integrate SQL **functions**, **stored procedures**, and **triggers** into the EF Core **code-first** migration pipeline so that all database objects are automatically created when running:
+Updated 22 Dec 2026 (Arabic localization). Applies to **SBERP.HumanResources** and **SBERP.Security**. Target server: SQL Server 2016 or later (the scripts avoid `CREATE OR ALTER`, `STRING_AGG` and other 2017+ syntax).
 
-```
-Add-Migration InitialSeedData
-Update-Database
-```
+## 1. Where everything is
 
----
+| What | HumanResources | Security |
+|---|---|---|
+| Tables, columns, indexes, keys | Entity classes + `Persistence\HumanResourcesDBContext.cs` | Entity classes + `Persistence\SecurityDBContext.cs` |
+| Seed data (lookups, menus, roles, starter rows) | `HasData` in the DbContext | `HasData` in the DbContext |
+| Arabic seed text | `Persistence\Seed\ArabicSeedText.cs` | `Persistence\Seed\ArabicMenuText.cs` |
+| Procedures, functions, triggers, views | `Persistence\Sql\HumanResourcesDB.sql` | `Persistence\Sql\SecurityDB.sql` |
+| Loader | `Persistence\SqlScriptHelper.cs` | `Persistence\SqlScriptHelper.cs` |
 
-## 1. Final Architecture (Persistence Folder)
+The `.sql` files are embedded in the assembly (`<EmbeddedResource Include="Persistence\Sql\*.sql" />` in the `.csproj`). Each file is **idempotent**: every object is dropped if it exists and created again, and any data statements are guarded, so the file can be run any number of times.
 
-Ensure your backend contains a `Persistence` folder with the following files:
+## 2. How the SQL file gets applied
 
-```
-Persistence/
-    Functions.sql
-    StoredProcedures.sql
-    Triggers.sql
-    (optional) Tables.sql
-    (optional) DB.sql
-```
+`SqlScriptHelper.ApplyAll(migrationBuilder)` queues every embedded `Persistence\Sql\*.sql` file onto a migration. EF Core splits the script on `GO`.
 
-EF Core will execute:
-
-- `Functions.sql`
-- `StoredProcedures.sql`
-- `Triggers.sql`
-
-during migration.
-
----
-
-## 2. Mark SQL Files as Embedded Resources
-
-For each file:
-
-- `Functions.sql`
-- `StoredProcedures.sql`
-- `Triggers.sql`
-
-do the following:
-
-1. Right-click the file → **Properties**
-2. Set:  
-   ```
-   Build Action = Embedded Resource
-   Copy to Output Directory = Do not copy
-   ```
-
-This makes the SQL files accessible inside EF migrations.
-
----
-
-## 3. Add SQL Script Loader Helper
-
-Create a helper class in the `Persistence` folder:
+**Rule: only the newest migration calls `ApplyAll`.** When you add a migration, move the call into the new one and leave a comment in the old one:
 
 ```csharp
-using System.Reflection;
-
-namespace SBERP.Security.Persistence
-{
-    public static class SqlScriptHelper
-    {
-        public static string LoadEmbeddedSql(string fileName)
-        {
-            var assembly = Assembly.GetExecutingAssembly();
-            var resourceName = assembly.GetManifestResourceNames()
-                                       .FirstOrDefault(r => r.EndsWith(fileName));
-
-            if (resourceName == null)
-                throw new Exception($"SQL resource file '{fileName}' not found.");
-
-            using var stream = assembly.GetManifestResourceStream(resourceName);
-            using var reader = new StreamReader(stream);
-            return reader.ReadToEnd();
-        }
-    }
-}
+// SqlScriptHelper.ApplyAll moved to 20261222171425_AddArabicLocalization (newest migration).
 ```
 
-EF migrations will use this helper to load SQL objects.
+Why: EF runs each migration only once. A fresh database runs every migration in order, so the SQL must run last, after all tables exist; an existing database runs only the new migration, which must bring the SQL objects up to date. Today the call is in:
 
----
+- HR: `Migrations\20261222171425_AddArabicLocalization.cs`
+- Security: `Migrations\20261222171442_AddArabicLocalization.cs`
 
-## 4. Create Migration and Execute SQL Files
+## 3. Commands
 
-1. Generate migration:
-
-```
-Add-Migration InitialSeedData
-```
-
-2. Open the generated migration file and modify it:
-
-```csharp
-using Microsoft.EntityFrameworkCore.Migrations;
-using SBERP.Security.Persistence;
-
-public partial class InitialSeedData : Migration
-{
-    protected override void Up(MigrationBuilder migrationBuilder)
-    {
-        // EF auto-generated table creation stays here
-
-        migrationBuilder.Sql(SqlScriptHelper.LoadEmbeddedSql("Functions.sql"));
-        migrationBuilder.Sql(SqlScriptHelper.LoadEmbeddedSql("StoredProcedures.sql"));
-        migrationBuilder.Sql(SqlScriptHelper.LoadEmbeddedSql("Triggers.sql"));
-
-        // Optional: Add seed data here
-    }
-
-    protected override void Down(MigrationBuilder migrationBuilder)
-    {
-        // Optional cleanup (drop functions, procedures, triggers)
-    }
-}
+```powershell
+# from the solution folder
+dotnet ef migrations add <Name> --project SBERP.HumanResources --startup-project SBERP.HumanResources
+dotnet ef database update      --project SBERP.HumanResources --startup-project SBERP.HumanResources
+dotnet ef migrations has-pending-model-changes --project SBERP.HumanResources --startup-project SBERP.HumanResources
 ```
 
-3. Apply migration:
+(Same with `SBERP.Security`.) In Visual Studio: `Add-Migration <Name>` / `Update-Database` with the matching default project.
 
-```
-Update-Database
-```
+## 4. Changing only SQL objects (no schema change)
 
----
+Edit the `.sql` file. To apply it to a database without a migration:
 
-## 5. Expected Result After Update-Database
-
-After running:
-
-```
-Add-Migration InitialSeedData
-Update-Database
+```powershell
+sqlcmd -S <server> -E -I -b -f 65001 -d <database> -i SBERP.HumanResources\Persistence\Sql\HumanResourcesDB.sql
 ```
 
-EF Core will:
+- `-I` turns on QUOTED_IDENTIFIER (needed: some tables have filtered indexes).
+- `-f 65001` reads the file as UTF-8 (needed for Arabic text).
+- `-b` stops with a non-zero exit code on the first error.
 
-✔ Create all database **tables**  
-✔ Insert **seed data** (if any)  
-✔ Execute:
-- `Functions.sql` → Creates all SQL functions  
-- `StoredProcedures.sql` → Creates all stored procedures  
-- `Triggers.sql` → Creates all triggers  
+For a release, add an empty migration that calls `ApplyAll` (and move the call as in section 2), so every environment gets the new objects with `database update`.
 
-Your database will now include **all schema + all SQL objects** in a single automated migration.
+## 5. Rules for changing objects
 
----
+- **Audit triggers** copy rows into the `*Log` tables with explicit column lists. When you add a column to a table that has a log table, add it to the log entity and to the trigger.
+- **Seed data:**
+  - System lookups and menus are seeded with `HasData`. Changing a value there makes EF generate an `UpdateData` that overwrites the row.
+  - Rows customers can edit (company, departments, shifts and so on) must be changed with **guarded SQL** in the migration. For example, fill only while the column is NULL, so customer edits are kept. Remove any `UpdateData` EF generates for those rows.
+- **Arabic (from Dec 2026):**
+  - Every display name has an Arabic twin column (`NameAr`, `TitleAr`, `DescriptionAr`, `FullNameAr`, `RoleNameAr`, …). The twin is optional and is never required.
+  - Procedures that list or search take `@Lang NVARCHAR(10) = N'en'`. They return both the English and Arabic columns, search both, and sort by `COALESCE(NULLIF(<Ar>, N''), <English>)` when `@Lang = N'ar'`.
+  - Procedures that return a message also return a `MessageCode` column. The services translate the code using `Resources\Messages.resx` (English) and `Resources\Messages.ar.resx` (Arabic).
+  - Search and parameter columns that can hold Arabic must be `NVARCHAR`, and literals must be `N'…'`.
+  - `Employees.SearchText` holds a normalised form of the English and Arabic names, the employee code and the e-mail, for searching Arabic with or without vowel marks. The service fills it on every employee save.
+  - Every lookup seeded with `HasData` must have Arabic text in `ArabicSeedText.cs` or `ArabicMenuText.cs`. The model throws at startup if one is missing.
+
+## 6. Checking a change
+
+1. Build with 0 errors. `has-pending-model-changes` must report none.
+2. Upgrade test: restore a copy of the live database under another name, then run `database update` on the copy.
+3. Fresh test: create an empty database and run `database update` on it.
+4. The two databases must have the same objects and seed rows.
+5. Run the unit tests (`dotnet test SBERP.Services.Tests`). Run `e2e_biometric.py` against test databases.
+
+**Never test against the live `HumanResourcesDB` / `SecurityDB` databases.**
