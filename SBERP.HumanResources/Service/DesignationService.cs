@@ -31,7 +31,7 @@ namespace SBERP.HumanResources.Service
                     .OrderBy(d => d.Name)
                     .Select(d => new DesignationResponse
                     {
-                        Id = d.Id, Name = d.Name, Code = d.Code,
+                        Id = d.Id, Name = d.Name, NameAr = d.NameAr, Code = d.Code,
                         Grade = d.Grade, IsActive = d.IsActive
                     })
                     .ToListAsync();
@@ -40,7 +40,7 @@ namespace SBERP.HumanResources.Service
                     return Utilities.Warn(ConstantSupplier.DESIGNATION_LIST_EMPTY,
                                           code: (int)HttpStatusCode.NotFound);
 
-                return Utilities.Ok("Designations fetched successfully.", list);
+                return Utilities.Ok(ConstantSupplier.DESIGNATION_FETCH_SUCCESS, list);
             }
             catch (Exception ex) { return Utilities.Exception(ex, _log, nameof(GetAllDesignationsAsync)); }
         }
@@ -59,11 +59,13 @@ namespace SBERP.HumanResources.Service
                     " @SearchTerm=@p0, @SortColumnName=@p1, " +
                     "@SortColumnDirection=@p2, @PageNumber=@p3, @PageSize=@p4";
 
+                cmd.CommandText += ", @Lang=@pLang";
                 AddParam(cmd, "@p0", filter.SearchTerm);
                 AddParam(cmd, "@p1", filter.SortColumnName);
                 AddParam(cmd, "@p2", filter.SortColumnDirection);
                 AddParam(cmd, "@p3", filter.PageNumber);
                 AddParam(cmd, "@p4", filter.PageSize);
+                AddParam(cmd, "@pLang", SBERP.Shared.Localization.SberpLanguage.Current);
 
                 var raw = (await cmd.ExecuteScalarAsync()) as string;
                 if (string.IsNullOrWhiteSpace(raw)) return null;
@@ -97,6 +99,15 @@ namespace SBERP.HumanResources.Service
                 bool isSave = string.Equals(request.ActionName,
                     ConstantSupplier.SAVE_KEY, StringComparison.OrdinalIgnoreCase);
 
+                // the Arabic name, when given, is unique like the English one (same rule as SP_SaveUpdateDesignation)
+                var nameAr = Utilities.Twin(request.NameAr);
+                if (nameAr != null)
+                {
+                    Guid.TryParse(request.Id, out var selfId);
+                    if (await _ctx.Designations!.AnyAsync(x => x.NameAr == nameAr && (isSave || x.Id != selfId)))
+                        return Utilities.Warn(ConstantSupplier.NAME_AR_DUPLICATE);
+                }
+
                 if (isSave)
                 {
                     bool dup = await _ctx.Designations!.AnyAsync(d => d.Name == request.Name);
@@ -106,8 +117,10 @@ namespace SBERP.HumanResources.Service
                     {
                         Id = Guid.NewGuid(),
                         Name = request.Name,
+                        NameAr = nameAr,
                         Code = request.Code,
                         Description = request.Description,
+                        DescriptionAr = Utilities.Twin(request.DescriptionAr),
                         Grade = request.Grade,
                         CreatedBy = request.CreateUpdateBy,
                         CreatedDate = DateTime.UtcNow,
@@ -121,7 +134,7 @@ namespace SBERP.HumanResources.Service
                 else
                 {
                     if (!Guid.TryParse(request.Id, out var id))
-                        return Utilities.Warn("Invalid designation id");
+                        return Utilities.Warn(ConstantSupplier.INVALID_DESIGNATION_ID);
 
                     var d = await _ctx.Designations!.FirstOrDefaultAsync(x => x.Id == id);
                     if (d == null)
@@ -129,8 +142,10 @@ namespace SBERP.HumanResources.Service
                                               code: (int)HttpStatusCode.NotFound);
 
                     d.Name = request.Name;
+                    d.NameAr = Utilities.Twin(request.NameAr, d.NameAr);
                     d.Code = request.Code;
                     d.Description = request.Description;
+                    d.DescriptionAr = Utilities.Twin(request.DescriptionAr, d.DescriptionAr);
                     d.Grade = request.Grade;
                     d.UpdatedBy = request.CreateUpdateBy;
                     d.UpdatedDate = DateTime.UtcNow;
@@ -158,7 +173,7 @@ namespace SBERP.HumanResources.Service
             try
             {
                 if (!Guid.TryParse(id, out var g))
-                    return Utilities.Warn("Invalid designation id");
+                    return Utilities.Warn(ConstantSupplier.INVALID_DESIGNATION_ID);
 
                 var d = await _ctx.Designations!.FirstOrDefaultAsync(x => x.Id == g);
                 if (d == null)
@@ -170,7 +185,7 @@ namespace SBERP.HumanResources.Service
                 {
                     d.IsActive = false;
                     await _ctx.SaveChangesAsync();
-                    return Utilities.Warn("Designation in use — inactivated instead of removed.", d.Id);
+                    return Utilities.Warn(ConstantSupplier.DESIGNATION_IN_USE_INACTIVATED, d.Id);
                 }
 
                 bool isHardDelete = await _ctx.HRSettings!.AsNoTracking()

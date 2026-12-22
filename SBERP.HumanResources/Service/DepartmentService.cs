@@ -50,9 +50,13 @@ namespace SBERP.HumanResources.Service
                         CompanyName = d.Company != null ? d.Company.Name : null,
                         BranchId = d.BranchId,
                         BranchName = d.Branch != null ? d.Branch.Name : null,
+                        BranchNameAr = d.Branch != null ? d.Branch.NameAr : null,
+                        CompanyNameAr = d.Company != null ? d.Company.NameAr : null,
                         DepartmentCode = d.DepartmentCode,
                         Name = d.Name,
+                        NameAr = d.NameAr,
                         Description = d.Description,
+                        DescriptionAr = d.DescriptionAr,
                         ParentDepartmentId = d.ParentDepartmentId,
                         IsActive = d.IsActive
                     })
@@ -85,11 +89,13 @@ namespace SBERP.HumanResources.Service
                                      .Replace("{2}", "@p2").Replace("{3}", "@p3")
                                      .Replace("{4}", "@p4");
 
+                cmd.CommandText += ", @Lang=@pLang";
                 AddParam(cmd, "@p0", filter.SearchTerm);
                 AddParam(cmd, "@p1", filter.SortColumnName);
                 AddParam(cmd, "@p2", filter.SortColumnDirection);
                 AddParam(cmd, "@p3", filter.PageNumber);
                 AddParam(cmd, "@p4", filter.PageSize);
+                AddParam(cmd, "@pLang", SBERP.Shared.Localization.SberpLanguage.Current);
 
                 var raw = (await cmd.ExecuteScalarAsync()) as string;
                 if (string.IsNullOrWhiteSpace(raw)) return null;
@@ -122,7 +128,7 @@ namespace SBERP.HumanResources.Service
             try
             {
                 if (!Guid.TryParse(id, out var g))
-                    return Utilities.Warn("Invalid department id");
+                    return Utilities.Warn(ConstantSupplier.INVALID_DEPARTMENT_ID);
 
                 var dept = await _ctx.Departments!
                     .AsNoTracking()
@@ -134,11 +140,16 @@ namespace SBERP.HumanResources.Service
                         CompanyName = d.Company != null ? d.Company.Name : null,
                         BranchId = d.BranchId,
                         BranchName = d.Branch != null ? d.Branch.Name : null,
+                        BranchNameAr = d.Branch != null ? d.Branch.NameAr : null,
+                        CompanyNameAr = d.Company != null ? d.Company.NameAr : null,
                         DepartmentCode = d.DepartmentCode,
                         Name = d.Name,
+                        NameAr = d.NameAr,
                         Description = d.Description,
+                        DescriptionAr = d.DescriptionAr,
                         ParentDepartmentId = d.ParentDepartmentId,
                         ParentDepartmentName = d.ParentDepartment != null ? d.ParentDepartment.Name : null,
+                        ParentDepartmentNameAr = d.ParentDepartment != null ? d.ParentDepartment.NameAr : null,
                         HeadEmployeeId = d.HeadEmployeeId,
                         IsActive = d.IsActive,
                         CreatedDate = d.CreatedDate,
@@ -164,11 +175,20 @@ namespace SBERP.HumanResources.Service
                     ConstantSupplier.SAVE_KEY, StringComparison.OrdinalIgnoreCase);
 
                 if (!Guid.TryParse(request.CompanyId, out var companyId))
-                    return Utilities.Warn("A valid CompanyId is required.");
+                    return Utilities.Warn(ConstantSupplier.COMPANY_ID_REQUIRED);
                 Guid? branchId = Guid.TryParse(request.BranchId, out var b) ? b : null;
 
                 Guid? parentId = Guid.TryParse(request.ParentDepartmentId, out var p) ? p : null;
                 Guid? headId = Guid.TryParse(request.HeadEmployeeId, out var h) ? h : null;
+
+                // the Arabic name, when given, is unique like the code (same rule as SP_SaveUpdateDepartment)
+                var nameAr = Utilities.Twin(request.NameAr);
+                if (nameAr != null)
+                {
+                    Guid.TryParse(request.Id, out var selfId);
+                    if (await _ctx.Departments!.AnyAsync(d => d.NameAr == nameAr && (isSave || d.Id != selfId)))
+                        return Utilities.Warn(ConstantSupplier.NAME_AR_DUPLICATE);
+                }
 
                 if (isSave)
                 {
@@ -183,7 +203,9 @@ namespace SBERP.HumanResources.Service
 
                         DepartmentCode = request.DepartmentCode,
                         Name = request.Name,
+                        NameAr = nameAr,
                         Description = request.Description,
+                        DescriptionAr = Utilities.Twin(request.DescriptionAr),
                         ParentDepartmentId = parentId,
                         HeadEmployeeId = headId,
                         CompanyId = companyId,
@@ -200,7 +222,7 @@ namespace SBERP.HumanResources.Service
                 else
                 {
                     if (!Guid.TryParse(request.Id, out var id))
-                        return Utilities.Warn("Invalid id for update");
+                        return Utilities.Warn(ConstantSupplier.INVALID_ID_FOR_UPDATE);
 
                     var dept = await _ctx.Departments!.FirstOrDefaultAsync(d => d.Id == id);
                     if (dept == null)
@@ -209,7 +231,9 @@ namespace SBERP.HumanResources.Service
 
                     dept.DepartmentCode = request.DepartmentCode;
                     dept.Name = request.Name;
+                    dept.NameAr = Utilities.Twin(request.NameAr, dept.NameAr);
                     dept.Description = request.Description;
+                    dept.DescriptionAr = Utilities.Twin(request.DescriptionAr, dept.DescriptionAr);
                     dept.ParentDepartmentId = parentId;
                     dept.HeadEmployeeId = headId;
                     dept.CompanyId = companyId;
@@ -240,7 +264,7 @@ namespace SBERP.HumanResources.Service
             try
             {
                 if (!Guid.TryParse(id, out var g))
-                    return Utilities.Warn("Invalid department id");
+                    return Utilities.Warn(ConstantSupplier.INVALID_DEPARTMENT_ID);
 
                 var dept = await _ctx.Departments!.FirstOrDefaultAsync(d => d.Id == g);
                 if (dept == null)

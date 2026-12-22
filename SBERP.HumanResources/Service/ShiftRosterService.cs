@@ -38,15 +38,15 @@ namespace SBERP.HumanResources.Service
                 // unique ShiftCode guard
                 bool dup = await _ctx.Shifts!.AnyAsync(s => s.ShiftCode == request.ShiftCode &&
                     (!isUpdate || s.Id.ToString() != request.Id));
-                if (dup) return Utilities.Warn("Shift code already exists.");
+                if (dup) return Utilities.Warn(ConstantSupplier.SHIFT_CODE_DUPLICATE);
 
                 if (isUpdate)
                 {
-                    if (!Guid.TryParse(request.Id, out var id)) return Utilities.Warn("Invalid shift id");
+                    if (!Guid.TryParse(request.Id, out var id)) return Utilities.Warn(ConstantSupplier.INVALID_SHIFT_ID);
                     var shift = await _ctx.Shifts!.FirstOrDefaultAsync(s => s.Id == id);
-                    if (shift == null) return Utilities.Warn("Shift not found", code: (int)HttpStatusCode.NotFound);
+                    if (shift == null) return Utilities.Warn(ConstantSupplier.SHIFT_NOT_FOUND, code: (int)HttpStatusCode.NotFound);
 
-                    shift.ShiftCode = request.ShiftCode; shift.Name = request.Name;
+                    shift.ShiftCode = request.ShiftCode; shift.Name = request.Name; shift.NameAr = Utilities.Twin(request.NameAr, shift.NameAr); shift.DescriptionAr = Utilities.Twin(request.DescriptionAr, shift.DescriptionAr);
                     shift.StartTime = start; shift.EndTime = end;
                     shift.IsNightShift = request.IsNightShift; shift.BreakMinutes = request.BreakMinutes;
                     shift.GraceInMinutes = request.GraceInMinutes; shift.GraceOutMinutes = request.GraceOutMinutes;
@@ -58,7 +58,7 @@ namespace SBERP.HumanResources.Service
                 {
                     var shift = new Shift
                     {
-                        Id = Guid.NewGuid(), ShiftCode = request.ShiftCode, Name = request.Name,
+                        Id = Guid.NewGuid(), ShiftCode = request.ShiftCode, Name = request.Name, NameAr = Utilities.Twin(request.NameAr), DescriptionAr = Utilities.Twin(request.DescriptionAr),
                         StartTime = start, EndTime = end, IsNightShift = request.IsNightShift,
                         BreakMinutes = request.BreakMinutes, GraceInMinutes = request.GraceInMinutes,
                         GraceOutMinutes = request.GraceOutMinutes, HalfDayHours = request.HalfDayHours,
@@ -80,12 +80,12 @@ namespace SBERP.HumanResources.Service
         {
             try
             {
-                if (!Guid.TryParse(id, out var g)) return Utilities.Warn("Invalid shift id");
+                if (!Guid.TryParse(id, out var g)) return Utilities.Warn(ConstantSupplier.INVALID_SHIFT_ID);
                 var shift = await _ctx.Shifts!.FirstOrDefaultAsync(s => s.Id == g);
-                if (shift == null) return Utilities.Warn("Shift not found", code: (int)HttpStatusCode.NotFound);
+                if (shift == null) return Utilities.Warn(ConstantSupplier.SHIFT_NOT_FOUND, code: (int)HttpStatusCode.NotFound);
 
                 bool inUse = await _ctx.ShiftRosters!.AnyAsync(r => r.ShiftId == g && r.IsActive == true);
-                if (inUse) return Utilities.Warn("Shift is assigned in a roster and can't be removed.");
+                if (inUse) return Utilities.Warn(ConstantSupplier.SHIFT_IN_USE);
 
                 shift.IsActive = false; shift.UpdatedDate = DateTime.UtcNow;  // soft delete
                 await _ctx.SaveChangesAsync();
@@ -115,15 +115,15 @@ namespace SBERP.HumanResources.Service
             await using var tx = await _ctx.Database.BeginTransactionAsync();
             try
             {
-                if (!Guid.TryParse(request.EmployeeId, out var empId)) return Utilities.Warn("Invalid employee id");
-                if (!Guid.TryParse(request.ShiftId, out var shiftId)) return Utilities.Warn("Invalid shift id");
+                if (!Guid.TryParse(request.EmployeeId, out var empId)) return Utilities.Warn(ConstantSupplier.INVALID_EMPLOYEE_ID);
+                if (!Guid.TryParse(request.ShiftId, out var shiftId)) return Utilities.Warn(ConstantSupplier.INVALID_SHIFT_ID);
                 bool isUpdate = string.Equals(request.ActionName, "Update", StringComparison.OrdinalIgnoreCase);
 
                 if (isUpdate)
                 {
-                    if (!Guid.TryParse(request.Id, out var id)) return Utilities.Warn("Invalid roster id");
+                    if (!Guid.TryParse(request.Id, out var id)) return Utilities.Warn(ConstantSupplier.INVALID_ROSTER_ID);
                     var roster = await _ctx.ShiftRosters!.FirstOrDefaultAsync(r => r.Id == id);
-                    if (roster == null) return Utilities.Warn("Roster not found", code: (int)HttpStatusCode.NotFound);
+                    if (roster == null) return Utilities.Warn(ConstantSupplier.ROSTER_NOT_FOUND, code: (int)HttpStatusCode.NotFound);
                     roster.EmployeeId = empId; roster.ShiftId = shiftId;
                     roster.EffectiveFrom = request.EffectiveFrom; roster.EffectiveTo = request.EffectiveTo;
                     roster.Remarks = request.Remarks;
@@ -161,7 +161,7 @@ namespace SBERP.HumanResources.Service
         {
             try
             {
-                if (!Guid.TryParse(employeeId, out var g)) return Utilities.Warn("Invalid employee id");
+                if (!Guid.TryParse(employeeId, out var g)) return Utilities.Warn(ConstantSupplier.INVALID_EMPLOYEE_ID);
                 var json = await AdoHelper.ScalarSpAsync(_ctx, ConstantSupplier.SP_GET_EMPLOYEE_ROSTER, ("@EmployeeId", g));
                 var items = string.IsNullOrWhiteSpace(json)
                     ? new List<RosterResponse>()
@@ -175,9 +175,9 @@ namespace SBERP.HumanResources.Service
         {
             try
             {
-                if (!Guid.TryParse(id, out var g)) return Utilities.Warn("Invalid roster id");
+                if (!Guid.TryParse(id, out var g)) return Utilities.Warn(ConstantSupplier.INVALID_ROSTER_ID);
                 var roster = await _ctx.ShiftRosters!.FirstOrDefaultAsync(r => r.Id == g);
-                if (roster == null) return Utilities.Warn("Roster not found", code: (int)HttpStatusCode.NotFound);
+                if (roster == null) return Utilities.Warn(ConstantSupplier.ROSTER_NOT_FOUND, code: (int)HttpStatusCode.NotFound);
                 roster.IsActive = false; roster.UpdatedDate = DateTime.UtcNow;
                 await _ctx.SaveChangesAsync();
                 return Utilities.Ok(ConstantSupplier.SUCCESS_MSG, null);

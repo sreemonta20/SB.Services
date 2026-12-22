@@ -27,15 +27,15 @@ namespace SBERP.HumanResources.Service
             await using var tx = await _ctx.Database.BeginTransactionAsync();
             try
             {
-                if (!Guid.TryParse(request.AppraisalCycleId, out var cycleId)) return Utilities.Warn("Invalid cycle id");
-                if (!Guid.TryParse(request.EmployeeId, out var empId)) return Utilities.Warn("Invalid employee id");
+                if (!Guid.TryParse(request.AppraisalCycleId, out var cycleId)) return Utilities.Warn(ConstantSupplier.INVALID_CYCLE_ID);
+                if (!Guid.TryParse(request.EmployeeId, out var empId)) return Utilities.Warn(ConstantSupplier.INVALID_EMPLOYEE_ID);
                 bool isUpdate = string.Equals(request.ActionName, "Update", StringComparison.OrdinalIgnoreCase);
 
                 if (isUpdate)
                 {
-                    if (!Guid.TryParse(request.Id, out var id)) return Utilities.Warn("Invalid goal id");
+                    if (!Guid.TryParse(request.Id, out var id)) return Utilities.Warn(ConstantSupplier.INVALID_GOAL_ID);
                     var g = await _ctx.Goals!.FirstOrDefaultAsync(x => x.Id == id);
-                    if (g == null) return Utilities.Warn("Goal not found", code: (int)HttpStatusCode.NotFound);
+                    if (g == null) return Utilities.Warn(ConstantSupplier.GOAL_NOT_FOUND, code: (int)HttpStatusCode.NotFound);
                     g.AppraisalCycleId = cycleId; g.EmployeeId = empId; g.Title = request.Title; g.Description = request.Description;
                     g.Weight = request.Weight; g.TargetValue = request.TargetValue; g.ProgressPercent = request.ProgressPercent;
                     g.StatusId = request.StatusId; g.StartDate = request.StartDate; g.DueDate = request.DueDate;
@@ -67,9 +67,9 @@ namespace SBERP.HumanResources.Service
         {
             try
             {
-                if (!Guid.TryParse(request.Id, out var id)) return Utilities.Warn("Invalid goal id");
+                if (!Guid.TryParse(request.Id, out var id)) return Utilities.Warn(ConstantSupplier.INVALID_GOAL_ID);
                 var g = await _ctx.Goals!.FirstOrDefaultAsync(x => x.Id == id);
-                if (g == null) return Utilities.Warn("Goal not found", code: (int)HttpStatusCode.NotFound);
+                if (g == null) return Utilities.Warn(ConstantSupplier.GOAL_NOT_FOUND, code: (int)HttpStatusCode.NotFound);
                 g.ProgressPercent = request.ProgressPercent;
                 if (request.StatusId > 0) g.StatusId = request.StatusId;
                 g.UpdatedBy = request.CreateUpdateBy; g.UpdatedDate = DateTime.UtcNow;
@@ -83,9 +83,9 @@ namespace SBERP.HumanResources.Service
         {
             try
             {
-                if (!Guid.TryParse(id, out var g)) return Utilities.Warn("Invalid goal id");
+                if (!Guid.TryParse(id, out var g)) return Utilities.Warn(ConstantSupplier.INVALID_GOAL_ID);
                 var goal = await _ctx.Goals!.FirstOrDefaultAsync(x => x.Id == g);
-                if (goal == null) return Utilities.Warn("Goal not found", code: (int)HttpStatusCode.NotFound);
+                if (goal == null) return Utilities.Warn(ConstantSupplier.GOAL_NOT_FOUND, code: (int)HttpStatusCode.NotFound);
                 goal.IsActive = false; goal.UpdatedDate = DateTime.UtcNow;
                 await _ctx.SaveChangesAsync();
                 return Utilities.Ok(ConstantSupplier.SUCCESS_MSG, null);
@@ -110,9 +110,9 @@ namespace SBERP.HumanResources.Service
         {
             try
             {
-                if (!Guid.TryParse(id, out var g)) return Utilities.Warn("Invalid review id");
+                if (!Guid.TryParse(id, out var g)) return Utilities.Warn(ConstantSupplier.INVALID_REVIEW_ID);
                 var json = await AdoHelper.ScalarSpAsync(_ctx, ConstantSupplier.SP_GET_REVIEW_DETAIL, ("@Id", g));
-                if (string.IsNullOrWhiteSpace(json)) return Utilities.Warn("Review not found", code: (int)HttpStatusCode.NotFound);
+                if (string.IsNullOrWhiteSpace(json)) return Utilities.Warn(ConstantSupplier.REVIEW_NOT_FOUND, code: (int)HttpStatusCode.NotFound);
                 var obj = JsonConvert.DeserializeObject<object>(json!);
                 return Utilities.Ok(ConstantSupplier.REVIEW_FETCH, obj);
             }
@@ -123,7 +123,7 @@ namespace SBERP.HumanResources.Service
         {
             try
             {
-                if (!Guid.TryParse(request.ReviewId, out var id)) return Utilities.Warn("Invalid review id");
+                if (!Guid.TryParse(request.ReviewId, out var id)) return Utilities.Warn(ConstantSupplier.INVALID_REVIEW_ID);
                 var ratingsJson = JsonConvert.SerializeObject(request.Ratings ?? new List<ReviewRatingItem>());
                 var (rows, msg) = await AdoHelper.StatusSpAsync(_ctx, ConstantSupplier.SP_SAVE_REVIEW_RATINGS,
                     ("@ReviewId", id), ("@Ratings", ratingsJson),
@@ -138,7 +138,7 @@ namespace SBERP.HumanResources.Service
         {
             try
             {
-                if (!Guid.TryParse(request.Id, out var id)) return Utilities.Warn("Invalid review id");
+                if (!Guid.TryParse(request.Id, out var id)) return Utilities.Warn(ConstantSupplier.INVALID_REVIEW_ID);
                 var (rows, msg) = await AdoHelper.StatusSpAsync(_ctx, ConstantSupplier.SP_SET_REVIEW_STATUS,
                     ("@Id", id), ("@StatusId", request.StatusId),
                     ("@Acknowledgement", request.Acknowledgement), ("@UpdatedBy", request.CreateUpdateBy));

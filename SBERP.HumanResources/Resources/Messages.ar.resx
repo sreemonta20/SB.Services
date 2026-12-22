@@ -1,0 +1,1065 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="SHIFT_LIST_EMPTY" xml:space="preserve">
+    <value>لم يتم العثور على ورديات.</value>
+  </data>
+  <data name="SHIFT_FETCH_SUCCESS" xml:space="preserve">
+    <value>تم جلب بيانات الوردية بنجاح.</value>
+  </data>
+  <data name="OVERTIME_LIST_EMPTY" xml:space="preserve">
+    <value>لم يتم العثور على طلبات عمل إضافي.</value>
+  </data>
+  <data name="OVERTIME_FETCH_SUCCESS" xml:space="preserve">
+    <value>تم جلب بيانات العمل الإضافي بنجاح.</value>
+  </data>
+  <data name="REG_LIST_EMPTY" xml:space="preserve">
+    <value>لم يتم العثور على طلبات تسوية حضور.</value>
+  </data>
+  <data name="REG_FETCH_SUCCESS" xml:space="preserve">
+    <value>تم جلب بيانات تسوية الحضور بنجاح.</value>
+  </data>
+  <data name="ROSTER_FETCH_SUCCESS" xml:space="preserve">
+    <value>تم جلب جدول المناوبات بنجاح.</value>
+  </data>
+  <data name="ROSTER_SAVE_SUCCESS" xml:space="preserve">
+    <value>تم حفظ جدول المناوبات بنجاح.</value>
+  </data>
+  <data name="SUMMARY_FETCH_SUCCESS" xml:space="preserve">
+    <value>تم جلب الملخص الشهري بنجاح.</value>
+  </data>
+  <data name="ATT_TIME_PARSE_ERROR" xml:space="preserve">
+    <value>قيمة الوقت غير صحيحة. استخدم الصيغة HH:mm أو HH:mm:ss.</value>
+  </data>
+  <data name="BIO_REGISTERED" xml:space="preserve">
+    <value>تم إنشاء تسجيل البصمة. يرجى التحقق منه لتفعيله.</value>
+  </data>
+  <data name="BIO_VERIFIED" xml:space="preserve">
+    <value>تم تسجيل البصمة والتحقق منها بنجاح.</value>
+  </data>
+  <data name="BIO_NOT_YOUR_EMPLOYEE" xml:space="preserve">
+    <value>رقم الموظف هذا غير مرتبط بالمستخدم الحالي.</value>
+  </data>
+  <data name="BIO_EMPLOYEE_NOT_FOUND" xml:space="preserve">
+    <value>لا يوجد موظف نشط بهذا الرقم.</value>
+  </data>
+  <data name="BIO_CONSENT_REQUIRED" xml:space="preserve">
+    <value>يلزم الحصول على موافقة الموظف على معالجة البيانات الحيوية.</value>
+  </data>
+  <data name="BIO_INVALID_PUBLIC_KEY" xml:space="preserve">
+    <value>المفتاح العام للجهاز ليس مفتاح EC P-256 صالحًا.</value>
+  </data>
+  <data name="BIO_REGISTRATION_INVALID" xml:space="preserve">
+    <value>تسجيل البصمة غير موجود أو غير نشط.</value>
+  </data>
+  <data name="BIO_CHALLENGE_INVALID" xml:space="preserve">
+    <value>انتهت صلاحية طلب التحقق. يرجى المحاولة مرة أخرى.</value>
+  </data>
+  <data name="BIO_SIGNATURE_INVALID" xml:space="preserve">
+    <value>فشل التحقق من البصمة.</value>
+  </data>
+  <data name="BIO_MOBILE_DISABLED" xml:space="preserve">
+    <value>تسجيل الحضور عبر الهاتف غير مفعّل.</value>
+  </data>
+  <data name="BIO_OUTSIDE_OFFICE" xml:space="preserve">
+    <value>أنت غير متصل بشبكة المكتب.</value>
+  </data>
+  <data name="BIO_NO_ZONE" xml:space="preserve">
+    <value>لم يتم إعداد نطاق مكتب لتسجيل الحضور عبر الهاتف.</value>
+  </data>
+  <data name="BIO_TEMPLATE_TOO_LARGE" xml:space="preserve">
+    <value>حجم البيانات الحيوية كبير جدًا.</value>
+  </data>
+  <data name="BIO_PUNCH_OK_IN" xml:space="preserve">
+    <value>تم تسجيل الحضور بنجاح.</value>
+  </data>
+  <data name="BIO_PUNCH_OK_OUT" xml:space="preserve">
+    <value>تم تسجيل الانصراف بنجاح.</value>
+  </data>
+  <data name="BIO_PUNCH_DUPLICATE" xml:space="preserve">
+    <value>تم التسجيل قبل لحظات.</value>
+  </data>
+  <data name="BIO_REVOKED" xml:space="preserve">
+    <value>تم إلغاء تسجيل البصمة.</value>
+  </data>
+  <data name="BIO_TERMINAL_ENROLLED" xml:space="preserve">
+    <value>تم حفظ التسجيل في جهاز البصمة.</value>
+  </data>
+  <data name="BIO_PIN_IN_USE" xml:space="preserve">
+    <value>رمز PIN لجهاز البصمة هذا مخصص لموظف آخر.</value>
+  </data>
+  <data name="BIO_FETCH_SUCCESS" xml:space="preserve">
+    <value>تم جلب بيانات البصمة بنجاح.</value>
+  </data>
+  <data name="BIO_LIST_EMPTY" xml:space="preserve">
+    <value>لم يتم العثور على سجلات.</value>
+  </data>
+  <data name="DEVICE_UNKNOWN" xml:space="preserve">
+    <value>جهاز حضور غير معروف أو غير نشط.</value>
+  </data>
+  <data name="DEVICE_SAVED" xml:space="preserve">
+    <value>تم حفظ جهاز الحضور.</value>
+  </data>
+  <data name="DEVICE_DUPLICATE" xml:space="preserve">
+    <value>رمز الجهاز أو رقمه التسلسلي موجود مسبقًا.</value>
+  </data>
+  <data name="ZONE_SAVED" xml:space="preserve">
+    <value>تم حفظ نطاق المكتب.</value>
+  </data>
+  <data name="ZONE_DUPLICATE" xml:space="preserve">
+    <value>رمز النطاق موجود مسبقًا.</value>
+  </data>
+  <data name="ATT_REPROCESSED" xml:space="preserve">
+    <value>تمت إعادة احتساب الحضور من سجلات البصمة.</value>
+  </data>
+  <data name="LEAVE_TYPE_LIST_EMPTY" xml:space="preserve">
+    <value>لم يتم العثور على أنواع إجازات.</value>
+  </data>
+  <data name="LEAVE_TYPE_FETCH_SUCCESS" xml:space="preserve">
+    <value>تم جلب بيانات نوع الإجازة بنجاح.</value>
+  </data>
+  <data name="LEAVE_POLICY_LIST_EMPTY" xml:space="preserve">
+    <value>لم يتم العثور على سياسات إجازات.</value>
+  </data>
+  <data name="LEAVE_POLICY_FETCH_SUCCESS" xml:space="preserve">
+    <value>تم جلب بيانات سياسة الإجازات بنجاح.</value>
+  </data>
+  <data name="LEAVE_APP_LIST_EMPTY" xml:space="preserve">
+    <value>لم يتم العثور على طلبات إجازة.</value>
+  </data>
+  <data name="LEAVE_APP_FETCH_SUCCESS" xml:space="preserve">
+    <value>تم جلب طلبات الإجازة بنجاح.</value>
+  </data>
+  <data name="LEAVE_BALANCE_FETCH" xml:space="preserve">
+    <value>تم جلب أرصدة الإجازات بنجاح.</value>
+  </data>
+  <data name="LEAVE_APPLY_SUCCESS" xml:space="preserve">
+    <value>تم تقديم طلب الإجازة بنجاح.</value>
+  </data>
+  <data name="LEAVE_STATUS_SUCCESS" xml:space="preserve">
+    <value>تم تحديث طلب الإجازة.</value>
+  </data>
+  <data name="LEAVE_GRANT_SUCCESS" xml:space="preserve">
+    <value>تم منح الاستحقاقات.</value>
+  </data>
+  <data name="LEAVE_TYPE_IN_USE" xml:space="preserve">
+    <value>نوع الإجازة مستخدم ولا يمكن حذفه.</value>
+  </data>
+  <data name="LEAVE_DATE_PARSE_ERROR" xml:space="preserve">
+    <value>قيمة التاريخ غير صحيحة.</value>
+  </data>
+  <data name="CYCLE_CODE_DUPLICATE" xml:space="preserve">
+    <value>رمز الدورة موجود مسبقًا.</value>
+  </data>
+  <data name="INVALID_CYCLE_ID" xml:space="preserve">
+    <value>معرّف الدورة غير صحيح</value>
+  </data>
+  <data name="CYCLE_NOT_FOUND" xml:space="preserve">
+    <value>الدورة غير موجودة</value>
+  </data>
+  <data name="COMPETENCY_CODE_DUPLICATE" xml:space="preserve">
+    <value>رمز الكفاءة موجود مسبقًا.</value>
+  </data>
+  <data name="INVALID_COMPETENCY_ID" xml:space="preserve">
+    <value>معرّف الكفاءة غير صحيح</value>
+  </data>
+  <data name="COMPETENCY_NOT_FOUND" xml:space="preserve">
+    <value>الكفاءة غير موجودة</value>
+  </data>
+  <data name="INVALID_EMPLOYEE_ID" xml:space="preserve">
+    <value>معرّف الموظف غير صحيح</value>
+  </data>
+  <data name="INVALID_REGISTRATION_ID" xml:space="preserve">
+    <value>معرّف التسجيل غير صحيح</value>
+  </data>
+  <data name="DATE_RANGE_MAX_62_DAYS" xml:space="preserve">
+    <value>اختر فترة زمنية لا تتجاوز 62 يومًا.</value>
+  </data>
+  <data name="INVALID_DEVICE_ID" xml:space="preserve">
+    <value>معرّف الجهاز غير صحيح</value>
+  </data>
+  <data name="DEVICE_INVALID_IP" xml:space="preserve">
+    <value>عنوان IP غير صحيح.</value>
+  </data>
+  <data name="DEVICE_NOT_FOUND" xml:space="preserve">
+    <value>الجهاز غير موجود</value>
+  </data>
+  <data name="INVALID_ZONE_ID" xml:space="preserve">
+    <value>معرّف النطاق غير صحيح</value>
+  </data>
+  <data name="ZONE_INVALID_IP_RANGE" xml:space="preserve">
+    <value>نطاق IP غير صحيح. استخدم عناوين مثل 192.168.1.0/24 مفصولة بفواصل.</value>
+  </data>
+  <data name="ZONE_RULE_REQUIRED" xml:space="preserve">
+    <value>أدخل نطاق IP واحدًا على الأقل أو معرّف BSSID لشبكة Wi-Fi أو موقع GPS مع نصف القطر.</value>
+  </data>
+  <data name="ZONE_NOT_FOUND" xml:space="preserve">
+    <value>النطاق غير موجود</value>
+  </data>
+  <data name="INVALID_COMPANY_ID" xml:space="preserve">
+    <value>معرّف الشركة غير صحيح.</value>
+  </data>
+  <data name="INVALID_BRANCH_ID" xml:space="preserve">
+    <value>معرّف الفرع غير صحيح.</value>
+  </data>
+  <data name="BRANCH_NOT_FOUND" xml:space="preserve">
+    <value>الفرع غير موجود.</value>
+  </data>
+  <data name="BRANCH_FETCH_ONE_SUCCESS" xml:space="preserve">
+    <value>تم جلب بيانات الفرع بنجاح.</value>
+  </data>
+  <data name="COMPANY_ID_REQUIRED" xml:space="preserve">
+    <value>يلزم تحديد شركة صحيحة.</value>
+  </data>
+  <data name="COMPANY_NOT_ACTIVE" xml:space="preserve">
+    <value>الشركة المحددة غير موجودة أو غير نشطة.</value>
+  </data>
+  <data name="BRANCH_UPDATE_SUCCESS" xml:space="preserve">
+    <value>تم تحديث الفرع بنجاح.</value>
+  </data>
+  <data name="BRANCH_CREATE_SUCCESS" xml:space="preserve">
+    <value>تم إنشاء الفرع بنجاح.</value>
+  </data>
+  <data name="BRANCH_HAS_DEPENDENTS" xml:space="preserve">
+    <value>لا يمكن حذف فرع لا يزال يضم أقسامًا أو موظفين نشطين.</value>
+  </data>
+  <data name="BRANCH_DELETE_SUCCESS" xml:space="preserve">
+    <value>تم حذف الفرع بنجاح.</value>
+  </data>
+  <data name="COMPANY_NOT_FOUND" xml:space="preserve">
+    <value>الشركة غير موجودة.</value>
+  </data>
+  <data name="COMPANY_FETCH_ONE_SUCCESS" xml:space="preserve">
+    <value>تم جلب بيانات الشركة بنجاح.</value>
+  </data>
+  <data name="COMPANY_UPDATE_SUCCESS" xml:space="preserve">
+    <value>تم تحديث الشركة بنجاح.</value>
+  </data>
+  <data name="COMPANY_CREATE_SUCCESS" xml:space="preserve">
+    <value>تم إنشاء الشركة بنجاح.</value>
+  </data>
+  <data name="COMPANY_HAS_DEPENDENTS" xml:space="preserve">
+    <value>لا يمكن حذف شركة لا تزال تضم فروعًا أو أقسامًا أو موظفين نشطين.</value>
+  </data>
+  <data name="COMPANY_DELETE_SUCCESS" xml:space="preserve">
+    <value>تم حذف الشركة بنجاح.</value>
+  </data>
+  <data name="INVALID_DEPARTMENT_ID" xml:space="preserve">
+    <value>معرّف القسم غير صحيح</value>
+  </data>
+  <data name="INVALID_ID_FOR_UPDATE" xml:space="preserve">
+    <value>معرّف التحديث غير صحيح</value>
+  </data>
+  <data name="DESIGNATION_FETCH_SUCCESS" xml:space="preserve">
+    <value>تم جلب المسميات الوظيفية بنجاح.</value>
+  </data>
+  <data name="INVALID_DESIGNATION_ID" xml:space="preserve">
+    <value>معرّف المسمى الوظيفي غير صحيح</value>
+  </data>
+  <data name="DESIGNATION_IN_USE_INACTIVATED" xml:space="preserve">
+    <value>المسمى الوظيفي مستخدم، لذلك تم إلغاء تنشيطه بدلًا من حذفه.</value>
+  </data>
+  <data name="EMPLOYEE_INITIAL_DATA_FETCH" xml:space="preserve">
+    <value>تم جلب البيانات الأولية للموظف.</value>
+  </data>
+  <data name="INVALID_EMPLOYEE_ID_FOR_UPDATE" xml:space="preserve">
+    <value>معرّف الموظف غير صحيح للتحديث</value>
+  </data>
+  <data name="INVALID_GOAL_ID" xml:space="preserve">
+    <value>معرّف الهدف غير صحيح</value>
+  </data>
+  <data name="GOAL_NOT_FOUND" xml:space="preserve">
+    <value>الهدف غير موجود</value>
+  </data>
+  <data name="INVALID_REVIEW_ID" xml:space="preserve">
+    <value>معرّف التقييم غير صحيح</value>
+  </data>
+  <data name="REVIEW_NOT_FOUND" xml:space="preserve">
+    <value>التقييم غير موجود</value>
+  </data>
+  <data name="HRSET_DAY_CUTOFF_INVALID" xml:space="preserve">
+    <value>يجب أن يكون وقت نهاية اليوم بالصيغة HH:mm، مثل 04:00.</value>
+  </data>
+  <data name="HRSET_UNKNOWN_TIME_ZONE" xml:space="preserve">
+    <value>منطقة زمنية غير معروفة. استخدم مثلًا Asia/Dubai أو Arabian Standard Time.</value>
+  </data>
+  <data name="INVALID_JOB_POSTING_ID" xml:space="preserve">
+    <value>معرّف إعلان الوظيفة غير صحيح</value>
+  </data>
+  <data name="INVALID_REQUISITION_ID" xml:space="preserve">
+    <value>معرّف طلب التوظيف غير صحيح</value>
+  </data>
+  <data name="INVALID_APPLICATION_ID" xml:space="preserve">
+    <value>معرّف الطلب غير صحيح</value>
+  </data>
+  <data name="INVALID_INTERVIEW_ID" xml:space="preserve">
+    <value>معرّف المقابلة غير صحيح</value>
+  </data>
+  <data name="INTERVIEW_NOT_FOUND" xml:space="preserve">
+    <value>المقابلة غير موجودة</value>
+  </data>
+  <data name="INVALID_OFFER_ID" xml:space="preserve">
+    <value>معرّف العرض الوظيفي غير صحيح</value>
+  </data>
+  <data name="INVALID_CANDIDATE_ID" xml:space="preserve">
+    <value>معرّف المرشح غير صحيح</value>
+  </data>
+  <data name="INVALID_LEAVE_TYPE_ID" xml:space="preserve">
+    <value>معرّف نوع الإجازة غير صحيح</value>
+  </data>
+  <data name="LEAVE_TYPE_CODE_DUPLICATE" xml:space="preserve">
+    <value>رمز نوع الإجازة موجود مسبقًا.</value>
+  </data>
+  <data name="LEAVE_TYPE_NOT_FOUND" xml:space="preserve">
+    <value>نوع الإجازة غير موجود</value>
+  </data>
+  <data name="POLICY_CODE_DUPLICATE" xml:space="preserve">
+    <value>رمز السياسة موجود مسبقًا.</value>
+  </data>
+  <data name="INVALID_POLICY_ID" xml:space="preserve">
+    <value>معرّف السياسة غير صحيح</value>
+  </data>
+  <data name="POLICY_NOT_FOUND" xml:space="preserve">
+    <value>السياسة غير موجودة</value>
+  </data>
+  <data name="INVALID_ONBOARDING_ID" xml:space="preserve">
+    <value>معرّف التهيئة الوظيفية غير صحيح</value>
+  </data>
+  <data name="INVALID_TASK_ID" xml:space="preserve">
+    <value>معرّف المهمة غير صحيح</value>
+  </data>
+  <data name="TASK_NOT_FOUND" xml:space="preserve">
+    <value>المهمة غير موجودة</value>
+  </data>
+  <data name="INVALID_COST_CENTER_ID" xml:space="preserve">
+    <value>معرّف مركز التكلفة غير صحيح</value>
+  </data>
+  <data name="COSTCENTER_SELF_PARENT" xml:space="preserve">
+    <value>لا يمكن أن يكون مركز التكلفة أصلًا لنفسه.</value>
+  </data>
+  <data name="COSTCENTER_IN_USE" xml:space="preserve">
+    <value>مركز التكلفة لا يزال مستخدمًا من قبل موظفين أو وظائف أو مراكز تكلفة فرعية.</value>
+  </data>
+  <data name="JOBGRADE_MIN_EXCEEDS_MAX" xml:space="preserve">
+    <value>لا يمكن أن يتجاوز الحد الأدنى المرجعي للراتب الحد الأقصى.</value>
+  </data>
+  <data name="JOBGRADE_IN_USE" xml:space="preserve">
+    <value>الدرجة الوظيفية لا تزال مخصصة لموظفين أو وظائف.</value>
+  </data>
+  <data name="CALENDAR_DUPLICATE" xml:space="preserve">
+    <value>يوجد تقويم عطلات بالاسم نفسه مسبقًا.</value>
+  </data>
+  <data name="CALENDAR_IN_USE" xml:space="preserve">
+    <value>التقويم مخصص لفرع واحد أو أكثر؛ يرجى إعادة تخصيصها أولًا.</value>
+  </data>
+  <data name="INVALID_CALENDAR_ID" xml:space="preserve">
+    <value>معرّف التقويم غير صحيح</value>
+  </data>
+  <data name="HOLIDAY_DATE_EXISTS" xml:space="preserve">
+    <value>هذا التاريخ عطلة مسجلة مسبقًا في هذا التقويم.</value>
+  </data>
+  <data name="TIME_RANGE_INVALID" xml:space="preserve">
+    <value>يجب أن يكون وقت الانتهاء بعد وقت البدء.</value>
+  </data>
+  <data name="INVALID_REQUEST_ID" xml:space="preserve">
+    <value>معرّف الطلب غير صحيح</value>
+  </data>
+  <data name="OVERTIME_NOT_FOUND" xml:space="preserve">
+    <value>طلب العمل الإضافي غير موجود</value>
+  </data>
+  <data name="ONLY_PENDING_EDITABLE" xml:space="preserve">
+    <value>يمكن تعديل الطلبات قيد الانتظار فقط.</value>
+  </data>
+  <data name="REGULARIZATION_NOT_FOUND" xml:space="preserve">
+    <value>طلب تسوية الحضور غير موجود</value>
+  </data>
+  <data name="COMPONENT_CODE_DUPLICATE" xml:space="preserve">
+    <value>رمز بند الراتب موجود مسبقًا.</value>
+  </data>
+  <data name="INVALID_COMPONENT_ID" xml:space="preserve">
+    <value>معرّف بند الراتب غير صحيح</value>
+  </data>
+  <data name="COMPONENT_NOT_FOUND" xml:space="preserve">
+    <value>بند الراتب غير موجود</value>
+  </data>
+  <data name="INVALID_STRUCTURE_ID" xml:space="preserve">
+    <value>معرّف هيكل الراتب غير صحيح</value>
+  </data>
+  <data name="STRUCTURE_NOT_FOUND" xml:space="preserve">
+    <value>هيكل الراتب غير موجود</value>
+  </data>
+  <data name="INVALID_RUN_ID" xml:space="preserve">
+    <value>معرّف مسير الرواتب غير صحيح</value>
+  </data>
+  <data name="INVALID_PAYSLIP_ID" xml:space="preserve">
+    <value>معرّف قسيمة الراتب غير صحيح</value>
+  </data>
+  <data name="PAYSLIP_NOT_FOUND" xml:space="preserve">
+    <value>قسيمة الراتب غير موجودة</value>
+  </data>
+  <data name="LOAN_INSTALLMENT_INVALID" xml:space="preserve">
+    <value>يجب أن يكون مبلغ القسط وعدد الأقساط أكبر من صفر.</value>
+  </data>
+  <data name="INVALID_LOAN_ID" xml:space="preserve">
+    <value>معرّف القرض غير صحيح</value>
+  </data>
+  <data name="LOAN_NOT_FOUND" xml:space="preserve">
+    <value>القرض غير موجود</value>
+  </data>
+  <data name="LOAN_HAS_RECOVERIES" xml:space="preserve">
+    <value>تم استرداد أقساط من هذا القرض؛ لا يمكن تعديل شروطه.</value>
+  </data>
+  <data name="POSITION_HEADCOUNT_MIN" xml:space="preserve">
+    <value>يجب ألا يقل عدد الموظفين المعتمد في الميزانية عن 1.</value>
+  </data>
+  <data name="POSITION_MIN_EXCEEDS_MAX" xml:space="preserve">
+    <value>لا يمكن أن يتجاوز الحد الأدنى للراتب الحد الأقصى.</value>
+  </data>
+  <data name="POSITION_SELF_REPORT" xml:space="preserve">
+    <value>لا يمكن أن تتبع الوظيفة نفسها.</value>
+  </data>
+  <data name="INVALID_POSITION_ID" xml:space="preserve">
+    <value>معرّف الوظيفة غير صحيح</value>
+  </data>
+  <data name="POSITION_OCCUPIED" xml:space="preserve">
+    <value>الوظيفة مشغولة؛ يرجى إخلاء شاغليها قبل الحذف.</value>
+  </data>
+  <data name="POSITION_FILL_DELTA_INVALID" xml:space="preserve">
+    <value>يجب أن تكون قيمة التغيير +1 (تعيين) أو -1 (إخلاء).</value>
+  </data>
+  <data name="INVALID_SEPARATION_ID" xml:space="preserve">
+    <value>معرّف إنهاء الخدمة غير صحيح</value>
+  </data>
+  <data name="SEPARATION_NOT_FOUND" xml:space="preserve">
+    <value>سجل إنهاء الخدمة غير موجود</value>
+  </data>
+  <data name="SEPARATION_NOT_EDITABLE" xml:space="preserve">
+    <value>تجاوز إنهاء الخدمة هذا مرحلة الانتظار ولا يمكن تعديله.</value>
+  </data>
+  <data name="SEPARATION_NOT_REMOVABLE" xml:space="preserve">
+    <value>تقدّم إنهاء الخدمة هذا ولا يمكن حذفه؛ يرجى إلغاؤه بدلًا من ذلك.</value>
+  </data>
+  <data name="INVALID_CLEARANCE_ID" xml:space="preserve">
+    <value>معرّف إخلاء الطرف غير صحيح</value>
+  </data>
+  <data name="INVALID_EXIT_INTERVIEW_ID" xml:space="preserve">
+    <value>معرّف مقابلة نهاية الخدمة غير صحيح</value>
+  </data>
+  <data name="EXIT_INTERVIEW_NOT_FOUND" xml:space="preserve">
+    <value>مقابلة نهاية الخدمة غير موجودة</value>
+  </data>
+  <data name="SHIFT_CODE_DUPLICATE" xml:space="preserve">
+    <value>رمز الوردية موجود مسبقًا.</value>
+  </data>
+  <data name="INVALID_SHIFT_ID" xml:space="preserve">
+    <value>معرّف الوردية غير صحيح</value>
+  </data>
+  <data name="SHIFT_NOT_FOUND" xml:space="preserve">
+    <value>الوردية غير موجودة</value>
+  </data>
+  <data name="SHIFT_IN_USE" xml:space="preserve">
+    <value>الوردية مخصصة في جدول مناوبات ولا يمكن حذفها.</value>
+  </data>
+  <data name="INVALID_ROSTER_ID" xml:space="preserve">
+    <value>معرّف جدول المناوبات غير صحيح</value>
+  </data>
+  <data name="ROSTER_NOT_FOUND" xml:space="preserve">
+    <value>جدول المناوبات غير موجود</value>
+  </data>
+  <data name="HEADCOUNT_BELOW_FILLED" xml:space="preserve">
+    <value>لا يمكن أن يقل عدد الموظفين المعتمد عن {0} من المقاعد المشغولة حاليًا.</value>
+  </data>
+  <data name="COMPANY_CODE_DUPLICATE" xml:space="preserve">
+    <value>رمز الشركة مكرر.</value>
+  </data>
+  <data name="COMPANY_INACTIVATED_HAS_DEPENDENTS" xml:space="preserve">
+    <value>تم إلغاء التنشيط — لا تزال هناك فروع أو أقسام أو موظفون نشطون.</value>
+  </data>
+  <data name="RECORD_REMOVED" xml:space="preserve">
+    <value>تم الحذف.</value>
+  </data>
+  <data name="RECORD_INACTIVATED" xml:space="preserve">
+    <value>تم إلغاء التنشيط.</value>
+  </data>
+  <data name="BRANCH_CODE_DUPLICATE" xml:space="preserve">
+    <value>رمز الفرع مكرر.</value>
+  </data>
+  <data name="BRANCH_INACTIVATED_HAS_DEPENDENTS" xml:space="preserve">
+    <value>تم إلغاء التنشيط — لا تزال هناك أقسام أو موظفون نشطون.</value>
+  </data>
+  <data name="DEPARTMENT_INACTIVATED_HAS_EMPLOYEES" xml:space="preserve">
+    <value>تم إلغاء التنشيط — يضم القسم موظفين.</value>
+  </data>
+  <data name="POSITION_FILLED_BELOW_ZERO" xml:space="preserve">
+    <value>لا يمكن أن يقل عدد المقاعد المشغولة عن صفر.</value>
+  </data>
+  <data name="POSITION_HEADCOUNT_EXCEEDED" xml:space="preserve">
+    <value>التعيين سيتجاوز عدد الموظفين المعتمد في الميزانية.</value>
+  </data>
+  <data name="POSITION_STATUS_UPDATED" xml:space="preserve">
+    <value>تم تحديث حالة الوظيفة.</value>
+  </data>
+  <data name="OFFER_NOT_ACCEPTED" xml:space="preserve">
+    <value>يجب قبول العرض الوظيفي قبل التهيئة الوظيفية.</value>
+  </data>
+  <data name="OFFER_ALREADY_ONBOARDED" xml:space="preserve">
+    <value>تمت التهيئة الوظيفية لهذا العرض مسبقًا.</value>
+  </data>
+  <data name="ONBOARDING_NO_ACTIVE_COMPANY" xml:space="preserve">
+    <value>لا توجد شركة نشطة — يرجى إعداد شركة في إعداد المؤسسة أولًا.</value>
+  </data>
+  <data name="ONBOARDING_NO_VACANT_SEAT" xml:space="preserve">
+    <value>لا يوجد مقعد شاغر في الوظيفة المعروضة (يرجى زيادة عدد الموظفين المعتمد أولًا).</value>
+  </data>
+  <data name="REQUEST_ALREADY_FINALISED" xml:space="preserve">
+    <value>تم إنهاء معالجة الطلب مسبقًا.</value>
+  </data>
+  <data name="OVERTIME_STATUS_UPDATED" xml:space="preserve">
+    <value>تم تحديث طلب العمل الإضافي.</value>
+  </data>
+  <data name="REGULARIZATION_STATUS_UPDATED" xml:space="preserve">
+    <value>تم تحديث طلب تسوية الحضور.</value>
+  </data>
+  <data name="LEAVE_DATE_RANGE_INVALID" xml:space="preserve">
+    <value>تاريخ الانتهاء يسبق تاريخ البدء.</value>
+  </data>
+  <data name="LEAVE_DURATION_INVALID" xml:space="preserve">
+    <value>مدة الإجازة غير صحيحة.</value>
+  </data>
+  <data name="LEAVE_OVERLAP" xml:space="preserve">
+    <value>توجد إجازة متداخلة مع هذه التواريخ.</value>
+  </data>
+  <data name="LEAVE_BALANCE_INSUFFICIENT" xml:space="preserve">
+    <value>رصيد الإجازة غير كافٍ.</value>
+  </data>
+  <data name="LEAVE_APPLIED_PENDING" xml:space="preserve">
+    <value>تم تقديم طلب الإجازة وهو قيد الانتظار للاعتماد.</value>
+  </data>
+  <data name="LEAVE_APP_NOT_FOUND" xml:space="preserve">
+    <value>الطلب غير موجود.</value>
+  </data>
+  <data name="LEAVE_APP_FINALISED" xml:space="preserve">
+    <value>تم إنهاء معالجة الطلب مسبقًا.</value>
+  </data>
+  <data name="LEAVE_APP_ALREADY_APPROVED" xml:space="preserve">
+    <value>الطلب معتمد مسبقًا.</value>
+  </data>
+  <data name="PAYROLL_WORKING_DAYS_INVALID" xml:space="preserve">
+    <value>يجب أن يكون عدد أيام العمل أكبر من صفر.</value>
+  </data>
+  <data name="PAYROLL_PERIOD_LOCKED" xml:space="preserve">
+    <value>رواتب هذه الفترة معتمدة أو مدفوعة مسبقًا.</value>
+  </data>
+  <data name="PAYROLL_RUN_NOT_FOUND" xml:space="preserve">
+    <value>مسير الرواتب غير موجود.</value>
+  </data>
+  <data name="PAYROLL_RUN_CANCELLED" xml:space="preserve">
+    <value>مسير الرواتب ملغى.</value>
+  </data>
+  <data name="PAYROLL_RUN_PAID" xml:space="preserve">
+    <value>مسير الرواتب مدفوع مسبقًا.</value>
+  </data>
+  <data name="PAYROLL_RUN_UPDATED" xml:space="preserve">
+    <value>تم تحديث مسير الرواتب.</value>
+  </data>
+  <data name="REVIEW_RATINGS_SAVED" xml:space="preserve">
+    <value>تم حفظ التقييمات.</value>
+  </data>
+  <data name="REVIEW_UPDATED" xml:space="preserve">
+    <value>تم تحديث التقييم.</value>
+  </data>
+  <data name="CYCLE_UPDATED" xml:space="preserve">
+    <value>تم تحديث الدورة.</value>
+  </data>
+  <data name="SEPARATION_APPROVE_BAD_STATE" xml:space="preserve">
+    <value>يمكن اعتماد إنهاء الخدمة في حالة المسودة أو قيد الانتظار فقط.</value>
+  </data>
+  <data name="SEPARATION_APPROVED" xml:space="preserve">
+    <value>تم اعتماد إنهاء الخدمة وإنشاء قائمة إخلاء الطرف.</value>
+  </data>
+  <data name="CLEARANCE_NOT_FOUND" xml:space="preserve">
+    <value>بند إخلاء الطرف غير موجود.</value>
+  </data>
+  <data name="CLEARANCE_UPDATED" xml:space="preserve">
+    <value>تم تحديث إخلاء الطرف.</value>
+  </data>
+  <data name="SEPARATION_SETTLE_BAD_STATE" xml:space="preserve">
+    <value>يجب أن يكون إنهاء الخدمة في مرحلة إخلاء الطرف لإجراء التسوية.</value>
+  </data>
+  <data name="CLEARANCE_BLOCKED" xml:space="preserve">
+    <value>أحد بنود إخلاء الطرف محظور — يرجى معالجته قبل التسوية.</value>
+  </data>
+  <data name="CLEARANCE_INCOMPLETE" xml:space="preserve">
+    <value>يجب إخلاء جميع بنود إخلاء الطرف قبل التسوية.</value>
+  </data>
+  <data name="SEPARATION_SETTLED" xml:space="preserve">
+    <value>تمت تسوية إنهاء الخدمة وإضافة إشعار إنهاء الخدمة إلى قائمة الانتظار.</value>
+  </data>
+  <data name="SEPARATION_CANCEL_SETTLED" xml:space="preserve">
+    <value>لا يمكن إلغاء إنهاء خدمة تمت تسويته.</value>
+  </data>
+  <data name="SEPARATION_COMPLETE_BAD_STATE" xml:space="preserve">
+    <value>يمكن إكمال إنهاء الخدمة بعد تسويته فقط.</value>
+  </data>
+  <data name="SEPARATION_UPDATED" xml:space="preserve">
+    <value>تم تحديث إنهاء الخدمة.</value>
+  </data>
+  <data name="POSITION_HEADCOUNT_UPDATED" xml:space="preserve">
+    <value>تم تحديث عدد شاغلي الوظيفة ({0}/{1}).</value>
+  </data>
+  <data name="LEAVE_ENTITLEMENTS_GRANTED" xml:space="preserve">
+    <value>تم منح الاستحقاقات لعدد {0} من السياسات.</value>
+  </data>
+  <data name="PAYROLL_PROCESSED" xml:space="preserve">
+    <value>تمت معالجة الرواتب لعدد {0} من الموظفين.</value>
+  </data>
+  <data name="REVIEWS_INITIATED" xml:space="preserve">
+    <value>تم بدء {0} من التقييمات.</value>
+  </data>
+  <data name="SP_ERROR" xml:space="preserve">
+    <value>تعذر إكمال العملية. يرجى مراجعة البيانات والمحاولة مرة أخرى.</value>
+  </data>
+  <data name="LOCALIZED_TEXT_INVALID" xml:space="preserve">
+    <value>يجب ألا يتجاوز {0} عدد {1} حرفًا وألا يحتوي على أحرف تحكم.</value>
+  </data>
+  <data name="DEFAULT_LANGUAGE_INVALID" xml:space="preserve">
+    <value>يجب أن تكون اللغة الافتراضية 'en' أو 'ar'.</value>
+  </data>
+  <data name="NAME_AR_DUPLICATE" xml:space="preserve">
+    <value>يوجد سجل آخر يستخدم هذا الاسم العربي.</value>
+  </data>
+  <data name="ONBOARDING_LIST_EMPTY" xml:space="preserve">
+    <value>لم يتم العثور على سجلات تهيئة وظيفية.</value>
+  </data>
+  <data name="ONBOARDING_FETCH_SUCCESS" xml:space="preserve">
+    <value>تم جلب بيانات التهيئة الوظيفية بنجاح.</value>
+  </data>
+  <data name="ONBOARDING_START_SUCCESS" xml:space="preserve">
+    <value>تمت التهيئة الوظيفية للموظف وإضافة طلب إنشاء الحساب إلى قائمة الانتظار.</value>
+  </data>
+  <data name="ONBOARDING_TASK_UPDATED" xml:space="preserve">
+    <value>تم تحديث مهمة قائمة التحقق.</value>
+  </data>
+  <data name="ONBOARDING_TASK_ADDED" xml:space="preserve">
+    <value>تمت إضافة مهمة إلى قائمة التحقق.</value>
+  </data>
+  <data name="ONBOARDING_COMPLETE_SUCCESS" xml:space="preserve">
+    <value>تم وضع علامة اكتمال على التهيئة الوظيفية.</value>
+  </data>
+  <data name="ONBOARDING_CANCEL_SUCCESS" xml:space="preserve">
+    <value>تم إلغاء التهيئة الوظيفية.</value>
+  </data>
+  <data name="ONBOARDING_NOT_FOUND" xml:space="preserve">
+    <value>التهيئة الوظيفية غير موجودة.</value>
+  </data>
+  <data name="ONBOARDING_TASKS_FETCH" xml:space="preserve">
+    <value>تم جلب قائمة التحقق بنجاح.</value>
+  </data>
+  <data name="ONBOARDING_OFFERS_FETCH" xml:space="preserve">
+    <value>تم جلب العروض المقبولة بنجاح.</value>
+  </data>
+  <data name="ONBOARDING_BAD_STATE" xml:space="preserve">
+    <value>حالة التهيئة الوظيفية لا تسمح بهذا الإجراء.</value>
+  </data>
+  <data name="ORG_LIST_EMPTY" xml:space="preserve">
+    <value>لم يتم العثور على سجلات.</value>
+  </data>
+  <data name="ORG_FETCH" xml:space="preserve">
+    <value>تم الجلب بنجاح.</value>
+  </data>
+  <data name="COSTCENTER_SAVE_SUCCESS" xml:space="preserve">
+    <value>تم حفظ مركز التكلفة بنجاح.</value>
+  </data>
+  <data name="COSTCENTER_DELETE_SUCCESS" xml:space="preserve">
+    <value>تم حذف مركز التكلفة بنجاح.</value>
+  </data>
+  <data name="COSTCENTER_NOT_FOUND" xml:space="preserve">
+    <value>مركز التكلفة غير موجود.</value>
+  </data>
+  <data name="COSTCENTER_DUPLICATE" xml:space="preserve">
+    <value>يوجد مركز تكلفة بالاسم نفسه مسبقًا.</value>
+  </data>
+  <data name="JOBGRADE_SAVE_SUCCESS" xml:space="preserve">
+    <value>تم حفظ الدرجة الوظيفية بنجاح.</value>
+  </data>
+  <data name="JOBGRADE_DELETE_SUCCESS" xml:space="preserve">
+    <value>تم حذف الدرجة الوظيفية بنجاح.</value>
+  </data>
+  <data name="JOBGRADE_NOT_FOUND" xml:space="preserve">
+    <value>الدرجة الوظيفية غير موجودة.</value>
+  </data>
+  <data name="JOBGRADE_DUPLICATE" xml:space="preserve">
+    <value>توجد درجة وظيفية بالاسم أو المستوى نفسه مسبقًا.</value>
+  </data>
+  <data name="CALENDAR_SAVE_SUCCESS" xml:space="preserve">
+    <value>تم حفظ تقويم العطلات بنجاح.</value>
+  </data>
+  <data name="CALENDAR_DELETE_SUCCESS" xml:space="preserve">
+    <value>تم حذف تقويم العطلات بنجاح.</value>
+  </data>
+  <data name="CALENDAR_NOT_FOUND" xml:space="preserve">
+    <value>تقويم العطلات غير موجود.</value>
+  </data>
+  <data name="HOLIDAY_SAVE_SUCCESS" xml:space="preserve">
+    <value>تم حفظ العطلة بنجاح.</value>
+  </data>
+  <data name="HOLIDAY_DELETE_SUCCESS" xml:space="preserve">
+    <value>تم حذف العطلة بنجاح.</value>
+  </data>
+  <data name="HOLIDAY_NOT_FOUND" xml:space="preserve">
+    <value>العطلة غير موجودة.</value>
+  </data>
+  <data name="PAY_COMPONENT_LIST_EMPTY" xml:space="preserve">
+    <value>لم يتم العثور على بنود رواتب.</value>
+  </data>
+  <data name="PAY_COMPONENT_FETCH_SUCCESS" xml:space="preserve">
+    <value>تم جلب بيانات بند الراتب بنجاح.</value>
+  </data>
+  <data name="SALARY_STRUCTURE_LIST_EMPTY" xml:space="preserve">
+    <value>لم يتم العثور على هياكل رواتب.</value>
+  </data>
+  <data name="SALARY_STRUCTURE_FETCH" xml:space="preserve">
+    <value>تم جلب بيانات هيكل الراتب بنجاح.</value>
+  </data>
+  <data name="PAYROLL_RUN_LIST_EMPTY" xml:space="preserve">
+    <value>لم يتم العثور على مسيرات رواتب.</value>
+  </data>
+  <data name="PAYROLL_RUN_FETCH" xml:space="preserve">
+    <value>تم جلب بيانات مسير الرواتب بنجاح.</value>
+  </data>
+  <data name="PAYSLIP_FETCH" xml:space="preserve">
+    <value>تم جلب بيانات قسيمة الراتب بنجاح.</value>
+  </data>
+  <data name="LOAN_LIST_EMPTY" xml:space="preserve">
+    <value>لم يتم العثور على قروض.</value>
+  </data>
+  <data name="LOAN_FETCH" xml:space="preserve">
+    <value>تم جلب بيانات القرض بنجاح.</value>
+  </data>
+  <data name="PAY_COMPONENT_IN_USE" xml:space="preserve">
+    <value>بند الراتب مستخدم ولا يمكن حذفه.</value>
+  </data>
+  <data name="SALARY_STRUCTURE_LOCKED" xml:space="preserve">
+    <value>لا يمكن تغيير هيكل الراتب بعد تشغيل مسير الرواتب للفترة.</value>
+  </data>
+  <data name="CYCLE_LIST_EMPTY" xml:space="preserve">
+    <value>لم يتم العثور على دورات تقييم.</value>
+  </data>
+  <data name="CYCLE_FETCH_SUCCESS" xml:space="preserve">
+    <value>تم جلب بيانات دورة التقييم بنجاح.</value>
+  </data>
+  <data name="COMPETENCY_LIST_EMPTY" xml:space="preserve">
+    <value>لم يتم العثور على كفاءات.</value>
+  </data>
+  <data name="COMPETENCY_FETCH" xml:space="preserve">
+    <value>تم جلب بيانات الكفاءة بنجاح.</value>
+  </data>
+  <data name="GOAL_LIST_EMPTY" xml:space="preserve">
+    <value>لم يتم العثور على أهداف.</value>
+  </data>
+  <data name="GOAL_FETCH" xml:space="preserve">
+    <value>تم جلب بيانات الهدف بنجاح.</value>
+  </data>
+  <data name="REVIEW_LIST_EMPTY" xml:space="preserve">
+    <value>لم يتم العثور على تقييمات.</value>
+  </data>
+  <data name="REVIEW_FETCH" xml:space="preserve">
+    <value>تم جلب بيانات التقييم بنجاح.</value>
+  </data>
+  <data name="CYCLE_IN_USE" xml:space="preserve">
+    <value>الدورة تضم أهدافًا أو تقييمات ولا يمكن حذفها.</value>
+  </data>
+  <data name="COMPETENCY_IN_USE" xml:space="preserve">
+    <value>الكفاءة مستخدمة ولا يمكن حذفها.</value>
+  </data>
+  <data name="POSITION_CREATE_SUCCESS" xml:space="preserve">
+    <value>تم إنشاء الوظيفة بنجاح.</value>
+  </data>
+  <data name="POSITION_UPDATE_SUCCESS" xml:space="preserve">
+    <value>تم تحديث الوظيفة بنجاح.</value>
+  </data>
+  <data name="POSITION_DELETE_SUCCESS" xml:space="preserve">
+    <value>تم حذف الوظيفة بنجاح.</value>
+  </data>
+  <data name="POSITION_DUPLICATE" xml:space="preserve">
+    <value>توجد وظيفة بالمسمى نفسه في هذا القسم مسبقًا.</value>
+  </data>
+  <data name="POSITION_NOT_FOUND" xml:space="preserve">
+    <value>الوظيفة غير موجودة.</value>
+  </data>
+  <data name="POSITION_LIST_EMPTY" xml:space="preserve">
+    <value>لم يتم العثور على سجلات وظائف.</value>
+  </data>
+  <data name="POSITION_HAS_REQUISITION" xml:space="preserve">
+    <value>لا يمكن الحذف — توجد طلبات توظيف مرتبطة بهذه الوظيفة.</value>
+  </data>
+  <data name="REQUISITION_CREATE_SUCCESS" xml:space="preserve">
+    <value>تم إنشاء طلب التوظيف بنجاح.</value>
+  </data>
+  <data name="REQUISITION_UPDATE_SUCCESS" xml:space="preserve">
+    <value>تم تحديث طلب التوظيف بنجاح.</value>
+  </data>
+  <data name="REQUISITION_SUBMIT_SUCCESS" xml:space="preserve">
+    <value>تم إرسال طلب التوظيف للاعتماد.</value>
+  </data>
+  <data name="REQUISITION_APPROVE_SUCCESS" xml:space="preserve">
+    <value>تم اعتماد طلب التوظيف.</value>
+  </data>
+  <data name="REQUISITION_REJECT_SUCCESS" xml:space="preserve">
+    <value>تم رفض طلب التوظيف.</value>
+  </data>
+  <data name="REQUISITION_NOT_FOUND" xml:space="preserve">
+    <value>طلب التوظيف غير موجود.</value>
+  </data>
+  <data name="REQUISITION_LIST_EMPTY" xml:space="preserve">
+    <value>لم يتم العثور على طلبات توظيف.</value>
+  </data>
+  <data name="REQUISITION_FETCH_SUCCESS" xml:space="preserve">
+    <value>تم جلب بيانات طلب التوظيف بنجاح.</value>
+  </data>
+  <data name="REQUISITION_BAD_STATE" xml:space="preserve">
+    <value>حالة طلب التوظيف لا تسمح بهذا الإجراء.</value>
+  </data>
+  <data name="JOBPOSTING_CREATE_SUCCESS" xml:space="preserve">
+    <value>تم إنشاء إعلان الوظيفة بنجاح.</value>
+  </data>
+  <data name="JOBPOSTING_UPDATE_SUCCESS" xml:space="preserve">
+    <value>تم تحديث إعلان الوظيفة بنجاح.</value>
+  </data>
+  <data name="JOBPOSTING_PUBLISH_SUCCESS" xml:space="preserve">
+    <value>تم نشر إعلان الوظيفة.</value>
+  </data>
+  <data name="JOBPOSTING_CLOSE_SUCCESS" xml:space="preserve">
+    <value>تم إغلاق إعلان الوظيفة.</value>
+  </data>
+  <data name="JOBPOSTING_NOT_FOUND" xml:space="preserve">
+    <value>إعلان الوظيفة غير موجود.</value>
+  </data>
+  <data name="JOBPOSTING_LIST_EMPTY" xml:space="preserve">
+    <value>لم يتم العثور على إعلانات وظائف.</value>
+  </data>
+  <data name="JOBPOSTING_FETCH_SUCCESS" xml:space="preserve">
+    <value>تم جلب بيانات إعلان الوظيفة بنجاح.</value>
+  </data>
+  <data name="JOBPOSTING_REQ_NOT_APPROVED" xml:space="preserve">
+    <value>يجب اعتماد طلب التوظيف قبل إنشاء إعلان الوظيفة.</value>
+  </data>
+  <data name="CANDIDATE_LIST_EMPTY" xml:space="preserve">
+    <value>لم يتم العثور على سجلات مرشحين.</value>
+  </data>
+  <data name="CANDIDATE_FETCH_SUCCESS" xml:space="preserve">
+    <value>تم جلب بيانات المرشح بنجاح.</value>
+  </data>
+  <data name="APPLICATION_CAPTURE_SUCCESS" xml:space="preserve">
+    <value>تم تسجيل الطلب بنجاح.</value>
+  </data>
+  <data name="APPLICATION_DUPLICATE" xml:space="preserve">
+    <value>تقدّم هذا المرشح لهذا الإعلان مسبقًا.</value>
+  </data>
+  <data name="APPLICATION_STAGE_UPDATED" xml:space="preserve">
+    <value>تم تحديث مرحلة الطلب.</value>
+  </data>
+  <data name="APPLICATION_FETCH_SUCCESS" xml:space="preserve">
+    <value>تم جلب الطلبات بنجاح.</value>
+  </data>
+  <data name="INTERVIEW_SAVE_SUCCESS" xml:space="preserve">
+    <value>تم حفظ المقابلة بنجاح.</value>
+  </data>
+  <data name="INTERVIEW_COMPLETE_SUCCESS" xml:space="preserve">
+    <value>تم تسجيل نتيجة المقابلة.</value>
+  </data>
+  <data name="INTERVIEW_FETCH_SUCCESS" xml:space="preserve">
+    <value>تم جلب المقابلات بنجاح.</value>
+  </data>
+  <data name="OFFER_CREATE_SUCCESS" xml:space="preserve">
+    <value>تم إنشاء العرض الوظيفي بنجاح.</value>
+  </data>
+  <data name="OFFER_UPDATE_SUCCESS" xml:space="preserve">
+    <value>تم تحديث العرض الوظيفي بنجاح.</value>
+  </data>
+  <data name="OFFER_ISSUE_SUCCESS" xml:space="preserve">
+    <value>تم إصدار العرض الوظيفي.</value>
+  </data>
+  <data name="OFFER_ACCEPT_SUCCESS" xml:space="preserve">
+    <value>تم قبول العرض الوظيفي — جاهز للتهيئة الوظيفية.</value>
+  </data>
+  <data name="OFFER_DECLINE_SUCCESS" xml:space="preserve">
+    <value>تم رفض العرض الوظيفي.</value>
+  </data>
+  <data name="OFFER_NOT_FOUND" xml:space="preserve">
+    <value>العرض الوظيفي غير موجود.</value>
+  </data>
+  <data name="OFFER_FETCH_SUCCESS" xml:space="preserve">
+    <value>تم جلب بيانات العرض الوظيفي بنجاح.</value>
+  </data>
+  <data name="OFFER_BAD_STATE" xml:space="preserve">
+    <value>حالة العرض الوظيفي لا تسمح بهذا الإجراء.</value>
+  </data>
+  <data name="SEPARATION_LIST_EMPTY" xml:space="preserve">
+    <value>لم يتم العثور على سجلات إنهاء خدمة.</value>
+  </data>
+  <data name="SEPARATION_FETCH" xml:space="preserve">
+    <value>تم جلب بيانات إنهاء الخدمة بنجاح.</value>
+  </data>
+  <data name="SEPARATION_ACTIVE_EXISTS" xml:space="preserve">
+    <value>يوجد لدى هذا الموظف إنهاء خدمة قيد التنفيذ.</value>
+  </data>
+  <data name="EXIT_ALREADY_EXISTS" xml:space="preserve">
+    <value>توجد مقابلة نهاية خدمة لهذا السجل مسبقًا.</value>
+  </data>
+  <data name="COMPANY_LIST_EMPTY" xml:space="preserve">
+    <value>لم يتم العثور على شركات.</value>
+  </data>
+  <data name="COMPANY_FETCH_SUCCESS" xml:space="preserve">
+    <value>تم جلب الشركات بنجاح.</value>
+  </data>
+  <data name="BRANCH_LIST_EMPTY" xml:space="preserve">
+    <value>لم يتم العثور على فروع.</value>
+  </data>
+  <data name="BRANCH_FETCH_SUCCESS" xml:space="preserve">
+    <value>تم جلب الفروع بنجاح.</value>
+  </data>
+  <data name="EMPLOYEE_CREATE_SUCCESS" xml:space="preserve">
+    <value>تم إنشاء سجل الموظف بنجاح.</value>
+  </data>
+  <data name="EMPLOYEE_UPDATE_SUCCESS" xml:space="preserve">
+    <value>تم تحديث سجل الموظف بنجاح.</value>
+  </data>
+  <data name="EMPLOYEE_DELETE_SUCCESS" xml:space="preserve">
+    <value>تم حذف سجل الموظف بنجاح.</value>
+  </data>
+  <data name="EMPLOYEE_FETCH_SUCCESS" xml:space="preserve">
+    <value>تم جلب بيانات الموظف بنجاح.</value>
+  </data>
+  <data name="EMPLOYEE_FETCH_FAILED" xml:space="preserve">
+    <value>لم يتم العثور على بيانات الموظف.</value>
+  </data>
+  <data name="EMPLOYEE_EXIST_DUPL_CODE" xml:space="preserve">
+    <value>يوجد موظف برقم الموظف نفسه مسبقًا.</value>
+  </data>
+  <data name="EMPLOYEE_NOT_FOUND" xml:space="preserve">
+    <value>الموظف غير موجود.</value>
+  </data>
+  <data name="EMPLOYEE_DELETE_FAILED" xml:space="preserve">
+    <value>تعذر حذف الموظف.</value>
+  </data>
+  <data name="EMPLOYEE_LIST_EMPTY" xml:space="preserve">
+    <value>لم يتم العثور على سجلات موظفين.</value>
+  </data>
+  <data name="DEPARTMENT_CREATE_SUCCESS" xml:space="preserve">
+    <value>تم إنشاء القسم بنجاح.</value>
+  </data>
+  <data name="DEPARTMENT_UPDATE_SUCCESS" xml:space="preserve">
+    <value>تم تحديث القسم بنجاح.</value>
+  </data>
+  <data name="DEPARTMENT_DELETE_SUCCESS" xml:space="preserve">
+    <value>تم حذف القسم بنجاح.</value>
+  </data>
+  <data name="DEPARTMENT_FETCH_SUCCESS" xml:space="preserve">
+    <value>تم جلب بيانات القسم بنجاح.</value>
+  </data>
+  <data name="DEPARTMENT_NOT_FOUND" xml:space="preserve">
+    <value>القسم غير موجود.</value>
+  </data>
+  <data name="DEPARTMENT_LIST_EMPTY" xml:space="preserve">
+    <value>لم يتم العثور على سجلات أقسام.</value>
+  </data>
+  <data name="DEPARTMENT_DUPLICATE" xml:space="preserve">
+    <value>يوجد قسم بالرمز أو الاسم نفسه مسبقًا.</value>
+  </data>
+  <data name="DEPARTMENT_HAS_EMPLOYEES" xml:space="preserve">
+    <value>لا يمكن الحذف — لا يزال القسم يضم موظفين.</value>
+  </data>
+  <data name="DESIGNATION_CREATE_SUCCESS" xml:space="preserve">
+    <value>تم إنشاء المسمى الوظيفي بنجاح.</value>
+  </data>
+  <data name="DESIGNATION_UPDATE_SUCCESS" xml:space="preserve">
+    <value>تم تحديث المسمى الوظيفي بنجاح.</value>
+  </data>
+  <data name="DESIGNATION_DELETE_SUCCESS" xml:space="preserve">
+    <value>تم حذف المسمى الوظيفي بنجاح.</value>
+  </data>
+  <data name="DESIGNATION_DUPLICATE" xml:space="preserve">
+    <value>يوجد مسمى وظيفي بالاسم نفسه مسبقًا.</value>
+  </data>
+  <data name="DESIGNATION_NOT_FOUND" xml:space="preserve">
+    <value>المسمى الوظيفي غير موجود.</value>
+  </data>
+  <data name="DESIGNATION_LIST_EMPTY" xml:space="preserve">
+    <value>لم يتم العثور على مسميات وظيفية.</value>
+  </data>
+  <data name="HR_SETTINGS_FETCH_SUCCESS" xml:space="preserve">
+    <value>تم جلب إعدادات الموارد البشرية بنجاح.</value>
+  </data>
+  <data name="HR_SETTINGS_SAVE_SUCCESS" xml:space="preserve">
+    <value>تم حفظ إعدادات الموارد البشرية بنجاح.</value>
+  </data>
+  <data name="HR_SETTINGS_NOT_FOUND" xml:space="preserve">
+    <value>لم يتم إعداد إعدادات الموارد البشرية بعد.</value>
+  </data>
+  <data name="ATTENDANCE_EXCEL_UPLOAD_OK" xml:space="preserve">
+    <value>تم رفع ملف Excel للحضور ومعالجته بنجاح.</value>
+  </data>
+  <data name="ATTENDANCE_EXCEL_INVALID" xml:space="preserve">
+    <value>الملف المرفوع غير صالح أو فارغ.</value>
+  </data>
+  <data name="SUCCESS_MSG" xml:space="preserve">
+    <value>تمت العملية بنجاح.</value>
+  </data>
+  <data name="REQ_OR_DATA_NULL" xml:space="preserve">
+    <value>الطلب فارغ أو لم يتم العثور على البيانات</value>
+  </data>
+  <data name="EMPLOYEE_PHOTO_UPLOAD_SUCCESS" xml:space="preserve">
+    <value>تم رفع صورة الموظف بنجاح.</value>
+  </data>
+  <data name="EMPLOYEE_PHOTO_REMOVE_SUCCESS" xml:space="preserve">
+    <value>تم حذف صورة الموظف.</value>
+  </data>
+  <data name="EMPLOYEE_BRIEF_NOT_LINKED" xml:space="preserve">
+    <value>لا يوجد موظف مرتبط بحساب الدخول هذا.</value>
+  </data>
+  <data name="FAILED_MSG" xml:space="preserve">
+    <value>فشلت العملية.</value>
+  </data>
+  <data name="REQUIRED_PARAMETER_NOT_EMPTY" xml:space="preserve">
+    <value>يجب ألا تكون المعلمات المطلوبة فارغة</value>
+  </data>
+  <data name="EMPLOYEE_PHOTO_FILE_REQUIRED" xml:space="preserve">
+    <value>يرجى اختيار صورة بصيغة JPG أو PNG لرفعها.</value>
+  </data>
+  <data name="UNEXPECTED_ERROR_MSG" xml:space="preserve">
+    <value>حدث خطأ غير متوقع. يرجى المحاولة مرة أخرى لاحقًا.</value>
+  </data>
+</root>

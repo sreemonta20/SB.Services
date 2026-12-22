@@ -27,9 +27,9 @@ namespace SBERP.HumanResources.Service
         {
             try
             {
-                if (!Guid.TryParse(id, out var g)) return Utilities.Warn("Invalid separation id");
+                if (!Guid.TryParse(id, out var g)) return Utilities.Warn(ConstantSupplier.INVALID_SEPARATION_ID);
                 var json = await AdoHelper.ScalarSpAsync(_ctx, ConstantSupplier.SP_GET_SEPARATION_DETAIL, ("@Id", g));
-                if (string.IsNullOrWhiteSpace(json)) return Utilities.Warn("Separation not found", code: (int)HttpStatusCode.NotFound);
+                if (string.IsNullOrWhiteSpace(json)) return Utilities.Warn(ConstantSupplier.SEPARATION_NOT_FOUND, code: (int)HttpStatusCode.NotFound);
                 var obj = JsonConvert.DeserializeObject<object>(json!);
                 return Utilities.Ok(ConstantSupplier.SEPARATION_FETCH, obj);
             }
@@ -41,16 +41,16 @@ namespace SBERP.HumanResources.Service
             await using var tx = await _ctx.Database.BeginTransactionAsync();
             try
             {
-                if (!Guid.TryParse(request.EmployeeId, out var empId)) return Utilities.Warn("Invalid employee id");
+                if (!Guid.TryParse(request.EmployeeId, out var empId)) return Utilities.Warn(ConstantSupplier.INVALID_EMPLOYEE_ID);
                 bool isUpdate = string.Equals(request.ActionName, "Update", StringComparison.OrdinalIgnoreCase);
 
                 if (isUpdate)
                 {
-                    if (!Guid.TryParse(request.Id, out var id)) return Utilities.Warn("Invalid separation id");
+                    if (!Guid.TryParse(request.Id, out var id)) return Utilities.Warn(ConstantSupplier.INVALID_SEPARATION_ID);
                     var s = await _ctx.Separations!.FirstOrDefaultAsync(x => x.Id == id);
-                    if (s == null) return Utilities.Warn("Separation not found", code: (int)HttpStatusCode.NotFound);
+                    if (s == null) return Utilities.Warn(ConstantSupplier.SEPARATION_NOT_FOUND, code: (int)HttpStatusCode.NotFound);
                     if (s.StatusId >= (int)Enum.EnumSeparationStatus.Approved)
-                        return Utilities.Warn("This separation has progressed past Pending and can't be edited.");
+                        return Utilities.Warn(ConstantSupplier.SEPARATION_NOT_EDITABLE);
                     s.EmployeeId = empId; s.SeparationTypeId = request.SeparationTypeId; s.Reason = request.Reason;
                     s.NoticeDate = request.NoticeDate; s.RequestedLastWorkingDate = request.RequestedLastWorkingDate;
                     s.NoticePeriodDays = request.NoticePeriodDays; s.IsNoticeWaived = request.IsNoticeWaived;
@@ -88,11 +88,11 @@ namespace SBERP.HumanResources.Service
         {
             try
             {
-                if (!Guid.TryParse(id, out var g)) return Utilities.Warn("Invalid separation id");
+                if (!Guid.TryParse(id, out var g)) return Utilities.Warn(ConstantSupplier.INVALID_SEPARATION_ID);
                 var s = await _ctx.Separations!.FirstOrDefaultAsync(x => x.Id == g);
-                if (s == null) return Utilities.Warn("Separation not found", code: (int)HttpStatusCode.NotFound);
+                if (s == null) return Utilities.Warn(ConstantSupplier.SEPARATION_NOT_FOUND, code: (int)HttpStatusCode.NotFound);
                 if (s.StatusId >= (int)Enum.EnumSeparationStatus.Approved)
-                    return Utilities.Warn("This separation has progressed and can't be removed; cancel it instead.");
+                    return Utilities.Warn(ConstantSupplier.SEPARATION_NOT_REMOVABLE);
                 s.IsActive = false; s.UpdatedDate = DateTime.UtcNow;
                 await _ctx.SaveChangesAsync();
                 return Utilities.Ok(ConstantSupplier.SUCCESS_MSG, null);
@@ -104,7 +104,7 @@ namespace SBERP.HumanResources.Service
         {
             try
             {
-                if (!Guid.TryParse(request.Id, out var id)) return Utilities.Warn("Invalid separation id");
+                if (!Guid.TryParse(request.Id, out var id)) return Utilities.Warn(ConstantSupplier.INVALID_SEPARATION_ID);
                 var (rows, msg) = await AdoHelper.StatusSpAsync(_ctx, ConstantSupplier.SP_SET_SEPARATION_STATUS,
                     ("@Id", id), ("@StatusId", request.StatusId), ("@UpdatedBy", request.CreateUpdateBy));
                 return rows > 0 ? Utilities.Ok(msg, null) : Utilities.Warn(msg);
@@ -116,7 +116,7 @@ namespace SBERP.HumanResources.Service
         {
             try
             {
-                if (!Guid.TryParse(request.Id, out var id)) return Utilities.Warn("Invalid separation id");
+                if (!Guid.TryParse(request.Id, out var id)) return Utilities.Warn(ConstantSupplier.INVALID_SEPARATION_ID);
                 var (rows, msg) = await AdoHelper.StatusSpAsync(_ctx, ConstantSupplier.SP_APPROVE_SEPARATION,
                     ("@Id", id), ("@LastWorkingDate", request.LastWorkingDate), ("@ApprovedBy", request.CreateUpdateBy));
                 return rows > 0 ? Utilities.Ok(msg, null) : Utilities.Warn(msg);
@@ -128,7 +128,7 @@ namespace SBERP.HumanResources.Service
         {
             try
             {
-                if (!Guid.TryParse(request.Id, out var id)) return Utilities.Warn("Invalid separation id");
+                if (!Guid.TryParse(request.Id, out var id)) return Utilities.Warn(ConstantSupplier.INVALID_SEPARATION_ID);
                 var (rows, msg) = await AdoHelper.StatusSpAsync(_ctx, ConstantSupplier.SP_SETTLE_SEPARATION,
                     ("@Id", id), ("@SettlementRemarks", request.SettlementRemarks),
                     ("@IsRehireEligible", request.IsRehireEligible), ("@SettledBy", request.CreateUpdateBy));
@@ -141,7 +141,7 @@ namespace SBERP.HumanResources.Service
         {
             try
             {
-                if (!Guid.TryParse(request.Id, out var id)) return Utilities.Warn("Invalid clearance id");
+                if (!Guid.TryParse(request.Id, out var id)) return Utilities.Warn(ConstantSupplier.INVALID_CLEARANCE_ID);
                 var (rows, msg) = await AdoHelper.StatusSpAsync(_ctx, ConstantSupplier.SP_SET_CLEARANCE_STATUS,
                     ("@Id", id), ("@ClearanceStatusId", request.ClearanceStatusId),
                     ("@Remarks", request.Remarks), ("@DuesAmount", request.DuesAmount), ("@ClearedBy", request.CreateUpdateBy));
@@ -155,15 +155,15 @@ namespace SBERP.HumanResources.Service
             await using var tx = await _ctx.Database.BeginTransactionAsync();
             try
             {
-                if (!Guid.TryParse(request.SeparationId, out var sepId)) return Utilities.Warn("Invalid separation id");
+                if (!Guid.TryParse(request.SeparationId, out var sepId)) return Utilities.Warn(ConstantSupplier.INVALID_SEPARATION_ID);
                 Guid? interviewerId = Guid.TryParse(request.InterviewerId, out var iv) ? iv : (Guid?)null;
                 bool isUpdate = string.Equals(request.ActionName, "Update", StringComparison.OrdinalIgnoreCase);
 
                 if (isUpdate)
                 {
-                    if (!Guid.TryParse(request.Id, out var id)) return Utilities.Warn("Invalid exit interview id");
+                    if (!Guid.TryParse(request.Id, out var id)) return Utilities.Warn(ConstantSupplier.INVALID_EXIT_INTERVIEW_ID);
                     var x = await _ctx.ExitInterviews!.FirstOrDefaultAsync(e => e.Id == id);
-                    if (x == null) return Utilities.Warn("Exit interview not found", code: (int)HttpStatusCode.NotFound);
+                    if (x == null) return Utilities.Warn(ConstantSupplier.EXIT_INTERVIEW_NOT_FOUND, code: (int)HttpStatusCode.NotFound);
                     x.InterviewDate = request.InterviewDate; x.InterviewerId = interviewerId;
                     x.PrimaryReason = request.PrimaryReason; x.OverallExperienceRating = request.OverallExperienceRating;
                     x.WouldRecommend = request.WouldRecommend; x.Feedback = request.Feedback; x.Suggestions = request.Suggestions;

@@ -16,11 +16,17 @@ namespace SBERP.HumanResources.Models.Events
         public Guid EmployeeId { get; set; }
         public string? EmployeeCode { get; set; }
         public string? FullName { get; set; }
+        /// <summary>Arabic full name (optional; null when not entered). Security fills AppUserProfiles.FullNameAr.</summary>
+        public string? FullNameAr { get; set; }
         public string? OfficialEmail { get; set; }
         public Guid? DepartmentId { get; set; }
         public Guid? DesignationId { get; set; }
         /// <summary>Designation name; Security stores it as the new login's AppUserProfiles.JobTitle.</summary>
         public string? DesignationName { get; set; }
+        /// <summary>Arabic designation name (optional); Security stores it as AppUserProfiles.JobTitleAr.</summary>
+        public string? DesignationNameAr { get; set; }
+        /// <summary>"en" or "ar": the company's DefaultLanguage, used as the new login's PreferredLanguage. Optional.</summary>
+        public string? PreferredLanguage { get; set; }
         public DateTime? DateOfJoining { get; set; }
         public Guid OnboardingId { get; set; }
 

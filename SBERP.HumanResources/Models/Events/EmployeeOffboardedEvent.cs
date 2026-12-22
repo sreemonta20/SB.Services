@@ -18,6 +18,8 @@ namespace SBERP.HumanResources.Models.Events
         public Guid? AppUserId { get; set; }          // the Security AppUser to deactivate
         public string? EmployeeCode { get; set; }
         public string? FullName { get; set; }
+        /// <summary>Arabic full name (optional; null when not entered).</summary>
+        public string? FullNameAr { get; set; }
         public string? OfficialEmail { get; set; }
         public Guid SeparationId { get; set; }
         public string? SeparationCode { get; set; }

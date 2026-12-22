@@ -1,3 +1,4 @@
+using SBERP.HumanResources.Helper;
 using System.ComponentModel.DataAnnotations;
 
 namespace SBERP.HumanResources.Models.Request
@@ -89,6 +90,7 @@ namespace SBERP.HumanResources.Models.Request
         public string? Id { get; set; }
         [Required] public string? DeviceCode { get; set; }
         [Required] public string? Name { get; set; }
+        [LocalizedText(100)] public string? NameAr { get; set; }
         public string? Vendor { get; set; }
         public string? Model { get; set; }
         [Required] public string? SerialNumber { get; set; }
@@ -109,6 +111,7 @@ namespace SBERP.HumanResources.Models.Request
         public string? Id { get; set; }
         [Required] public string? ZoneCode { get; set; }
         [Required] public string? Name { get; set; }
+        [LocalizedText(100)] public string? NameAr { get; set; }
         public string? BranchId { get; set; }
         public string? AllowedIpRanges { get; set; }
         public string? AllowedWifiBssids { get; set; }
@@ -172,6 +175,7 @@ namespace SBERP.HumanResources.Models.Response
         public Guid Id { get; set; }
         public string? DeviceCode { get; set; }
         public string? Name { get; set; }
+        public string? NameAr { get; set; }
         public string? Vendor { get; set; }
         public string? Model { get; set; }
         public string? SerialNumber { get; set; }
@@ -179,6 +183,7 @@ namespace SBERP.HumanResources.Models.Response
         public string? ProtocolName { get; set; }
         public Guid? BranchId { get; set; }
         public string? BranchName { get; set; }
+        public string? BranchNameAr { get; set; }
         public string? Location { get; set; }
         public string? IpAddress { get; set; }
         public bool HasApiKey { get; set; }
@@ -193,8 +198,10 @@ namespace SBERP.HumanResources.Models.Response
         public Guid Id { get; set; }
         public string? ZoneCode { get; set; }
         public string? Name { get; set; }
+        public string? NameAr { get; set; }
         public Guid? BranchId { get; set; }
         public string? BranchName { get; set; }
+        public string? BranchNameAr { get; set; }
         public string? AllowedIpRanges { get; set; }
         public string? AllowedWifiBssids { get; set; }
         public decimal? Latitude { get; set; }
@@ -211,16 +218,20 @@ namespace SBERP.HumanResources.Models.Response
         public Guid EmployeeId { get; set; }
         public string? EmployeeCode { get; set; }
         public string? EmployeeName { get; set; }
+        public string? EmployeeNameAr { get; set; }
         public int BiometricTypeId { get; set; }
         public string? BiometricTypeName { get; set; }
+        public string? BiometricTypeNameAr { get; set; }
         public int MethodId { get; set; }
         public string? MethodName { get; set; }
         public int StatusId { get; set; }
         public string? StatusName { get; set; }
+        public string? StatusNameAr { get; set; }
         public string? DevicePlatform { get; set; }
         public string? DeviceModel { get; set; }
         public string? DeviceUserPin { get; set; }
         public string? DeviceName { get; set; }
+        public string? DeviceNameAr { get; set; }
         public bool HasTemplate { get; set; }
         public bool ConsentGiven { get; set; }
         public DateTime? VerifiedDate { get; set; }
@@ -236,16 +247,21 @@ namespace SBERP.HumanResources.Models.Response
         public Guid? EmployeeId { get; set; }
         public string? EmployeeCode { get; set; }
         public string? EmployeeName { get; set; }
+        public string? EmployeeNameAr { get; set; }
         public DateTime PunchLocalTime { get; set; }
         public DateTime AttendanceDate { get; set; }
         public int PunchTypeId { get; set; }
         public int SourceId { get; set; }
         public string? SourceName { get; set; }
+        public string? SourceNameAr { get; set; }
         public int StatusId { get; set; }
         public string? StatusName { get; set; }
+        public string? StatusNameAr { get; set; }
         public string? RejectReason { get; set; }
         public string? BiometricTypeName { get; set; }
+        public string? BiometricTypeNameAr { get; set; }
         public string? DeviceName { get; set; }
+        public string? DeviceNameAr { get; set; }
         public string? DeviceUserPin { get; set; }
         public string? ClientIp { get; set; }
         public bool? IsWithinOffice { get; set; }

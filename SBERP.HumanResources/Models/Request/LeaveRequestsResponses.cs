@@ -1,3 +1,4 @@
+using SBERP.HumanResources.Helper;
 using System.ComponentModel.DataAnnotations;
 
 namespace SBERP.HumanResources.Models.Request
@@ -8,6 +9,7 @@ namespace SBERP.HumanResources.Models.Request
         public string? Id { get; set; }
         [Required] public string? LeaveTypeCode { get; set; }
         [Required] public string? Name { get; set; }
+        [LocalizedText(100)] public string? NameAr { get; set; }
         public bool IsPaid { get; set; } = true;
         public bool AllowHalfDay { get; set; } = true;
         public bool RequiresAttachment { get; set; }
@@ -16,6 +18,7 @@ namespace SBERP.HumanResources.Models.Request
         public decimal? AccrualPerMonth { get; set; }
         public string? ColorHex { get; set; }
         public string? Description { get; set; }
+        [LocalizedText(1000, MultiLine = true)] public string? DescriptionAr { get; set; }
         public string? CreateUpdateBy { get; set; }
     }
 
@@ -25,6 +28,7 @@ namespace SBERP.HumanResources.Models.Request
         public string? Id { get; set; }
         [Required] public string? PolicyCode { get; set; }
         [Required] public string? Name { get; set; }
+        [LocalizedText(200)] public string? NameAr { get; set; }
         [Required] public string? LeaveTypeId { get; set; }
         public string? DepartmentId { get; set; }
         public int? Grade { get; set; }
@@ -71,6 +75,7 @@ namespace SBERP.HumanResources.Models.Response
         public Guid Id { get; set; }
         public string? LeaveTypeCode { get; set; }
         public string? Name { get; set; }
+        public string? NameAr { get; set; }
         public bool IsPaid { get; set; }
         public bool AllowHalfDay { get; set; }
         public bool RequiresAttachment { get; set; }
@@ -86,10 +91,13 @@ namespace SBERP.HumanResources.Models.Response
         public Guid Id { get; set; }
         public string? PolicyCode { get; set; }
         public string? Name { get; set; }
+        public string? NameAr { get; set; }
         public Guid LeaveTypeId { get; set; }
         public string? LeaveTypeName { get; set; }
+        public string? LeaveTypeNameAr { get; set; }
         public Guid? DepartmentId { get; set; }
         public string? DepartmentName { get; set; }
+        public string? DepartmentNameAr { get; set; }
         public int? Grade { get; set; }
         public decimal AnnualEntitlement { get; set; }
         public int? MinServiceMonths { get; set; }
@@ -104,9 +112,11 @@ namespace SBERP.HumanResources.Models.Response
         public string? ApplicationCode { get; set; }
         public Guid EmployeeId { get; set; }
         public string? EmployeeName { get; set; }
+        public string? EmployeeNameAr { get; set; }
         public string? EmployeeCode { get; set; }
         public Guid LeaveTypeId { get; set; }
         public string? LeaveTypeName { get; set; }
+        public string? LeaveTypeNameAr { get; set; }
         public string? ColorHex { get; set; }
         public DateTime? FromDate { get; set; }
         public DateTime? ToDate { get; set; }
@@ -115,6 +125,7 @@ namespace SBERP.HumanResources.Models.Response
         public string? Reason { get; set; }
         public int StatusId { get; set; }
         public string? StatusName { get; set; }
+        public string? StatusNameAr { get; set; }
         public string? ApproverRemarks { get; set; }
         public DateTime? ApprovedDate { get; set; }
         public int Year { get; set; }
@@ -125,6 +136,7 @@ namespace SBERP.HumanResources.Models.Response
         public Guid Id { get; set; }
         public Guid LeaveTypeId { get; set; }
         public string? LeaveTypeName { get; set; }
+        public string? LeaveTypeNameAr { get; set; }
         public string? ColorHex { get; set; }
         public int Year { get; set; }
         public decimal Entitled { get; set; }

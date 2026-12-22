@@ -10,6 +10,8 @@ namespace SBERP.HumanResources.Models.Response
     {
         public bool Success { get; set; }
         public string? Message { get; set; }
+        /// <summary>Stable code of <see cref="Message"/> (UPPER_SNAKE, never translated); null for free text.</summary>
+        public string? MessageCode { get; set; }
         public EnumResponseType MessageType { get; set; }
         public int ResponseCode { get; set; }
         public object? Result { get; set; }

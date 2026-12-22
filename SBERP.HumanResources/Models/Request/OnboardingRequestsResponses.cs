@@ -48,13 +48,17 @@ namespace SBERP.HumanResources.Models.Response
         public DateTime? JoiningDate { get; set; }
         public int StatusId { get; set; }
         public string? StatusName { get; set; }
+        public string? StatusNameAr { get; set; }
         public int ChecklistTotal { get; set; }
         public int ChecklistDone { get; set; }
         public string? CandidateName { get; set; }
         public string? EmployeeCode { get; set; }
         public string? EmployeeName { get; set; }
+        public string? EmployeeNameAr { get; set; }
         public string? DepartmentName { get; set; }
+        public string? DepartmentNameAr { get; set; }
         public string? DesignationName { get; set; }
+        public string? DesignationNameAr { get; set; }
     }
 
     public class OnboardingTaskResponse
@@ -66,6 +70,7 @@ namespace SBERP.HumanResources.Models.Response
         public DateTime? DueDate { get; set; }
         public int StatusId { get; set; }
         public string? StatusName { get; set; }
+        public string? StatusNameAr { get; set; }
         public DateTime? CompletedDate { get; set; }
         public int? SortOrder { get; set; }
     }
@@ -79,6 +84,8 @@ namespace SBERP.HumanResources.Models.Response
         public string? CandidateName { get; set; }
         public string? Email { get; set; }
         public string? DepartmentName { get; set; }
+        public string? DepartmentNameAr { get; set; }
         public string? DesignationName { get; set; }
+        public string? DesignationNameAr { get; set; }
     }
 }

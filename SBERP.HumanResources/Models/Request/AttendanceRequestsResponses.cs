@@ -1,3 +1,4 @@
+using SBERP.HumanResources.Helper;
 using System.ComponentModel.DataAnnotations;
 
 namespace SBERP.HumanResources.Models.Request
@@ -9,6 +10,7 @@ namespace SBERP.HumanResources.Models.Request
         public string? Id { get; set; }
         [Required] public string? ShiftCode { get; set; }
         [Required] public string? Name { get; set; }
+        [LocalizedText(100)] public string? NameAr { get; set; }
         [Required] public string? StartTime { get; set; }   // "HH:mm" / "HH:mm:ss"
         [Required] public string? EndTime { get; set; }
         public bool IsNightShift { get; set; }
@@ -19,6 +21,7 @@ namespace SBERP.HumanResources.Models.Request
         public decimal? FullDayHours { get; set; }
         public string? WeekOffDays { get; set; }
         public string? Description { get; set; }
+        [LocalizedText(1000, MultiLine = true)] public string? DescriptionAr { get; set; }
         public string? CreateUpdateBy { get; set; }
     }
 
@@ -78,6 +81,7 @@ namespace SBERP.HumanResources.Models.Response
         public Guid Id { get; set; }
         public string? ShiftCode { get; set; }
         public string? Name { get; set; }
+        public string? NameAr { get; set; }
         public TimeSpan? StartTime { get; set; }
         public TimeSpan? EndTime { get; set; }
         public bool IsNightShift { get; set; }
@@ -97,6 +101,7 @@ namespace SBERP.HumanResources.Models.Response
         public Guid ShiftId { get; set; }
         public string? ShiftCode { get; set; }
         public string? ShiftName { get; set; }
+        public string? ShiftNameAr { get; set; }
         public TimeSpan? StartTime { get; set; }
         public TimeSpan? EndTime { get; set; }
         public DateTime? EffectiveFrom { get; set; }
@@ -111,6 +116,7 @@ namespace SBERP.HumanResources.Models.Response
         public string? RequestCode { get; set; }
         public Guid EmployeeId { get; set; }
         public string? EmployeeName { get; set; }
+        public string? EmployeeNameAr { get; set; }
         public string? EmployeeCode { get; set; }
         public DateTime? OvertimeDate { get; set; }
         public TimeSpan? FromTime { get; set; }
@@ -119,6 +125,7 @@ namespace SBERP.HumanResources.Models.Response
         public string? Reason { get; set; }
         public int StatusId { get; set; }
         public string? StatusName { get; set; }
+        public string? StatusNameAr { get; set; }
         public string? ApproverRemarks { get; set; }
         public DateTime? ApprovedDate { get; set; }
     }
@@ -129,15 +136,18 @@ namespace SBERP.HumanResources.Models.Response
         public string? RequestCode { get; set; }
         public Guid EmployeeId { get; set; }
         public string? EmployeeName { get; set; }
+        public string? EmployeeNameAr { get; set; }
         public string? EmployeeCode { get; set; }
         public DateTime? AttendanceDate { get; set; }
         public int RegTypeId { get; set; }
         public string? RegTypeName { get; set; }
+        public string? RegTypeNameAr { get; set; }
         public TimeSpan? RequestedCheckIn { get; set; }
         public TimeSpan? RequestedCheckOut { get; set; }
         public string? Reason { get; set; }
         public int StatusId { get; set; }
         public string? StatusName { get; set; }
+        public string? StatusNameAr { get; set; }
         public string? ApproverRemarks { get; set; }
         public DateTime? ApprovedDate { get; set; }
     }
@@ -147,7 +157,9 @@ namespace SBERP.HumanResources.Models.Response
         public Guid EmployeeId { get; set; }
         public string? EmployeeCode { get; set; }
         public string? FullName { get; set; }
+        public string? FullNameAr { get; set; }
         public string? DepartmentName { get; set; }
+        public string? DepartmentNameAr { get; set; }
         public int PresentDays { get; set; }
         public int AbsentDays { get; set; }
         public int LeaveDays { get; set; }

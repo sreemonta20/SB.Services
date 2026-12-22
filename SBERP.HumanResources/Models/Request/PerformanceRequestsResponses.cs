@@ -1,3 +1,4 @@
+using SBERP.HumanResources.Helper;
 using System.ComponentModel.DataAnnotations;
 
 namespace SBERP.HumanResources.Models.Request
@@ -23,7 +24,9 @@ namespace SBERP.HumanResources.Models.Request
         public string? Id { get; set; }
         [Required] public string? CompetencyCode { get; set; }
         [Required] public string? Name { get; set; }
+        [LocalizedText(200)] public string? NameAr { get; set; }
         public string? Description { get; set; }
+        [LocalizedText(1000, MultiLine = true)] public string? DescriptionAr { get; set; }
         public int? SortOrder { get; set; }
         public string? CreateUpdateBy { get; set; }
     }
@@ -106,6 +109,7 @@ namespace SBERP.HumanResources.Models.Response
         public int RatingScaleMax { get; set; }
         public int StatusId { get; set; }
         public string? StatusName { get; set; }
+        public string? StatusNameAr { get; set; }
         public int ReviewCount { get; set; }
         public bool? IsActive { get; set; }
     }
@@ -115,7 +119,9 @@ namespace SBERP.HumanResources.Models.Response
         public Guid Id { get; set; }
         public string? CompetencyCode { get; set; }
         public string? Name { get; set; }
+        public string? NameAr { get; set; }
         public string? Description { get; set; }
+        public string? DescriptionAr { get; set; }
         public int? SortOrder { get; set; }
         public bool? IsActive { get; set; }
     }
@@ -128,12 +134,14 @@ namespace SBERP.HumanResources.Models.Response
         public string? CycleName { get; set; }
         public Guid EmployeeId { get; set; }
         public string? EmployeeName { get; set; }
+        public string? EmployeeNameAr { get; set; }
         public string? EmployeeCode { get; set; }
         public string? Title { get; set; }
         public decimal Weight { get; set; }
         public decimal ProgressPercent { get; set; }
         public int StatusId { get; set; }
         public string? StatusName { get; set; }
+        public string? StatusNameAr { get; set; }
         public DateTime? StartDate { get; set; }
         public DateTime? DueDate { get; set; }
     }
@@ -146,11 +154,14 @@ namespace SBERP.HumanResources.Models.Response
         public string? CycleName { get; set; }
         public Guid EmployeeId { get; set; }
         public string? EmployeeName { get; set; }
+        public string? EmployeeNameAr { get; set; }
         public string? EmployeeCode { get; set; }
         public Guid? ReviewerId { get; set; }
         public string? ReviewerName { get; set; }
+        public string? ReviewerNameAr { get; set; }
         public int StatusId { get; set; }
         public string? StatusName { get; set; }
+        public string? StatusNameAr { get; set; }
         public decimal? SelfRating { get; set; }
         public decimal? ManagerRating { get; set; }
         public decimal? OverallRating { get; set; }

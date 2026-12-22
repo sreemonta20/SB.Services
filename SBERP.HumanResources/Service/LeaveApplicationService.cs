@@ -28,8 +28,8 @@ namespace SBERP.HumanResources.Service
         {
             try
             {
-                if (!Guid.TryParse(request.EmployeeId, out var empId)) return Utilities.Warn("Invalid employee id");
-                if (!Guid.TryParse(request.LeaveTypeId, out var typeId)) return Utilities.Warn("Invalid leave type id");
+                if (!Guid.TryParse(request.EmployeeId, out var empId)) return Utilities.Warn(ConstantSupplier.INVALID_EMPLOYEE_ID);
+                if (!Guid.TryParse(request.LeaveTypeId, out var typeId)) return Utilities.Warn(ConstantSupplier.INVALID_LEAVE_TYPE_ID);
 
                 var (rows, msg) = await AdoHelper.StatusSpAsync(_ctx, ConstantSupplier.SP_APPLY_LEAVE,
                     ("@EmployeeId", empId), ("@LeaveTypeId", typeId),
@@ -46,7 +46,7 @@ namespace SBERP.HumanResources.Service
         {
             try
             {
-                if (!Guid.TryParse(request.Id, out var id)) return Utilities.Warn("Invalid application id");
+                if (!Guid.TryParse(request.Id, out var id)) return Utilities.Warn(ConstantSupplier.INVALID_APPLICATION_ID);
                 var (rows, msg) = await AdoHelper.StatusSpAsync(_ctx, ConstantSupplier.SP_SET_LEAVE_APPLICATION_STATUS,
                     ("@Id", id), ("@StatusId", request.StatusId),
                     ("@ApproverId", Guid.TryParse(request.ApproverId, out var ap) ? ap : (object?)null),
@@ -60,7 +60,7 @@ namespace SBERP.HumanResources.Service
         {
             try
             {
-                if (!Guid.TryParse(employeeId, out var g)) return Utilities.Warn("Invalid employee id");
+                if (!Guid.TryParse(employeeId, out var g)) return Utilities.Warn(ConstantSupplier.INVALID_EMPLOYEE_ID);
                 var json = await AdoHelper.ScalarSpAsync(_ctx, ConstantSupplier.SP_GET_EMPLOYEE_LEAVE_BALANCES,
                     ("@EmployeeId", g), ("@Year", year));
                 var items = string.IsNullOrWhiteSpace(json)

@@ -1,3 +1,4 @@
+using SBERP.HumanResources.Helper;
 using System.ComponentModel.DataAnnotations;
 
 namespace SBERP.HumanResources.Models.Request
@@ -8,6 +9,7 @@ namespace SBERP.HumanResources.Models.Request
         public string? Id { get; set; }
         [Required] public string? ComponentCode { get; set; }
         [Required] public string? Name { get; set; }
+        [LocalizedText(200)] public string? NameAr { get; set; }
         [Required] public int ComponentTypeId { get; set; }   // 1 Earning / 2 Deduction
         public int CalcMethod { get; set; } = 1;              // 1 Fixed / 2 % of basic
         public decimal? DefaultValue { get; set; }
@@ -15,6 +17,7 @@ namespace SBERP.HumanResources.Models.Request
         public bool IsProrated { get; set; } = true;
         public int? SortOrder { get; set; }
         public string? Description { get; set; }
+        [LocalizedText(1000, MultiLine = true)] public string? DescriptionAr { get; set; }
         public string? CreateUpdateBy { get; set; }
     }
 
@@ -86,8 +89,10 @@ namespace SBERP.HumanResources.Models.Response
         public Guid Id { get; set; }
         public string? ComponentCode { get; set; }
         public string? Name { get; set; }
+        public string? NameAr { get; set; }
         public int ComponentTypeId { get; set; }
         public string? ComponentTypeName { get; set; }
+        public string? ComponentTypeNameAr { get; set; }
         public int CalcMethod { get; set; }
         public decimal? DefaultValue { get; set; }
         public bool IsTaxable { get; set; }
@@ -102,6 +107,7 @@ namespace SBERP.HumanResources.Models.Response
         public string? StructureCode { get; set; }
         public Guid EmployeeId { get; set; }
         public string? EmployeeName { get; set; }
+        public string? EmployeeNameAr { get; set; }
         public string? EmployeeCode { get; set; }
         public decimal BasicSalary { get; set; }
         public string? Currency { get; set; }
@@ -122,6 +128,7 @@ namespace SBERP.HumanResources.Models.Response
         public decimal WorkingDays { get; set; }
         public int StatusId { get; set; }
         public string? StatusName { get; set; }
+        public string? StatusNameAr { get; set; }
         public decimal? TotalGross { get; set; }
         public decimal? TotalDeductions { get; set; }
         public decimal? TotalNet { get; set; }
@@ -134,6 +141,7 @@ namespace SBERP.HumanResources.Models.Response
         public string? LoanCode { get; set; }
         public Guid EmployeeId { get; set; }
         public string? EmployeeName { get; set; }
+        public string? EmployeeNameAr { get; set; }
         public string? EmployeeCode { get; set; }
         public decimal PrincipalAmount { get; set; }
         public decimal InstallmentAmount { get; set; }
@@ -144,5 +152,6 @@ namespace SBERP.HumanResources.Models.Response
         public int StartYear { get; set; }
         public int StatusId { get; set; }
         public string? StatusName { get; set; }
+        public string? StatusNameAr { get; set; }
     }
 }

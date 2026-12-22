@@ -52,7 +52,7 @@ namespace SBERP.HumanResources.Service
                 var list = await _ctx.CostCenters!.AsNoTracking().Where(x => x.IsActive == true).OrderBy(x => x.Name)
                     .Select(x => new CostCenterResponse
                     {
-                        Id = x.Id, CostCenterCode = x.CostCenterCode, Name = x.Name, CompanyId = x.CompanyId,
+                        Id = x.Id, CostCenterCode = x.CostCenterCode, Name = x.Name, NameAr = x.NameAr, CompanyId = x.CompanyId,
                         BranchId = x.BranchId, ParentCostCenterId = x.ParentCostCenterId, IsActive = x.IsActive
                     }).ToListAsync();
                 if (Utilities.IsNull(list)) return Utilities.Warn(ConstantSupplier.ORG_LIST_EMPTY, code: (int)HttpStatusCode.NotFound);
@@ -81,12 +81,15 @@ namespace SBERP.HumanResources.Service
 
                 if (await _ctx.CostCenters!.AnyAsync(x => x.Name == r.Name && x.CompanyId == companyId && x.IsActive == true && x.Id != excludeId))
                     return Utilities.Warn(ConstantSupplier.COSTCENTER_DUPLICATE);
+                var ccNameAr = Utilities.Twin(r.NameAr);
+                if (ccNameAr != null && await _ctx.CostCenters!.AnyAsync(x => x.NameAr == ccNameAr && x.CompanyId == companyId && x.IsActive == true && x.Id != excludeId))
+                    return Utilities.Warn(ConstantSupplier.NAME_AR_DUPLICATE);
 
                 CostCenter entity;
                 if (isUpdate)
                 {
-                    if (excludeId == null) return Utilities.Warn("Invalid cost center id");
-                    if (parentId == excludeId) return Utilities.Warn("A cost center cannot be its own parent.");
+                    if (excludeId == null) return Utilities.Warn(ConstantSupplier.INVALID_COST_CENTER_ID);
+                    if (parentId == excludeId) return Utilities.Warn(ConstantSupplier.COSTCENTER_SELF_PARENT);
                     entity = (await _ctx.CostCenters!.FirstOrDefaultAsync(x => x.Id == excludeId))!;
                     if (entity == null) return Utilities.Warn(ConstantSupplier.COSTCENTER_NOT_FOUND, code: (int)HttpStatusCode.NotFound);
                     entity.UpdatedBy = r.CreateUpdateBy; entity.UpdatedDate = DateTime.UtcNow;
@@ -102,7 +105,8 @@ namespace SBERP.HumanResources.Service
                     };
                     await _ctx.CostCenters!.AddAsync(entity);
                 }
-                entity.Name = r.Name; entity.CompanyId = companyId; entity.BranchId = branchId;
+                entity.Name = r.Name; entity.NameAr = Utilities.Twin(r.NameAr, entity.NameAr); entity.DescriptionAr = Utilities.Twin(r.DescriptionAr, entity.DescriptionAr);
+                entity.CompanyId = companyId; entity.BranchId = branchId;
                 entity.ParentCostCenterId = parentId; entity.OwnerEmployeeId = ownerId; entity.Description = r.Description;
 
                 await _ctx.SaveChangesAsync(); await tx.CommitAsync();
@@ -121,7 +125,7 @@ namespace SBERP.HumanResources.Service
                 bool inUse = await _ctx.Employees!.AnyAsync(e => e.CostCenterId == gid && e.IsActive == true)
                           || await _ctx.Positions!.AnyAsync(p => p.CostCenterId == gid && p.IsActive == true)
                           || await _ctx.CostCenters!.AnyAsync(c => c.ParentCostCenterId == gid && c.IsActive == true);
-                if (inUse) return Utilities.Warn("Cost center is still used by employees, positions or child cost centers.");
+                if (inUse) return Utilities.Warn(ConstantSupplier.COSTCENTER_IN_USE);
                 entity.IsActive = false; entity.UpdatedDate = DateTime.UtcNow;
                 await _ctx.SaveChangesAsync();
                 return Utilities.Ok(ConstantSupplier.COSTCENTER_DELETE_SUCCESS, entity.Id);
@@ -146,7 +150,7 @@ namespace SBERP.HumanResources.Service
                 var list = await _ctx.JobGrades!.AsNoTracking().Where(x => x.IsActive == true).OrderBy(x => x.GradeLevel)
                     .Select(x => new JobGradeResponse
                     {
-                        Id = x.Id, GradeCode = x.GradeCode, Name = x.Name, GradeLevel = x.GradeLevel, Band = x.Band,
+                        Id = x.Id, GradeCode = x.GradeCode, Name = x.Name, NameAr = x.NameAr, GradeLevel = x.GradeLevel, Band = x.Band,
                         RefMinSalary = x.RefMinSalary, RefMidSalary = x.RefMidSalary, RefMaxSalary = x.RefMaxSalary,
                         CurrencyCode = x.CurrencyCode, IsActive = x.IsActive
                     }).ToListAsync();
@@ -168,11 +172,14 @@ namespace SBERP.HumanResources.Service
             try
             {
                 if (r.RefMinSalary.HasValue && r.RefMaxSalary.HasValue && r.RefMinSalary > r.RefMaxSalary)
-                    return Utilities.Warn("Reference minimum salary cannot exceed the maximum.");
+                    return Utilities.Warn(ConstantSupplier.JOBGRADE_MIN_EXCEEDS_MAX);
                 bool isUpdate = string.Equals(r.ActionName, ConstantSupplier.UPDATE_KEY, StringComparison.OrdinalIgnoreCase);
                 var excludeId = isUpdate ? Utilities.ToGuid(r.Id) : null;
                 if (await _ctx.JobGrades!.AnyAsync(x => (x.Name == r.Name || x.GradeLevel == r.GradeLevel) && x.IsActive == true && x.Id != excludeId))
                     return Utilities.Warn(ConstantSupplier.JOBGRADE_DUPLICATE);
+                var gradeNameAr = Utilities.Twin(r.NameAr);
+                if (gradeNameAr != null && await _ctx.JobGrades!.AnyAsync(x => x.NameAr == gradeNameAr && x.IsActive == true && x.Id != excludeId))
+                    return Utilities.Warn(ConstantSupplier.NAME_AR_DUPLICATE);
 
                 JobGrade entity;
                 if (isUpdate)
@@ -192,7 +199,8 @@ namespace SBERP.HumanResources.Service
                     };
                     await _ctx.JobGrades!.AddAsync(entity);
                 }
-                entity.Name = r.Name; entity.GradeLevel = r.GradeLevel; entity.Band = r.Band;
+                entity.Name = r.Name; entity.NameAr = Utilities.Twin(r.NameAr, entity.NameAr); entity.DescriptionAr = Utilities.Twin(r.DescriptionAr, entity.DescriptionAr);
+                entity.GradeLevel = r.GradeLevel; entity.Band = r.Band;
                 entity.RefMinSalary = r.RefMinSalary; entity.RefMidSalary = r.RefMidSalary; entity.RefMaxSalary = r.RefMaxSalary;
                 entity.CurrencyCode = r.CurrencyCode; entity.Description = r.Description;
 
@@ -211,7 +219,7 @@ namespace SBERP.HumanResources.Service
                 if (entity == null) return Utilities.Warn(ConstantSupplier.JOBGRADE_NOT_FOUND, code: (int)HttpStatusCode.NotFound);
                 bool inUse = await _ctx.Employees!.AnyAsync(e => e.JobGradeId == gid && e.IsActive == true)
                           || await _ctx.Positions!.AnyAsync(p => p.JobGradeId == gid && p.IsActive == true);
-                if (inUse) return Utilities.Warn("Job grade is still assigned to employees or positions.");
+                if (inUse) return Utilities.Warn(ConstantSupplier.JOBGRADE_IN_USE);
                 entity.IsActive = false; entity.UpdatedDate = DateTime.UtcNow;
                 await _ctx.SaveChangesAsync();
                 return Utilities.Ok(ConstantSupplier.JOBGRADE_DELETE_SUCCESS, entity.Id);
@@ -237,7 +245,7 @@ namespace SBERP.HumanResources.Service
                     .OrderByDescending(x => x.Year).ThenBy(x => x.Name)
                     .Select(x => new HolidayCalendarResponse
                     {
-                        Id = x.Id, CalendarCode = x.CalendarCode, Name = x.Name, Year = x.Year, Country = x.Country,
+                        Id = x.Id, CalendarCode = x.CalendarCode, Name = x.Name, NameAr = x.NameAr, Year = x.Year, Country = x.Country,
                         HolidayCount = x.HolidayDates!.Count(d => d.IsActive == true), IsActive = x.IsActive
                     }).ToListAsync();
                 if (Utilities.IsNull(list)) return Utilities.Warn(ConstantSupplier.ORG_LIST_EMPTY, code: (int)HttpStatusCode.NotFound);
@@ -260,7 +268,10 @@ namespace SBERP.HumanResources.Service
                 bool isUpdate = string.Equals(r.ActionName, ConstantSupplier.UPDATE_KEY, StringComparison.OrdinalIgnoreCase);
                 var excludeId = isUpdate ? Utilities.ToGuid(r.Id) : null;
                 if (await _ctx.HolidayCalendars!.AnyAsync(x => x.Name == r.Name && x.IsActive == true && x.Id != excludeId))
-                    return Utilities.Warn("A holiday calendar with the same name already exists.");
+                    return Utilities.Warn(ConstantSupplier.CALENDAR_DUPLICATE);
+                var calNameAr = Utilities.Twin(r.NameAr);
+                if (calNameAr != null && await _ctx.HolidayCalendars!.AnyAsync(x => x.NameAr == calNameAr && x.IsActive == true && x.Id != excludeId))
+                    return Utilities.Warn(ConstantSupplier.NAME_AR_DUPLICATE);
 
                 HolidayCalendar entity;
                 if (isUpdate)
@@ -280,7 +291,8 @@ namespace SBERP.HumanResources.Service
                     };
                     await _ctx.HolidayCalendars!.AddAsync(entity);
                 }
-                entity.Name = r.Name; entity.Year = r.Year; entity.Country = r.Country; entity.Description = r.Description;
+                entity.Name = r.Name; entity.NameAr = Utilities.Twin(r.NameAr, entity.NameAr); entity.DescriptionAr = Utilities.Twin(r.DescriptionAr, entity.DescriptionAr);
+                entity.Year = r.Year; entity.Country = r.Country; entity.Description = r.Description;
 
                 await _ctx.SaveChangesAsync(); await tx.CommitAsync();
                 return Utilities.Ok(ConstantSupplier.CALENDAR_SAVE_SUCCESS, entity.Id);
@@ -296,7 +308,7 @@ namespace SBERP.HumanResources.Service
                 var entity = await _ctx.HolidayCalendars!.FirstOrDefaultAsync(x => x.Id == gid);
                 if (entity == null) return Utilities.Warn(ConstantSupplier.CALENDAR_NOT_FOUND, code: (int)HttpStatusCode.NotFound);
                 if (await _ctx.Branches!.AnyAsync(b => b.HolidayCalendarId == gid && b.IsActive == true))
-                    return Utilities.Warn("Calendar is assigned to one or more branches; reassign them first.");
+                    return Utilities.Warn(ConstantSupplier.CALENDAR_IN_USE);
                 entity.IsActive = false; entity.UpdatedDate = DateTime.UtcNow;
                 await _ctx.SaveChangesAsync();
                 return Utilities.Ok(ConstantSupplier.CALENDAR_DELETE_SUCCESS, entity.Id);
@@ -309,7 +321,7 @@ namespace SBERP.HumanResources.Service
             try
             {
                 var cid = Utilities.ToGuid(calendarId);
-                if (cid == null) return Utilities.Warn("Invalid calendar id");
+                if (cid == null) return Utilities.Warn(ConstantSupplier.INVALID_CALENDAR_ID);
                 var list = await (from d in _ctx.HolidayDates!.AsNoTracking()
                                   join t in _ctx.HolidayTypes!.AsNoTracking() on d.HolidayTypeId equals t.Id into tj
                                   from t in tj.DefaultIfEmpty()
@@ -317,9 +329,9 @@ namespace SBERP.HumanResources.Service
                                   orderby d.HolidayDate1
                                   select new HolidayDateResponse
                                   {
-                                      Id = d.Id, HolidayCalendarId = d.HolidayCalendarId, Name = d.Name,
+                                      Id = d.Id, HolidayCalendarId = d.HolidayCalendarId, Name = d.Name, NameAr = d.NameAr,
                                       HolidayDate = d.HolidayDate1, HolidayTypeId = d.HolidayTypeId,
-                                      HolidayTypeName = t != null ? t.Name : null, IsRecurring = d.IsRecurring,
+                                      HolidayTypeName = t != null ? t.Name : null, HolidayTypeNameAr = t != null ? t.NameAr : null, IsRecurring = d.IsRecurring,
                                       Description = d.Description
                                   }).ToListAsync();
                 return Utilities.Ok(ConstantSupplier.ORG_FETCH, list);
@@ -338,7 +350,7 @@ namespace SBERP.HumanResources.Service
                 bool isUpdate = string.Equals(r.ActionName, ConstantSupplier.UPDATE_KEY, StringComparison.OrdinalIgnoreCase);
                 var excludeId = isUpdate ? Utilities.ToGuid(r.Id) : null;
                 if (await _ctx.HolidayDates!.AnyAsync(h => h.HolidayCalendarId == calId && h.HolidayDate1 == date && h.IsActive == true && h.Id != excludeId))
-                    return Utilities.Warn("That date is already a holiday in this calendar.");
+                    return Utilities.Warn(ConstantSupplier.HOLIDAY_DATE_EXISTS);
 
                 HolidayDate h;
                 if (isUpdate)
@@ -352,7 +364,7 @@ namespace SBERP.HumanResources.Service
                     h = new HolidayDate { Id = Guid.NewGuid(), HolidayCalendarId = calId.Value, CreatedBy = r.CreateUpdateBy, CreatedDate = DateTime.UtcNow, IsActive = true };
                     await _ctx.HolidayDates!.AddAsync(h);
                 }
-                h.Name = r.Name; h.HolidayDate1 = date; h.HolidayTypeId = r.HolidayTypeId < 1 ? 1 : r.HolidayTypeId;
+                h.Name = r.Name; h.NameAr = Utilities.Twin(r.NameAr, h.NameAr); h.HolidayDate1 = date; h.HolidayTypeId = r.HolidayTypeId < 1 ? 1 : r.HolidayTypeId;
                 h.IsRecurring = r.IsRecurring; h.Description = r.Description;
                 await _ctx.SaveChangesAsync();
                 return Utilities.Ok(ConstantSupplier.HOLIDAY_SAVE_SUCCESS, h.Id);

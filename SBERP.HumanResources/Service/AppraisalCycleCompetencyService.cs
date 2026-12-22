@@ -45,13 +45,13 @@ namespace SBERP.HumanResources.Service
             {
                 bool isUpdate = string.Equals(request.ActionName, "Update", StringComparison.OrdinalIgnoreCase);
                 bool dup = await _ctx.AppraisalCycles!.AnyAsync(c => c.CycleCode == request.CycleCode && (!isUpdate || c.Id.ToString() != request.Id));
-                if (dup) return Utilities.Warn("Cycle code already exists.");
+                if (dup) return Utilities.Warn(ConstantSupplier.CYCLE_CODE_DUPLICATE);
 
                 if (isUpdate)
                 {
-                    if (!Guid.TryParse(request.Id, out var id)) return Utilities.Warn("Invalid cycle id");
+                    if (!Guid.TryParse(request.Id, out var id)) return Utilities.Warn(ConstantSupplier.INVALID_CYCLE_ID);
                     var c = await _ctx.AppraisalCycles!.FirstOrDefaultAsync(x => x.Id == id);
-                    if (c == null) return Utilities.Warn("Cycle not found", code: (int)HttpStatusCode.NotFound);
+                    if (c == null) return Utilities.Warn(ConstantSupplier.CYCLE_NOT_FOUND, code: (int)HttpStatusCode.NotFound);
                     c.CycleCode = request.CycleCode; c.Name = request.Name; c.PeriodStart = request.PeriodStart;
                     c.PeriodEnd = request.PeriodEnd; c.GoalDueDate = request.GoalDueDate; c.ReviewDueDate = request.ReviewDueDate;
                     c.RatingScaleMax = request.RatingScaleMax; c.Description = request.Description;
@@ -79,9 +79,9 @@ namespace SBERP.HumanResources.Service
         {
             try
             {
-                if (!Guid.TryParse(id, out var g)) return Utilities.Warn("Invalid cycle id");
+                if (!Guid.TryParse(id, out var g)) return Utilities.Warn(ConstantSupplier.INVALID_CYCLE_ID);
                 var c = await _ctx.AppraisalCycles!.FirstOrDefaultAsync(x => x.Id == g);
-                if (c == null) return Utilities.Warn("Cycle not found", code: (int)HttpStatusCode.NotFound);
+                if (c == null) return Utilities.Warn(ConstantSupplier.CYCLE_NOT_FOUND, code: (int)HttpStatusCode.NotFound);
                 bool inUse = await _ctx.Goals!.AnyAsync(x => x.AppraisalCycleId == g)
                           || await _ctx.Reviews!.AnyAsync(x => x.AppraisalCycleId == g);
                 if (inUse) return Utilities.Warn(ConstantSupplier.CYCLE_IN_USE);
@@ -96,7 +96,7 @@ namespace SBERP.HumanResources.Service
         {
             try
             {
-                if (!Guid.TryParse(request.Id, out var id)) return Utilities.Warn("Invalid cycle id");
+                if (!Guid.TryParse(request.Id, out var id)) return Utilities.Warn(ConstantSupplier.INVALID_CYCLE_ID);
                 var (rows, msg) = await AdoHelper.StatusSpAsync(_ctx, ConstantSupplier.SP_SET_APPRAISAL_CYCLE_STATUS,
                     ("@Id", id), ("@StatusId", request.StatusId), ("@UpdatedBy", request.CreateUpdateBy));
                 return rows > 0 ? Utilities.Ok(msg, null) : Utilities.Warn(msg);
@@ -108,7 +108,7 @@ namespace SBERP.HumanResources.Service
         {
             try
             {
-                if (!Guid.TryParse(request.CycleId, out var id)) return Utilities.Warn("Invalid cycle id");
+                if (!Guid.TryParse(request.CycleId, out var id)) return Utilities.Warn(ConstantSupplier.INVALID_CYCLE_ID);
                 var (rows, msg) = await AdoHelper.StatusSpAsync(_ctx, ConstantSupplier.SP_INITIATE_REVIEWS_FOR_CYCLE,
                     ("@CycleId", id), ("@CreatedBy", request.CreateUpdateBy));
                 return rows > 0 ? Utilities.Ok(msg, null) : Utilities.Warn(msg);
@@ -135,7 +135,7 @@ namespace SBERP.HumanResources.Service
             {
                 var items = await _ctx.Competencies!.Where(c => c.IsActive == true)
                     .OrderBy(c => c.SortOrder).ThenBy(c => c.Name)
-                    .Select(c => new CompetencyResponse { Id = c.Id, CompetencyCode = c.CompetencyCode, Name = c.Name, Description = c.Description, SortOrder = c.SortOrder, IsActive = c.IsActive })
+                    .Select(c => new CompetencyResponse { Id = c.Id, CompetencyCode = c.CompetencyCode, Name = c.Name, NameAr = c.NameAr, Description = c.Description, DescriptionAr = c.DescriptionAr, SortOrder = c.SortOrder, IsActive = c.IsActive })
                     .ToListAsync();
                 return Utilities.Ok(ConstantSupplier.COMPETENCY_FETCH, items);
             }
@@ -149,21 +149,22 @@ namespace SBERP.HumanResources.Service
             {
                 bool isUpdate = string.Equals(request.ActionName, "Update", StringComparison.OrdinalIgnoreCase);
                 bool dup = await _ctx.Competencies!.AnyAsync(c => c.CompetencyCode == request.CompetencyCode && (!isUpdate || c.Id.ToString() != request.Id));
-                if (dup) return Utilities.Warn("Competency code already exists.");
+                if (dup) return Utilities.Warn(ConstantSupplier.COMPETENCY_CODE_DUPLICATE);
 
                 if (isUpdate)
                 {
-                    if (!Guid.TryParse(request.Id, out var id)) return Utilities.Warn("Invalid competency id");
+                    if (!Guid.TryParse(request.Id, out var id)) return Utilities.Warn(ConstantSupplier.INVALID_COMPETENCY_ID);
                     var c = await _ctx.Competencies!.FirstOrDefaultAsync(x => x.Id == id);
-                    if (c == null) return Utilities.Warn("Competency not found", code: (int)HttpStatusCode.NotFound);
+                    if (c == null) return Utilities.Warn(ConstantSupplier.COMPETENCY_NOT_FOUND, code: (int)HttpStatusCode.NotFound);
                     c.CompetencyCode = request.CompetencyCode; c.Name = request.Name; c.Description = request.Description;
+                    c.NameAr = Utilities.Twin(request.NameAr, c.NameAr); c.DescriptionAr = Utilities.Twin(request.DescriptionAr, c.DescriptionAr);
                     c.SortOrder = request.SortOrder; c.UpdatedBy = request.CreateUpdateBy; c.UpdatedDate = DateTime.UtcNow;
                 }
                 else
                 {
                     await _ctx.Competencies!.AddAsync(new Competency
                     {
-                        Id = Guid.NewGuid(), CompetencyCode = request.CompetencyCode, Name = request.Name,
+                        Id = Guid.NewGuid(), CompetencyCode = request.CompetencyCode, Name = request.Name, NameAr = Utilities.Twin(request.NameAr), DescriptionAr = Utilities.Twin(request.DescriptionAr),
                         Description = request.Description, SortOrder = request.SortOrder,
                         CreatedBy = request.CreateUpdateBy, CreatedDate = DateTime.UtcNow, IsActive = true
                     });
@@ -178,9 +179,9 @@ namespace SBERP.HumanResources.Service
         {
             try
             {
-                if (!Guid.TryParse(id, out var g)) return Utilities.Warn("Invalid competency id");
+                if (!Guid.TryParse(id, out var g)) return Utilities.Warn(ConstantSupplier.INVALID_COMPETENCY_ID);
                 var c = await _ctx.Competencies!.FirstOrDefaultAsync(x => x.Id == g);
-                if (c == null) return Utilities.Warn("Competency not found", code: (int)HttpStatusCode.NotFound);
+                if (c == null) return Utilities.Warn(ConstantSupplier.COMPETENCY_NOT_FOUND, code: (int)HttpStatusCode.NotFound);
                 c.IsActive = false; c.UpdatedDate = DateTime.UtcNow;
                 await _ctx.SaveChangesAsync();
                 return Utilities.Ok(ConstantSupplier.SUCCESS_MSG, null);

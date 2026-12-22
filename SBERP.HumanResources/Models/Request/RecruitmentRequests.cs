@@ -1,3 +1,4 @@
+using SBERP.HumanResources.Helper;
 using System.ComponentModel.DataAnnotations;
 
 namespace SBERP.HumanResources.Models.Request
@@ -14,6 +15,7 @@ namespace SBERP.HumanResources.Models.Request
         public string? ActionName { get; set; }   // Save / Update
         public string? Id { get; set; }
         [Required] public string? Title { get; set; }
+        [LocalizedText(150)] public string? TitleAr { get; set; }
         public string? DesignationId { get; set; }
         public string? DepartmentId { get; set; }
         public string? CompanyId { get; set; }
@@ -26,6 +28,7 @@ namespace SBERP.HumanResources.Models.Request
         public DateTime? EffectiveFrom { get; set; }
         public DateTime? EffectiveTo { get; set; }
         public string? Description { get; set; }
+        [LocalizedText(500, MultiLine = true)] public string? DescriptionAr { get; set; }
         public int? EmploymentType { get; set; }
         public string? WorkLocation { get; set; }
         public decimal? MinSalary { get; set; }

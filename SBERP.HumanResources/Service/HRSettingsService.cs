@@ -97,11 +97,11 @@ namespace SBERP.HumanResources.Service
             {
                 if (!string.IsNullOrWhiteSpace(r.AttendanceDayCutoffTime) &&
                     !TimeSpan.TryParseExact(r.AttendanceDayCutoffTime, new[] { @"hh\:mm", @"h\:mm" }, CultureInfo.InvariantCulture, out _))
-                    return Utilities.Warn("Day cut-off time must be HH:mm, e.g. 04:00.");
+                    return Utilities.Warn(ConstantSupplier.HRSET_DAY_CUTOFF_INVALID);
                 if (!string.IsNullOrWhiteSpace(r.TimeZoneId))
                 {
                     try { TimeZoneInfo.FindSystemTimeZoneById(r.TimeZoneId); }
-                    catch (Exception) { return Utilities.Warn("Unknown time zone. Use e.g. Asia/Dubai or Arabian Standard Time."); }
+                    catch (Exception) { return Utilities.Warn(ConstantSupplier.HRSET_UNKNOWN_TIME_ZONE); }
                 }
 
                 HRSettings? s = null;

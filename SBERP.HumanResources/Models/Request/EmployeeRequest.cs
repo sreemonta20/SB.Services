@@ -1,3 +1,4 @@
+using SBERP.HumanResources.Helper;
 using System.ComponentModel.DataAnnotations;
 
 namespace SBERP.HumanResources.Models.Request
@@ -16,8 +17,11 @@ namespace SBERP.HumanResources.Models.Request
         public string? AppUserId { get; set; }
 
         [Required] public string? FirstName { get; set; }
+        [LocalizedText(100)] public string? FirstNameAr { get; set; }
         public string? MiddleName { get; set; }
+        [LocalizedText(100)] public string? MiddleNameAr { get; set; }
         [Required] public string? LastName { get; set; }
+        [LocalizedText(100)] public string? LastNameAr { get; set; }
 
         [EmailAddress] public string? OfficialEmail { get; set; }
         [EmailAddress] public string? PersonalEmail { get; set; }

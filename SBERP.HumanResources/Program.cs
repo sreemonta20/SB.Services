@@ -16,6 +16,7 @@ using SBERP.HumanResources.Service;
 using SBERP.HumanResources.Messaging;
 using SBERP.Shared.Authorization;
 using SBERP.Shared.Extensions;
+using SBERP.Shared.Localization;
 using SBERP.Shared.Storage;
 using Serilog;
 using Swashbuckle.AspNetCore.SwaggerGen;
@@ -96,6 +97,12 @@ services.AddControllers()
     })
     .AddNewtonsoftJson(o =>
         o.SerializerSettings.ContractResolver = new CamelCasePropertyNamesContractResolver());
+
+// Arabic / English: the request language picks Resources/Messages*.resx (UI culture only)
+services.AddSberpLocalization();
+// automatic 400 for an invalid model: same ProblemDetails shape, plus a localized message and its code
+services.Configure<Microsoft.AspNetCore.Mvc.ApiBehaviorOptions>(o =>
+    o.InvalidModelStateResponseFactory = ValidateModelAttribute.InvalidModelStateResponse);
 
 services.AddEndpointsApiExplorer();
 
@@ -260,6 +267,7 @@ var app = builder.Build();
 try
 {
     app.UseApiExceptionHandler(JsonNamingPolicy.CamelCase);
+    app.UseSberpLocalization();   // Accept-Language / sberp_lang cookie / ?ui-culture → UI culture
 
     if (app.Environment.IsDevelopment())
     {

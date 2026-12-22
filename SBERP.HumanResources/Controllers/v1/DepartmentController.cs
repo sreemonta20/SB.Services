@@ -52,24 +52,10 @@ namespace SBERP.HumanResources.Controllers.v1
 
                 if (page == null)
                 {
-                    return new DataResponse
-                    {
-                        Success = false,
-                        Message = ConstantSupplier.DEPARTMENT_LIST_EMPTY,
-                        MessageType = Enum.EnumResponseType.Warning,
-                        ResponseCode = (int)HttpStatusCode.NotFound,
-                        Result = null
-                    };
+                    return Utilities.Warn(ConstantSupplier.DEPARTMENT_LIST_EMPTY, null, (int)HttpStatusCode.NotFound);
                 }
 
-                return new DataResponse
-                {
-                    Success = true,
-                    Message = ConstantSupplier.DEPARTMENT_FETCH_SUCCESS,
-                    MessageType = Enum.EnumResponseType.Success,
-                    ResponseCode = (int)HttpStatusCode.Found,
-                    Result = page
-                };
+                return Utilities.Ok(ConstantSupplier.DEPARTMENT_FETCH_SUCCESS, page, (int)HttpStatusCode.Found);
             }
             catch (Exception ex) { return Utilities.Exception(ex, _log, nameof(GetAllDepartmentsPagingWithSearchAsync)); }
         }

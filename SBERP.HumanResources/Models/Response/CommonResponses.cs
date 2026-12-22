@@ -5,15 +5,21 @@ namespace SBERP.HumanResources.Models.Response
         public Guid Id { get; set; }
         public string? DepartmentCode { get; set; }
         public string? Name { get; set; }
+        public string? NameAr { get; set; }
         public string? Description { get; set; }
+        public string? DescriptionAr { get; set; }
         public Guid? ParentDepartmentId { get; set; }
         public string? ParentDepartmentName { get; set; }
+        public string? ParentDepartmentNameAr { get; set; }
         public Guid CompanyId { get; set; }
         public string? CompanyName { get; set; }
+        public string? CompanyNameAr { get; set; }
         public Guid? BranchId { get; set; }
         public string? BranchName { get; set; }
+        public string? BranchNameAr { get; set; }
         public Guid? HeadEmployeeId { get; set; }
         public string? HeadEmployeeName { get; set; }
+        public string? HeadEmployeeNameAr { get; set; }
         public int? EmployeeCount { get; set; }
         public bool? IsActive { get; set; }
         public DateTime? CreatedDate { get; set; }
@@ -24,8 +30,10 @@ namespace SBERP.HumanResources.Models.Response
     {
         public Guid Id { get; set; }
         public string? Name { get; set; }
+        public string? NameAr { get; set; }
         public string? Code { get; set; }
         public string? Description { get; set; }
+        public string? DescriptionAr { get; set; }
         public int? Grade { get; set; }
         public int? EmployeeCount { get; set; }
         public bool? IsActive { get; set; }

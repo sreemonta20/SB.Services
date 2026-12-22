@@ -31,7 +31,7 @@ namespace SBERP.HumanResources.Service
         {
             try
             {
-                if (!Guid.TryParse(id, out var g)) return Utilities.Warn("Invalid job posting id");
+                if (!Guid.TryParse(id, out var g)) return Utilities.Warn(ConstantSupplier.INVALID_JOB_POSTING_ID);
                 var jp = await _ctx.JobPostings!.AsNoTracking()
                     .Where(x => x.Id == g)
                     .Select(x => new JobPostingResponse
@@ -55,7 +55,7 @@ namespace SBERP.HumanResources.Service
             {
                 bool isSave = string.Equals(request.ActionName, ConstantSupplier.SAVE_KEY, StringComparison.OrdinalIgnoreCase);
                 if (!Guid.TryParse(request.ManpowerRequisitionId, out var mrfId))
-                    return Utilities.Warn("Invalid requisition id");
+                    return Utilities.Warn(ConstantSupplier.INVALID_REQUISITION_ID);
 
                 // A posting can only be created against an APPROVED requisition.
                 var mrf = await _ctx.ManpowerRequisitions!.AsNoTracking().FirstOrDefaultAsync(m => m.Id == mrfId);
@@ -83,7 +83,7 @@ namespace SBERP.HumanResources.Service
                 }
                 else
                 {
-                    if (!Guid.TryParse(request.Id, out var id)) return Utilities.Warn("Invalid id for update");
+                    if (!Guid.TryParse(request.Id, out var id)) return Utilities.Warn(ConstantSupplier.INVALID_ID_FOR_UPDATE);
                     var jp = await _ctx.JobPostings!.FirstOrDefaultAsync(x => x.Id == id);
                     if (jp == null) return Utilities.Warn(ConstantSupplier.JOBPOSTING_NOT_FOUND, code: (int)HttpStatusCode.NotFound);
 
@@ -116,7 +116,7 @@ namespace SBERP.HumanResources.Service
         {
             try
             {
-                if (!Guid.TryParse(id, out var g)) return Utilities.Warn("Invalid job posting id");
+                if (!Guid.TryParse(id, out var g)) return Utilities.Warn(ConstantSupplier.INVALID_JOB_POSTING_ID);
                 var jp = await _ctx.JobPostings!.FirstOrDefaultAsync(x => x.Id == g);
                 if (jp == null) return Utilities.Warn(ConstantSupplier.JOBPOSTING_NOT_FOUND, code: (int)HttpStatusCode.NotFound);
 
@@ -133,7 +133,7 @@ namespace SBERP.HumanResources.Service
         {
             try
             {
-                if (!Guid.TryParse(id, out var g)) return Utilities.Warn("Invalid job posting id");
+                if (!Guid.TryParse(id, out var g)) return Utilities.Warn(ConstantSupplier.INVALID_JOB_POSTING_ID);
                 var jp = await _ctx.JobPostings!.FirstOrDefaultAsync(x => x.Id == g);
                 if (jp == null) return Utilities.Warn(ConstantSupplier.JOBPOSTING_NOT_FOUND, code: (int)HttpStatusCode.NotFound);
 
@@ -149,7 +149,7 @@ namespace SBERP.HumanResources.Service
         {
             try
             {
-                if (!Guid.TryParse(jobPostingId, out var g)) return Utilities.Warn("Invalid job posting id");
+                if (!Guid.TryParse(jobPostingId, out var g)) return Utilities.Warn(ConstantSupplier.INVALID_JOB_POSTING_ID);
                 var json = await AdoHelper.ScalarSpAsync(_ctx, ConstantSupplier.SP_GET_APPLICATIONS_BY_POSTING, ("@JobPostingId", g));
                 var items = string.IsNullOrWhiteSpace(json)
                     ? new List<ApplicationCardResponse>()
@@ -191,7 +191,7 @@ namespace SBERP.HumanResources.Service
             try
             {
                 if (!Guid.TryParse(request.JobPostingId, out var postingId))
-                    return Utilities.Warn("Invalid job posting id");
+                    return Utilities.Warn(ConstantSupplier.INVALID_JOB_POSTING_ID);
 
                 var conn = _ctx.Database.GetDbConnection();
                 if (conn.State != System.Data.ConnectionState.Open) await conn.OpenAsync();
@@ -219,7 +219,7 @@ namespace SBERP.HumanResources.Service
                 if (await reader.ReadAsync())
                 {
                     rows = reader.GetInt32(reader.GetOrdinal("RowsAffected"));
-                    msg  = reader.GetString(reader.GetOrdinal("Message"));
+                    msg  = AdoHelper.ReadMessage(reader) ?? msg;
                     int ac = TryOrdinal(reader, "ApplicationCode");
                     if (ac >= 0 && !reader.IsDBNull(ac)) appCode = reader.GetString(ac);
                 }
@@ -236,7 +236,7 @@ namespace SBERP.HumanResources.Service
         {
             try
             {
-                if (!Guid.TryParse(request.Id, out var appId)) return Utilities.Warn("Invalid application id");
+                if (!Guid.TryParse(request.Id, out var appId)) return Utilities.Warn(ConstantSupplier.INVALID_APPLICATION_ID);
 
                 var conn = _ctx.Database.GetDbConnection();
                 if (conn.State != System.Data.ConnectionState.Open) await conn.OpenAsync();
@@ -277,12 +277,13 @@ namespace SBERP.HumanResources.Service
         {
             try
             {
-                if (!Guid.TryParse(jobApplicationId, out var g)) return Utilities.Warn("Invalid application id");
+                if (!Guid.TryParse(jobApplicationId, out var g)) return Utilities.Warn(ConstantSupplier.INVALID_APPLICATION_ID);
                 var conn = _ctx.Database.GetDbConnection();
                 if (conn.State != System.Data.ConnectionState.Open) await conn.OpenAsync();
                 using var cmd = conn.CreateCommand();
-                cmd.CommandText = "EXEC dbo." + ConstantSupplier.SP_GET_INTERVIEWS_BY_APPLICATION + " @JobApplicationId=@p0";
+                cmd.CommandText = "EXEC dbo." + ConstantSupplier.SP_GET_INTERVIEWS_BY_APPLICATION + " @JobApplicationId=@p0, @Lang=@pLang";
                 var p = cmd.CreateParameter(); p.ParameterName = "@p0"; p.Value = g; cmd.Parameters.Add(p);
+                var pl = cmd.CreateParameter(); pl.ParameterName = "@pLang"; pl.Value = SBERP.Shared.Localization.SberpLanguage.Current; cmd.Parameters.Add(pl);
                 var raw = (await cmd.ExecuteScalarAsync()) as string;
                 var arr = string.IsNullOrWhiteSpace(raw) ? new JArray() : JArray.Parse(raw);
                 return Utilities.Ok(ConstantSupplier.INTERVIEW_FETCH_SUCCESS, arr);
@@ -297,7 +298,7 @@ namespace SBERP.HumanResources.Service
             {
                 bool isSave = string.Equals(request.ActionName, ConstantSupplier.SAVE_KEY, StringComparison.OrdinalIgnoreCase);
                 bool isComplete = string.Equals(request.ActionName, "Complete", StringComparison.OrdinalIgnoreCase);
-                if (!Guid.TryParse(request.JobApplicationId, out var appId)) return Utilities.Warn("Invalid application id");
+                if (!Guid.TryParse(request.JobApplicationId, out var appId)) return Utilities.Warn(ConstantSupplier.INVALID_APPLICATION_ID);
 
                 if (isSave)
                 {
@@ -319,9 +320,9 @@ namespace SBERP.HumanResources.Service
                     return Utilities.Ok(ConstantSupplier.INTERVIEW_SAVE_SUCCESS, iv.Id);
                 }
 
-                if (!Guid.TryParse(request.Id, out var id)) return Utilities.Warn("Invalid interview id");
+                if (!Guid.TryParse(request.Id, out var id)) return Utilities.Warn(ConstantSupplier.INVALID_INTERVIEW_ID);
                 var existing = await _ctx.Interviews!.FirstOrDefaultAsync(x => x.Id == id);
-                if (existing == null) return Utilities.Warn("Interview not found", code: (int)HttpStatusCode.NotFound);
+                if (existing == null) return Utilities.Warn(ConstantSupplier.INTERVIEW_NOT_FOUND, code: (int)HttpStatusCode.NotFound);
 
                 if (isComplete)
                 {
@@ -362,7 +363,7 @@ namespace SBERP.HumanResources.Service
         {
             try
             {
-                if (!Guid.TryParse(id, out var g)) return Utilities.Warn("Invalid offer id");
+                if (!Guid.TryParse(id, out var g)) return Utilities.Warn(ConstantSupplier.INVALID_OFFER_ID);
                 var offer = await _ctx.JobOffers!.AsNoTracking().FirstOrDefaultAsync(x => x.Id == g);
                 if (offer == null) return Utilities.Warn(ConstantSupplier.OFFER_NOT_FOUND, code: (int)HttpStatusCode.NotFound);
                 return Utilities.Ok(ConstantSupplier.OFFER_FETCH_SUCCESS, offer);
@@ -376,8 +377,8 @@ namespace SBERP.HumanResources.Service
             try
             {
                 bool isSave = string.Equals(request.ActionName, ConstantSupplier.SAVE_KEY, StringComparison.OrdinalIgnoreCase);
-                if (!Guid.TryParse(request.JobApplicationId, out var appId)) return Utilities.Warn("Invalid application id");
-                if (!Guid.TryParse(request.CandidateId, out var candId)) return Utilities.Warn("Invalid candidate id");
+                if (!Guid.TryParse(request.JobApplicationId, out var appId)) return Utilities.Warn(ConstantSupplier.INVALID_APPLICATION_ID);
+                if (!Guid.TryParse(request.CandidateId, out var candId)) return Utilities.Warn(ConstantSupplier.INVALID_CANDIDATE_ID);
 
                 Guid? posId   = Guid.TryParse(request.PositionId, out var p) ? p : null;
                 Guid? desigId = Guid.TryParse(request.DesignationId, out var dg) ? dg : null;
@@ -405,7 +406,7 @@ namespace SBERP.HumanResources.Service
                 }
                 else
                 {
-                    if (!Guid.TryParse(request.Id, out var id)) return Utilities.Warn("Invalid id for update");
+                    if (!Guid.TryParse(request.Id, out var id)) return Utilities.Warn(ConstantSupplier.INVALID_ID_FOR_UPDATE);
                     var offer = await _ctx.JobOffers!.FirstOrDefaultAsync(x => x.Id == id);
                     if (offer == null) return Utilities.Warn(ConstantSupplier.OFFER_NOT_FOUND, code: (int)HttpStatusCode.NotFound);
                     if (offer.StatusId != (int)EnumOfferStatus.Draft) return Utilities.Warn(ConstantSupplier.OFFER_BAD_STATE);
@@ -453,7 +454,7 @@ namespace SBERP.HumanResources.Service
             await using var tx = await _ctx.Database.BeginTransactionAsync();
             try
             {
-                if (!Guid.TryParse(request.Id, out var id)) return Utilities.Warn("Invalid offer id");
+                if (!Guid.TryParse(request.Id, out var id)) return Utilities.Warn(ConstantSupplier.INVALID_OFFER_ID);
                 var offer = await _ctx.JobOffers!.FirstOrDefaultAsync(x => x.Id == id);
                 if (offer == null) return Utilities.Warn(ConstantSupplier.OFFER_NOT_FOUND, code: (int)HttpStatusCode.NotFound);
                 if (!from.Contains(offer.StatusId)) return Utilities.Warn(ConstantSupplier.OFFER_BAD_STATE);

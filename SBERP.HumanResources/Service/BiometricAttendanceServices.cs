@@ -199,7 +199,7 @@ namespace SBERP.HumanResources.Service
             try
             {
                 if (!request.ConsentGiven) return Utilities.Warn(ConstantSupplier.BIO_CONSENT_REQUIRED);
-                if (!Guid.TryParse(request.EmployeeId, out var empId)) return Utilities.Warn("Invalid employee id");
+                if (!Guid.TryParse(request.EmployeeId, out var empId)) return Utilities.Warn(ConstantSupplier.INVALID_EMPLOYEE_ID);
                 Guid? deviceId = Guid.TryParse(request.AttendanceDeviceId, out var d) ? d : null;
                 string pin = request.DeviceUserPin!.Trim();
 
@@ -237,7 +237,7 @@ namespace SBERP.HumanResources.Service
         {
             try
             {
-                if (!Guid.TryParse(request.Id, out var id)) return Utilities.Warn("Invalid registration id");
+                if (!Guid.TryParse(request.Id, out var id)) return Utilities.Warn(ConstantSupplier.INVALID_REGISTRATION_ID);
                 var reg = await _ctx.EmployeeBiometricRegistrations!.FirstOrDefaultAsync(r => r.Id == id);
                 if (reg == null) return Utilities.Warn(ConstantSupplier.BIO_REGISTRATION_INVALID, code: (int)HttpStatusCode.NotFound);
 
@@ -580,7 +580,7 @@ namespace SBERP.HumanResources.Service
             try
             {
                 if (request.ToDate < request.FromDate || (request.ToDate - request.FromDate).TotalDays > 62)
-                    return Utilities.Warn("Choose a date range of at most 62 days.");
+                    return Utilities.Warn(ConstantSupplier.DATE_RANGE_MAX_62_DAYS);
                 Guid? empId = Guid.TryParse(request.EmployeeId, out var g) ? g : null;
                 int days = await _processor.RecalculateRangeAsync(request.FromDate, request.ToDate, empId);
                 return Utilities.Ok(ConstantSupplier.ATT_REPROCESSED, new { EmployeeDays = days });
@@ -612,19 +612,19 @@ namespace SBERP.HumanResources.Service
             {
                 bool isUpdate = string.Equals(request.ActionName, "Update", StringComparison.OrdinalIgnoreCase);
                 Guid id = Guid.Empty;
-                if (isUpdate && !Guid.TryParse(request.Id, out id)) return Utilities.Warn("Invalid device id");
+                if (isUpdate && !Guid.TryParse(request.Id, out id)) return Utilities.Warn(ConstantSupplier.INVALID_DEVICE_ID);
                 string code = request.DeviceCode!.Trim(), serial = request.SerialNumber!.Trim();
 
                 if (await _ctx.AttendanceDevices!.AnyAsync(d => (d.DeviceCode == code || d.SerialNumber == serial) && (!isUpdate || d.Id != id)))
                     return Utilities.Warn(ConstantSupplier.DEVICE_DUPLICATE);
                 if (!string.IsNullOrWhiteSpace(request.IpAddress) && !IPAddress.TryParse(request.IpAddress.Trim(), out _))
-                    return Utilities.Warn("Invalid IP address.");
+                    return Utilities.Warn(ConstantSupplier.DEVICE_INVALID_IP);
 
                 AttendanceDevice? d;
                 if (isUpdate)
                 {
                     d = await _ctx.AttendanceDevices!.FirstOrDefaultAsync(x => x.Id == id);
-                    if (d == null) return Utilities.Warn("Device not found", code: (int)HttpStatusCode.NotFound);
+                    if (d == null) return Utilities.Warn(ConstantSupplier.DEVICE_NOT_FOUND, code: (int)HttpStatusCode.NotFound);
                     d.UpdatedBy = request.CreateUpdateBy; d.UpdatedDate = DateTime.UtcNow;
                 }
                 else
@@ -632,7 +632,7 @@ namespace SBERP.HumanResources.Service
                     d = new AttendanceDevice { Id = Guid.NewGuid(), CreatedBy = request.CreateUpdateBy, CreatedDate = DateTime.UtcNow };
                     await _ctx.AttendanceDevices!.AddAsync(d);
                 }
-                d.DeviceCode = code; d.Name = request.Name; d.Vendor = request.Vendor; d.Model = request.Model;
+                d.DeviceCode = code; d.Name = request.Name; d.NameAr = Utilities.Twin(request.NameAr, d.NameAr); d.Vendor = request.Vendor; d.Model = request.Model;
                 d.SerialNumber = serial; d.Protocol = request.Protocol;
                 d.BranchId = Guid.TryParse(request.BranchId, out var b) ? b : null;
                 d.Location = request.Location; d.IpAddress = string.IsNullOrWhiteSpace(request.IpAddress) ? null : request.IpAddress.Trim();
@@ -655,9 +655,9 @@ namespace SBERP.HumanResources.Service
         {
             try
             {
-                if (!Guid.TryParse(id, out var g)) return Utilities.Warn("Invalid device id");
+                if (!Guid.TryParse(id, out var g)) return Utilities.Warn(ConstantSupplier.INVALID_DEVICE_ID);
                 var d = await _ctx.AttendanceDevices!.FirstOrDefaultAsync(x => x.Id == g);
-                if (d == null) return Utilities.Warn("Device not found", code: (int)HttpStatusCode.NotFound);
+                if (d == null) return Utilities.Warn(ConstantSupplier.DEVICE_NOT_FOUND, code: (int)HttpStatusCode.NotFound);
                 d.IsActive = false; d.UpdatedDate = DateTime.UtcNow;   // soft delete: punches keep their device
                 await _ctx.SaveChangesAsync();
                 return Utilities.Ok(ConstantSupplier.SUCCESS_MSG);
@@ -684,21 +684,21 @@ namespace SBERP.HumanResources.Service
             {
                 bool isUpdate = string.Equals(request.ActionName, "Update", StringComparison.OrdinalIgnoreCase);
                 Guid id = Guid.Empty;
-                if (isUpdate && !Guid.TryParse(request.Id, out id)) return Utilities.Warn("Invalid zone id");
+                if (isUpdate && !Guid.TryParse(request.Id, out id)) return Utilities.Warn(ConstantSupplier.INVALID_ZONE_ID);
                 string code = request.ZoneCode!.Trim();
                 if (await _ctx.AttendanceZones!.AnyAsync(z => z.ZoneCode == code && (!isUpdate || z.Id != id)))
                     return Utilities.Warn(ConstantSupplier.ZONE_DUPLICATE);
                 if (!OfficeNetwork.IsValidRangeList(request.AllowedIpRanges))
-                    return Utilities.Warn("Invalid IP range. Use addresses like 192.168.1.0/24, separated by commas.");
+                    return Utilities.Warn(ConstantSupplier.ZONE_INVALID_IP_RANGE);
                 bool hasGps = request.Latitude.HasValue && request.Longitude.HasValue && request.RadiusMeters > 0;
                 if (string.IsNullOrWhiteSpace(request.AllowedIpRanges) && string.IsNullOrWhiteSpace(request.AllowedWifiBssids) && !hasGps)
-                    return Utilities.Warn("Enter at least one IP range, Wi-Fi BSSID or GPS position with radius.");
+                    return Utilities.Warn(ConstantSupplier.ZONE_RULE_REQUIRED);
 
                 AttendanceZone? z;
                 if (isUpdate)
                 {
                     z = await _ctx.AttendanceZones!.FirstOrDefaultAsync(x => x.Id == id);
-                    if (z == null) return Utilities.Warn("Zone not found", code: (int)HttpStatusCode.NotFound);
+                    if (z == null) return Utilities.Warn(ConstantSupplier.ZONE_NOT_FOUND, code: (int)HttpStatusCode.NotFound);
                     z.UpdatedBy = request.CreateUpdateBy; z.UpdatedDate = DateTime.UtcNow;
                 }
                 else
@@ -706,7 +706,7 @@ namespace SBERP.HumanResources.Service
                     z = new AttendanceZone { Id = Guid.NewGuid(), CreatedBy = request.CreateUpdateBy, CreatedDate = DateTime.UtcNow };
                     await _ctx.AttendanceZones!.AddAsync(z);
                 }
-                z.ZoneCode = code; z.Name = request.Name;
+                z.ZoneCode = code; z.Name = request.Name; z.NameAr = Utilities.Twin(request.NameAr, z.NameAr);
                 z.BranchId = Guid.TryParse(request.BranchId, out var b) ? b : null;
                 z.AllowedIpRanges = request.AllowedIpRanges?.Trim(); z.AllowedWifiBssids = request.AllowedWifiBssids?.Trim();
                 z.Latitude = request.Latitude; z.Longitude = request.Longitude; z.RadiusMeters = request.RadiusMeters;
@@ -721,9 +721,9 @@ namespace SBERP.HumanResources.Service
         {
             try
             {
-                if (!Guid.TryParse(id, out var g)) return Utilities.Warn("Invalid zone id");
+                if (!Guid.TryParse(id, out var g)) return Utilities.Warn(ConstantSupplier.INVALID_ZONE_ID);
                 var z = await _ctx.AttendanceZones!.FirstOrDefaultAsync(x => x.Id == g);
-                if (z == null) return Utilities.Warn("Zone not found", code: (int)HttpStatusCode.NotFound);
+                if (z == null) return Utilities.Warn(ConstantSupplier.ZONE_NOT_FOUND, code: (int)HttpStatusCode.NotFound);
                 z.IsActive = false; z.UpdatedDate = DateTime.UtcNow;
                 await _ctx.SaveChangesAsync();
                 return Utilities.Ok(ConstantSupplier.SUCCESS_MSG);

@@ -28,6 +28,14 @@ namespace SBERP.HumanResources.Helper
             => string.IsNullOrWhiteSpace(value ?? string.Empty);
 
         /// <summary>
+        /// Value to store for an optional Arabic twin field (NameAr, TitleAr, DescriptionAr, …).
+        /// <paramref name="incoming"/> null = the client did not send the field (an older client): keep
+        /// <paramref name="current"/>; blank = clear it; otherwise the trimmed text.
+        /// </summary>
+        public static string? Twin(string? incoming, string? current = null)
+            => incoming == null ? current : (string.IsNullOrWhiteSpace(incoming) ? null : incoming.Trim());
+
+        /// <summary>
         /// SP JSON passed through as JObject/JArray keeps the SQL column casing
         /// (PascalCase); typed DTOs are camelCased by the serializer. Normalise raw
         /// JSON so every endpoint returns the same camelCase contract to the SPA.
@@ -72,38 +80,44 @@ namespace SBERP.HumanResources.Helper
             return false;
         }
 
+        /// <summary>
+        /// The <paramref name="message"/> of Fail / Ok / Warn is a message code (or a ConstantSupplier
+        /// constant, whose English text maps to its code): the response carries the code in MessageCode and
+        /// the text in the request language (Accept-Language) in Message. Free text passes through unchanged.
+        /// </summary>
         public static DataResponse Fail(string message, int code = (int)HttpStatusCode.BadRequest,
                                         object? result = null)
-            => new()
-            {
-                Success = false,
-                Message = message,
-                MessageType = Enum.EnumResponseType.Error,
-                ResponseCode = code,
-                Result = CamelCaseJson(result)
-            };
+            => Build(false, message, Enum.EnumResponseType.Error, code, result);
 
         public static DataResponse Ok(string message, object? result = null,
                                       int code = (int)HttpStatusCode.OK)
-            => new()
-            {
-                Success = true,
-                Message = message,
-                MessageType = Enum.EnumResponseType.Success,
-                ResponseCode = code,
-                Result = CamelCaseJson(result)
-            };
+            => Build(true, message, Enum.EnumResponseType.Success, code, result);
 
         public static DataResponse Warn(string message, object? result = null,
                                         int code = (int)HttpStatusCode.BadRequest)
-            => new()
+            => Build(false, message, Enum.EnumResponseType.Warning, code, result);
+
+        /// <summary>Warning whose text has {0}… placeholders (e.g. HEADCOUNT_BELOW_FILLED).</summary>
+        public static DataResponse WarnFormat(string messageCode, params object?[] args)
+        {
+            var r = Build(false, messageCode, Enum.EnumResponseType.Warning, (int)HttpStatusCode.BadRequest, null);
+            r.Message = HrMessages.Format(messageCode, null, args);
+            return r;
+        }
+
+        private static DataResponse Build(bool success, string? message, Enum.EnumResponseType type, int code, object? result)
+        {
+            var (messageCode, text) = HrMessages.Resolve(message);
+            return new()
             {
-                Success = false,
-                Message = message,
-                MessageType = Enum.EnumResponseType.Warning,
+                Success = success,
+                Message = text,
+                MessageCode = messageCode,
+                MessageType = type,
                 ResponseCode = code,
                 Result = CamelCaseJson(result)
             };
+        }
 
         public static DataResponse Exception(Exception ex, IHRLogService log,
                                              string apiName)
@@ -111,10 +125,12 @@ namespace SBERP.HumanResources.Helper
             log.LogError(string.Format(ConstantSupplier.LOG_API_EXCEPTION,
                 apiName, JsonConvert.SerializeObject(ex.Message, Formatting.Indented)));
             log.LogError(ex.ToString());
+            var (messageCode, text) = HrMessages.Resolve(nameof(ConstantSupplier.UNEXPECTED_ERROR_MSG));
             return new DataResponse
             {
                 Success = false,
-                Message = ConstantSupplier.UNEXPECTED_ERROR_MSG, // ex.Message can name tables, servers and users
+                Message = text, // ex.Message can name tables, servers and users
+                MessageCode = messageCode,
                 MessageType = Enum.EnumResponseType.Error,
                 ResponseCode = (int)HttpStatusCode.InternalServerError,
                 Result = null

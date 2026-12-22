@@ -60,7 +60,7 @@ namespace SBERP.HumanResources.Service
         {
             try
             {
-                if (!Guid.TryParse(request.JobOfferId, out var offerId)) return Utilities.Warn("Invalid offer id");
+                if (!Guid.TryParse(request.JobOfferId, out var offerId)) return Utilities.Warn(ConstantSupplier.INVALID_OFFER_ID);
 
                 var conn = _ctx.Database.GetDbConnection();
                 if (conn.State != System.Data.ConnectionState.Open) await conn.OpenAsync();
@@ -77,7 +77,7 @@ namespace SBERP.HumanResources.Service
                 if (await reader.ReadAsync())
                 {
                     rows = reader.GetInt32(reader.GetOrdinal("RowsAffected"));
-                    msg = reader.GetString(reader.GetOrdinal("Message"));
+                    msg = AdoHelper.ReadMessage(reader) ?? msg;
                     int ec = TryOrdinal(reader, "EmployeeCode");
                     if (ec >= 0 && !reader.IsDBNull(ec)) empCode = reader.GetString(ec);
                     int ei = TryOrdinal(reader, "EmployeeId");
@@ -96,7 +96,7 @@ namespace SBERP.HumanResources.Service
         {
             try
             {
-                if (!Guid.TryParse(onboardingId, out var g)) return Utilities.Warn("Invalid onboarding id");
+                if (!Guid.TryParse(onboardingId, out var g)) return Utilities.Warn(ConstantSupplier.INVALID_ONBOARDING_ID);
                 var json = await AdoHelper.ScalarSpAsync(_ctx, ConstantSupplier.SP_GET_ONBOARDING_TASKS, ("@OnboardingId", g));
                 var items = string.IsNullOrWhiteSpace(json)
                     ? new List<OnboardingTaskResponse>()
@@ -111,11 +111,11 @@ namespace SBERP.HumanResources.Service
             await using var tx = await _ctx.Database.BeginTransactionAsync();
             try
             {
-                if (!Guid.TryParse(request.Id, out var taskId)) return Utilities.Warn("Invalid task id");
-                if (!Guid.TryParse(request.OnboardingId, out var onbId)) return Utilities.Warn("Invalid onboarding id");
+                if (!Guid.TryParse(request.Id, out var taskId)) return Utilities.Warn(ConstantSupplier.INVALID_TASK_ID);
+                if (!Guid.TryParse(request.OnboardingId, out var onbId)) return Utilities.Warn(ConstantSupplier.INVALID_ONBOARDING_ID);
 
                 var task = await _ctx.OnboardingTasks!.FirstOrDefaultAsync(t => t.Id == taskId);
-                if (task == null) return Utilities.Warn("Task not found", code: (int)HttpStatusCode.NotFound);
+                if (task == null) return Utilities.Warn(ConstantSupplier.TASK_NOT_FOUND, code: (int)HttpStatusCode.NotFound);
 
                 task.StatusId = request.StatusId;
                 task.CompletedDate = request.StatusId == (int)EnumOnboardingTaskStatus.Done ? DateTime.UtcNow : null;
@@ -148,7 +148,7 @@ namespace SBERP.HumanResources.Service
             await using var tx = await _ctx.Database.BeginTransactionAsync();
             try
             {
-                if (!Guid.TryParse(request.OnboardingId, out var onbId)) return Utilities.Warn("Invalid onboarding id");
+                if (!Guid.TryParse(request.OnboardingId, out var onbId)) return Utilities.Warn(ConstantSupplier.INVALID_ONBOARDING_ID);
                 var onb = await _ctx.Onboardings!.FirstOrDefaultAsync(o => o.Id == onbId);
                 if (onb == null) return Utilities.Warn(ConstantSupplier.ONBOARDING_NOT_FOUND, code: (int)HttpStatusCode.NotFound);
 
@@ -186,7 +186,7 @@ namespace SBERP.HumanResources.Service
         {
             try
             {
-                if (!Guid.TryParse(request.Id, out var id)) return Utilities.Warn("Invalid onboarding id");
+                if (!Guid.TryParse(request.Id, out var id)) return Utilities.Warn(ConstantSupplier.INVALID_ONBOARDING_ID);
                 var onb = await _ctx.Onboardings!.FirstOrDefaultAsync(o => o.Id == id);
                 if (onb == null) return Utilities.Warn(ConstantSupplier.ONBOARDING_NOT_FOUND, code: (int)HttpStatusCode.NotFound);
                 if (onb.StatusId == (int)EnumOnboardingStatus.Completed || onb.StatusId == (int)EnumOnboardingStatus.Cancelled)

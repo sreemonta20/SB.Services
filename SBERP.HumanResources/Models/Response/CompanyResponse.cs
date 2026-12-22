@@ -5,7 +5,10 @@
         public Guid Id { get; set; }
         public string? CompanyCode { get; set; }
         public string? Name { get; set; }
+        public string? NameAr { get; set; }
         public string? LegalName { get; set; }
+        public string? LegalNameAr { get; set; }
+        public string? DefaultLanguage { get; set; }
         public string? RegistrationNumber { get; set; }
         public string? TaxNumber { get; set; }
         public string? Address { get; set; }

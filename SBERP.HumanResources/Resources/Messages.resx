@@ -1,0 +1,1065 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="SHIFT_LIST_EMPTY" xml:space="preserve">
+    <value>No shifts found.</value>
+  </data>
+  <data name="SHIFT_FETCH_SUCCESS" xml:space="preserve">
+    <value>Shift data fetched successfully.</value>
+  </data>
+  <data name="OVERTIME_LIST_EMPTY" xml:space="preserve">
+    <value>No overtime requests found.</value>
+  </data>
+  <data name="OVERTIME_FETCH_SUCCESS" xml:space="preserve">
+    <value>Overtime data fetched successfully.</value>
+  </data>
+  <data name="REG_LIST_EMPTY" xml:space="preserve">
+    <value>No regularization requests found.</value>
+  </data>
+  <data name="REG_FETCH_SUCCESS" xml:space="preserve">
+    <value>Regularization data fetched successfully.</value>
+  </data>
+  <data name="ROSTER_FETCH_SUCCESS" xml:space="preserve">
+    <value>Roster fetched successfully.</value>
+  </data>
+  <data name="ROSTER_SAVE_SUCCESS" xml:space="preserve">
+    <value>Roster saved successfully.</value>
+  </data>
+  <data name="SUMMARY_FETCH_SUCCESS" xml:space="preserve">
+    <value>Monthly summary fetched successfully.</value>
+  </data>
+  <data name="ATT_TIME_PARSE_ERROR" xml:space="preserve">
+    <value>Invalid time value. Use HH:mm or HH:mm:ss.</value>
+  </data>
+  <data name="BIO_REGISTERED" xml:space="preserve">
+    <value>Biometric registration created. Verify it to activate.</value>
+  </data>
+  <data name="BIO_VERIFIED" xml:space="preserve">
+    <value>Biometric registration and verification successful.</value>
+  </data>
+  <data name="BIO_NOT_YOUR_EMPLOYEE" xml:space="preserve">
+    <value>This employee ID is not linked to the logged-in user.</value>
+  </data>
+  <data name="BIO_EMPLOYEE_NOT_FOUND" xml:space="preserve">
+    <value>No active employee found for this employee ID.</value>
+  </data>
+  <data name="BIO_CONSENT_REQUIRED" xml:space="preserve">
+    <value>The employee's consent to biometric processing is required.</value>
+  </data>
+  <data name="BIO_INVALID_PUBLIC_KEY" xml:space="preserve">
+    <value>The device public key is not a valid EC P-256 key.</value>
+  </data>
+  <data name="BIO_REGISTRATION_INVALID" xml:space="preserve">
+    <value>Biometric registration not found or not active.</value>
+  </data>
+  <data name="BIO_CHALLENGE_INVALID" xml:space="preserve">
+    <value>The verification request has expired. Please try again.</value>
+  </data>
+  <data name="BIO_SIGNATURE_INVALID" xml:space="preserve">
+    <value>Biometric verification failed.</value>
+  </data>
+  <data name="BIO_MOBILE_DISABLED" xml:space="preserve">
+    <value>Mobile attendance is switched off.</value>
+  </data>
+  <data name="BIO_OUTSIDE_OFFICE" xml:space="preserve">
+    <value>You are not connected to the office network.</value>
+  </data>
+  <data name="BIO_NO_ZONE" xml:space="preserve">
+    <value>No office zone is configured for mobile attendance.</value>
+  </data>
+  <data name="BIO_TEMPLATE_TOO_LARGE" xml:space="preserve">
+    <value>Biometric data is too large.</value>
+  </data>
+  <data name="BIO_PUNCH_OK_IN" xml:space="preserve">
+    <value>Successfully checked in.</value>
+  </data>
+  <data name="BIO_PUNCH_OK_OUT" xml:space="preserve">
+    <value>Successfully checked out.</value>
+  </data>
+  <data name="BIO_PUNCH_DUPLICATE" xml:space="preserve">
+    <value>Already recorded a moment ago.</value>
+  </data>
+  <data name="BIO_REVOKED" xml:space="preserve">
+    <value>Biometric registration revoked.</value>
+  </data>
+  <data name="BIO_TERMINAL_ENROLLED" xml:space="preserve">
+    <value>Terminal enrolment saved.</value>
+  </data>
+  <data name="BIO_PIN_IN_USE" xml:space="preserve">
+    <value>This terminal PIN is already assigned to another employee.</value>
+  </data>
+  <data name="BIO_FETCH_SUCCESS" xml:space="preserve">
+    <value>Biometric data fetched successfully.</value>
+  </data>
+  <data name="BIO_LIST_EMPTY" xml:space="preserve">
+    <value>No records found.</value>
+  </data>
+  <data name="DEVICE_UNKNOWN" xml:space="preserve">
+    <value>Unknown or inactive attendance device.</value>
+  </data>
+  <data name="DEVICE_SAVED" xml:space="preserve">
+    <value>Attendance device saved.</value>
+  </data>
+  <data name="DEVICE_DUPLICATE" xml:space="preserve">
+    <value>Device code or serial number already exists.</value>
+  </data>
+  <data name="ZONE_SAVED" xml:space="preserve">
+    <value>Office zone saved.</value>
+  </data>
+  <data name="ZONE_DUPLICATE" xml:space="preserve">
+    <value>Zone code already exists.</value>
+  </data>
+  <data name="ATT_REPROCESSED" xml:space="preserve">
+    <value>Attendance recalculated from punches.</value>
+  </data>
+  <data name="LEAVE_TYPE_LIST_EMPTY" xml:space="preserve">
+    <value>No leave types found.</value>
+  </data>
+  <data name="LEAVE_TYPE_FETCH_SUCCESS" xml:space="preserve">
+    <value>Leave type data fetched successfully.</value>
+  </data>
+  <data name="LEAVE_POLICY_LIST_EMPTY" xml:space="preserve">
+    <value>No leave policies found.</value>
+  </data>
+  <data name="LEAVE_POLICY_FETCH_SUCCESS" xml:space="preserve">
+    <value>Leave policy data fetched successfully.</value>
+  </data>
+  <data name="LEAVE_APP_LIST_EMPTY" xml:space="preserve">
+    <value>No leave applications found.</value>
+  </data>
+  <data name="LEAVE_APP_FETCH_SUCCESS" xml:space="preserve">
+    <value>Leave applications fetched successfully.</value>
+  </data>
+  <data name="LEAVE_BALANCE_FETCH" xml:space="preserve">
+    <value>Leave balances fetched successfully.</value>
+  </data>
+  <data name="LEAVE_APPLY_SUCCESS" xml:space="preserve">
+    <value>Leave applied successfully.</value>
+  </data>
+  <data name="LEAVE_STATUS_SUCCESS" xml:space="preserve">
+    <value>Leave application updated.</value>
+  </data>
+  <data name="LEAVE_GRANT_SUCCESS" xml:space="preserve">
+    <value>Entitlements granted.</value>
+  </data>
+  <data name="LEAVE_TYPE_IN_USE" xml:space="preserve">
+    <value>Leave type is in use and can't be removed.</value>
+  </data>
+  <data name="LEAVE_DATE_PARSE_ERROR" xml:space="preserve">
+    <value>Invalid date value.</value>
+  </data>
+  <data name="CYCLE_CODE_DUPLICATE" xml:space="preserve">
+    <value>Cycle code already exists.</value>
+  </data>
+  <data name="INVALID_CYCLE_ID" xml:space="preserve">
+    <value>Invalid cycle id</value>
+  </data>
+  <data name="CYCLE_NOT_FOUND" xml:space="preserve">
+    <value>Cycle not found</value>
+  </data>
+  <data name="COMPETENCY_CODE_DUPLICATE" xml:space="preserve">
+    <value>Competency code already exists.</value>
+  </data>
+  <data name="INVALID_COMPETENCY_ID" xml:space="preserve">
+    <value>Invalid competency id</value>
+  </data>
+  <data name="COMPETENCY_NOT_FOUND" xml:space="preserve">
+    <value>Competency not found</value>
+  </data>
+  <data name="INVALID_EMPLOYEE_ID" xml:space="preserve">
+    <value>Invalid employee id</value>
+  </data>
+  <data name="INVALID_REGISTRATION_ID" xml:space="preserve">
+    <value>Invalid registration id</value>
+  </data>
+  <data name="DATE_RANGE_MAX_62_DAYS" xml:space="preserve">
+    <value>Choose a date range of at most 62 days.</value>
+  </data>
+  <data name="INVALID_DEVICE_ID" xml:space="preserve">
+    <value>Invalid device id</value>
+  </data>
+  <data name="DEVICE_INVALID_IP" xml:space="preserve">
+    <value>Invalid IP address.</value>
+  </data>
+  <data name="DEVICE_NOT_FOUND" xml:space="preserve">
+    <value>Device not found</value>
+  </data>
+  <data name="INVALID_ZONE_ID" xml:space="preserve">
+    <value>Invalid zone id</value>
+  </data>
+  <data name="ZONE_INVALID_IP_RANGE" xml:space="preserve">
+    <value>Invalid IP range. Use addresses like 192.168.1.0/24, separated by commas.</value>
+  </data>
+  <data name="ZONE_RULE_REQUIRED" xml:space="preserve">
+    <value>Enter at least one IP range, Wi-Fi BSSID or GPS position with radius.</value>
+  </data>
+  <data name="ZONE_NOT_FOUND" xml:space="preserve">
+    <value>Zone not found</value>
+  </data>
+  <data name="INVALID_COMPANY_ID" xml:space="preserve">
+    <value>Invalid company id.</value>
+  </data>
+  <data name="INVALID_BRANCH_ID" xml:space="preserve">
+    <value>Invalid branch id.</value>
+  </data>
+  <data name="BRANCH_NOT_FOUND" xml:space="preserve">
+    <value>Branch not found.</value>
+  </data>
+  <data name="BRANCH_FETCH_ONE_SUCCESS" xml:space="preserve">
+    <value>Branch fetched successfully.</value>
+  </data>
+  <data name="COMPANY_ID_REQUIRED" xml:space="preserve">
+    <value>A valid CompanyId is required.</value>
+  </data>
+  <data name="COMPANY_NOT_ACTIVE" xml:space="preserve">
+    <value>Selected company does not exist or is inactive.</value>
+  </data>
+  <data name="BRANCH_UPDATE_SUCCESS" xml:space="preserve">
+    <value>Branch updated successfully.</value>
+  </data>
+  <data name="BRANCH_CREATE_SUCCESS" xml:space="preserve">
+    <value>Branch created successfully.</value>
+  </data>
+  <data name="BRANCH_HAS_DEPENDENTS" xml:space="preserve">
+    <value>Cannot remove a branch that still has active departments or employees.</value>
+  </data>
+  <data name="BRANCH_DELETE_SUCCESS" xml:space="preserve">
+    <value>Branch removed successfully.</value>
+  </data>
+  <data name="COMPANY_NOT_FOUND" xml:space="preserve">
+    <value>Company not found.</value>
+  </data>
+  <data name="COMPANY_FETCH_ONE_SUCCESS" xml:space="preserve">
+    <value>Company fetched successfully.</value>
+  </data>
+  <data name="COMPANY_UPDATE_SUCCESS" xml:space="preserve">
+    <value>Company updated successfully.</value>
+  </data>
+  <data name="COMPANY_CREATE_SUCCESS" xml:space="preserve">
+    <value>Company created successfully.</value>
+  </data>
+  <data name="COMPANY_HAS_DEPENDENTS" xml:space="preserve">
+    <value>Cannot remove a company that still has active branches, departments, or employees.</value>
+  </data>
+  <data name="COMPANY_DELETE_SUCCESS" xml:space="preserve">
+    <value>Company removed successfully.</value>
+  </data>
+  <data name="INVALID_DEPARTMENT_ID" xml:space="preserve">
+    <value>Invalid department id</value>
+  </data>
+  <data name="INVALID_ID_FOR_UPDATE" xml:space="preserve">
+    <value>Invalid id for update</value>
+  </data>
+  <data name="DESIGNATION_FETCH_SUCCESS" xml:space="preserve">
+    <value>Designations fetched successfully.</value>
+  </data>
+  <data name="INVALID_DESIGNATION_ID" xml:space="preserve">
+    <value>Invalid designation id</value>
+  </data>
+  <data name="DESIGNATION_IN_USE_INACTIVATED" xml:space="preserve">
+    <value>Designation in use — inactivated instead of removed.</value>
+  </data>
+  <data name="EMPLOYEE_INITIAL_DATA_FETCH" xml:space="preserve">
+    <value>Employee initial data fetched.</value>
+  </data>
+  <data name="INVALID_EMPLOYEE_ID_FOR_UPDATE" xml:space="preserve">
+    <value>Invalid employee id for update</value>
+  </data>
+  <data name="INVALID_GOAL_ID" xml:space="preserve">
+    <value>Invalid goal id</value>
+  </data>
+  <data name="GOAL_NOT_FOUND" xml:space="preserve">
+    <value>Goal not found</value>
+  </data>
+  <data name="INVALID_REVIEW_ID" xml:space="preserve">
+    <value>Invalid review id</value>
+  </data>
+  <data name="REVIEW_NOT_FOUND" xml:space="preserve">
+    <value>Review not found</value>
+  </data>
+  <data name="HRSET_DAY_CUTOFF_INVALID" xml:space="preserve">
+    <value>Day cut-off time must be HH:mm, e.g. 04:00.</value>
+  </data>
+  <data name="HRSET_UNKNOWN_TIME_ZONE" xml:space="preserve">
+    <value>Unknown time zone. Use e.g. Asia/Dubai or Arabian Standard Time.</value>
+  </data>
+  <data name="INVALID_JOB_POSTING_ID" xml:space="preserve">
+    <value>Invalid job posting id</value>
+  </data>
+  <data name="INVALID_REQUISITION_ID" xml:space="preserve">
+    <value>Invalid requisition id</value>
+  </data>
+  <data name="INVALID_APPLICATION_ID" xml:space="preserve">
+    <value>Invalid application id</value>
+  </data>
+  <data name="INVALID_INTERVIEW_ID" xml:space="preserve">
+    <value>Invalid interview id</value>
+  </data>
+  <data name="INTERVIEW_NOT_FOUND" xml:space="preserve">
+    <value>Interview not found</value>
+  </data>
+  <data name="INVALID_OFFER_ID" xml:space="preserve">
+    <value>Invalid offer id</value>
+  </data>
+  <data name="INVALID_CANDIDATE_ID" xml:space="preserve">
+    <value>Invalid candidate id</value>
+  </data>
+  <data name="INVALID_LEAVE_TYPE_ID" xml:space="preserve">
+    <value>Invalid leave type id</value>
+  </data>
+  <data name="LEAVE_TYPE_CODE_DUPLICATE" xml:space="preserve">
+    <value>Leave type code already exists.</value>
+  </data>
+  <data name="LEAVE_TYPE_NOT_FOUND" xml:space="preserve">
+    <value>Leave type not found</value>
+  </data>
+  <data name="POLICY_CODE_DUPLICATE" xml:space="preserve">
+    <value>Policy code already exists.</value>
+  </data>
+  <data name="INVALID_POLICY_ID" xml:space="preserve">
+    <value>Invalid policy id</value>
+  </data>
+  <data name="POLICY_NOT_FOUND" xml:space="preserve">
+    <value>Policy not found</value>
+  </data>
+  <data name="INVALID_ONBOARDING_ID" xml:space="preserve">
+    <value>Invalid onboarding id</value>
+  </data>
+  <data name="INVALID_TASK_ID" xml:space="preserve">
+    <value>Invalid task id</value>
+  </data>
+  <data name="TASK_NOT_FOUND" xml:space="preserve">
+    <value>Task not found</value>
+  </data>
+  <data name="INVALID_COST_CENTER_ID" xml:space="preserve">
+    <value>Invalid cost center id</value>
+  </data>
+  <data name="COSTCENTER_SELF_PARENT" xml:space="preserve">
+    <value>A cost center cannot be its own parent.</value>
+  </data>
+  <data name="COSTCENTER_IN_USE" xml:space="preserve">
+    <value>Cost center is still used by employees, positions or child cost centers.</value>
+  </data>
+  <data name="JOBGRADE_MIN_EXCEEDS_MAX" xml:space="preserve">
+    <value>Reference minimum salary cannot exceed the maximum.</value>
+  </data>
+  <data name="JOBGRADE_IN_USE" xml:space="preserve">
+    <value>Job grade is still assigned to employees or positions.</value>
+  </data>
+  <data name="CALENDAR_DUPLICATE" xml:space="preserve">
+    <value>A holiday calendar with the same name already exists.</value>
+  </data>
+  <data name="CALENDAR_IN_USE" xml:space="preserve">
+    <value>Calendar is assigned to one or more branches; reassign them first.</value>
+  </data>
+  <data name="INVALID_CALENDAR_ID" xml:space="preserve">
+    <value>Invalid calendar id</value>
+  </data>
+  <data name="HOLIDAY_DATE_EXISTS" xml:space="preserve">
+    <value>That date is already a holiday in this calendar.</value>
+  </data>
+  <data name="TIME_RANGE_INVALID" xml:space="preserve">
+    <value>To-time must be after from-time.</value>
+  </data>
+  <data name="INVALID_REQUEST_ID" xml:space="preserve">
+    <value>Invalid request id</value>
+  </data>
+  <data name="OVERTIME_NOT_FOUND" xml:space="preserve">
+    <value>Overtime request not found</value>
+  </data>
+  <data name="ONLY_PENDING_EDITABLE" xml:space="preserve">
+    <value>Only pending requests can be edited.</value>
+  </data>
+  <data name="REGULARIZATION_NOT_FOUND" xml:space="preserve">
+    <value>Regularization not found</value>
+  </data>
+  <data name="COMPONENT_CODE_DUPLICATE" xml:space="preserve">
+    <value>Component code already exists.</value>
+  </data>
+  <data name="INVALID_COMPONENT_ID" xml:space="preserve">
+    <value>Invalid component id</value>
+  </data>
+  <data name="COMPONENT_NOT_FOUND" xml:space="preserve">
+    <value>Component not found</value>
+  </data>
+  <data name="INVALID_STRUCTURE_ID" xml:space="preserve">
+    <value>Invalid structure id</value>
+  </data>
+  <data name="STRUCTURE_NOT_FOUND" xml:space="preserve">
+    <value>Structure not found</value>
+  </data>
+  <data name="INVALID_RUN_ID" xml:space="preserve">
+    <value>Invalid run id</value>
+  </data>
+  <data name="INVALID_PAYSLIP_ID" xml:space="preserve">
+    <value>Invalid payslip id</value>
+  </data>
+  <data name="PAYSLIP_NOT_FOUND" xml:space="preserve">
+    <value>Payslip not found</value>
+  </data>
+  <data name="LOAN_INSTALLMENT_INVALID" xml:space="preserve">
+    <value>Installment amount and count must be positive.</value>
+  </data>
+  <data name="INVALID_LOAN_ID" xml:space="preserve">
+    <value>Invalid loan id</value>
+  </data>
+  <data name="LOAN_NOT_FOUND" xml:space="preserve">
+    <value>Loan not found</value>
+  </data>
+  <data name="LOAN_HAS_RECOVERIES" xml:space="preserve">
+    <value>Loan already has recoveries; can't edit terms.</value>
+  </data>
+  <data name="POSITION_HEADCOUNT_MIN" xml:space="preserve">
+    <value>Budgeted headcount must be at least 1.</value>
+  </data>
+  <data name="POSITION_MIN_EXCEEDS_MAX" xml:space="preserve">
+    <value>Minimum salary cannot exceed maximum salary.</value>
+  </data>
+  <data name="POSITION_SELF_REPORT" xml:space="preserve">
+    <value>A position cannot report to itself.</value>
+  </data>
+  <data name="INVALID_POSITION_ID" xml:space="preserve">
+    <value>Invalid position id</value>
+  </data>
+  <data name="POSITION_OCCUPIED" xml:space="preserve">
+    <value>Position is occupied; release its holders before removing.</value>
+  </data>
+  <data name="POSITION_FILL_DELTA_INVALID" xml:space="preserve">
+    <value>Delta must be +1 (assign) or -1 (release).</value>
+  </data>
+  <data name="INVALID_SEPARATION_ID" xml:space="preserve">
+    <value>Invalid separation id</value>
+  </data>
+  <data name="SEPARATION_NOT_FOUND" xml:space="preserve">
+    <value>Separation not found</value>
+  </data>
+  <data name="SEPARATION_NOT_EDITABLE" xml:space="preserve">
+    <value>This separation has progressed past Pending and can't be edited.</value>
+  </data>
+  <data name="SEPARATION_NOT_REMOVABLE" xml:space="preserve">
+    <value>This separation has progressed and can't be removed; cancel it instead.</value>
+  </data>
+  <data name="INVALID_CLEARANCE_ID" xml:space="preserve">
+    <value>Invalid clearance id</value>
+  </data>
+  <data name="INVALID_EXIT_INTERVIEW_ID" xml:space="preserve">
+    <value>Invalid exit interview id</value>
+  </data>
+  <data name="EXIT_INTERVIEW_NOT_FOUND" xml:space="preserve">
+    <value>Exit interview not found</value>
+  </data>
+  <data name="SHIFT_CODE_DUPLICATE" xml:space="preserve">
+    <value>Shift code already exists.</value>
+  </data>
+  <data name="INVALID_SHIFT_ID" xml:space="preserve">
+    <value>Invalid shift id</value>
+  </data>
+  <data name="SHIFT_NOT_FOUND" xml:space="preserve">
+    <value>Shift not found</value>
+  </data>
+  <data name="SHIFT_IN_USE" xml:space="preserve">
+    <value>Shift is assigned in a roster and can't be removed.</value>
+  </data>
+  <data name="INVALID_ROSTER_ID" xml:space="preserve">
+    <value>Invalid roster id</value>
+  </data>
+  <data name="ROSTER_NOT_FOUND" xml:space="preserve">
+    <value>Roster not found</value>
+  </data>
+  <data name="HEADCOUNT_BELOW_FILLED" xml:space="preserve">
+    <value>Budgeted headcount cannot be below the {0} seat(s) already filled.</value>
+  </data>
+  <data name="COMPANY_CODE_DUPLICATE" xml:space="preserve">
+    <value>Duplicate company code.</value>
+  </data>
+  <data name="COMPANY_INACTIVATED_HAS_DEPENDENTS" xml:space="preserve">
+    <value>Inactivated — still has active branches, departments, or employees.</value>
+  </data>
+  <data name="RECORD_REMOVED" xml:space="preserve">
+    <value>Removed.</value>
+  </data>
+  <data name="RECORD_INACTIVATED" xml:space="preserve">
+    <value>Inactivated.</value>
+  </data>
+  <data name="BRANCH_CODE_DUPLICATE" xml:space="preserve">
+    <value>Duplicate branch code.</value>
+  </data>
+  <data name="BRANCH_INACTIVATED_HAS_DEPENDENTS" xml:space="preserve">
+    <value>Inactivated — still has active departments or employees.</value>
+  </data>
+  <data name="DEPARTMENT_INACTIVATED_HAS_EMPLOYEES" xml:space="preserve">
+    <value>Inactivated — has employees.</value>
+  </data>
+  <data name="POSITION_FILLED_BELOW_ZERO" xml:space="preserve">
+    <value>Filled count cannot go below zero.</value>
+  </data>
+  <data name="POSITION_HEADCOUNT_EXCEEDED" xml:space="preserve">
+    <value>Assigning would exceed budgeted headcount.</value>
+  </data>
+  <data name="POSITION_STATUS_UPDATED" xml:space="preserve">
+    <value>Position status updated.</value>
+  </data>
+  <data name="OFFER_NOT_ACCEPTED" xml:space="preserve">
+    <value>Offer must be Accepted before onboarding.</value>
+  </data>
+  <data name="OFFER_ALREADY_ONBOARDED" xml:space="preserve">
+    <value>This offer has already been onboarded.</value>
+  </data>
+  <data name="ONBOARDING_NO_ACTIVE_COMPANY" xml:space="preserve">
+    <value>No active company is configured — set one up in Organization Setup first.</value>
+  </data>
+  <data name="ONBOARDING_NO_VACANT_SEAT" xml:space="preserve">
+    <value>The offered position has no vacant seat left (raise its budgeted headcount first).</value>
+  </data>
+  <data name="REQUEST_ALREADY_FINALISED" xml:space="preserve">
+    <value>Request is already finalised.</value>
+  </data>
+  <data name="OVERTIME_STATUS_UPDATED" xml:space="preserve">
+    <value>Overtime request updated.</value>
+  </data>
+  <data name="REGULARIZATION_STATUS_UPDATED" xml:space="preserve">
+    <value>Regularization updated.</value>
+  </data>
+  <data name="LEAVE_DATE_RANGE_INVALID" xml:space="preserve">
+    <value>To-date is before from-date.</value>
+  </data>
+  <data name="LEAVE_DURATION_INVALID" xml:space="preserve">
+    <value>Invalid leave duration.</value>
+  </data>
+  <data name="LEAVE_OVERLAP" xml:space="preserve">
+    <value>Overlapping leave already exists for these dates.</value>
+  </data>
+  <data name="LEAVE_BALANCE_INSUFFICIENT" xml:space="preserve">
+    <value>Insufficient leave balance.</value>
+  </data>
+  <data name="LEAVE_APPLIED_PENDING" xml:space="preserve">
+    <value>Leave applied; pending approval.</value>
+  </data>
+  <data name="LEAVE_APP_NOT_FOUND" xml:space="preserve">
+    <value>Application not found.</value>
+  </data>
+  <data name="LEAVE_APP_FINALISED" xml:space="preserve">
+    <value>Application is already finalised.</value>
+  </data>
+  <data name="LEAVE_APP_ALREADY_APPROVED" xml:space="preserve">
+    <value>Application is already approved.</value>
+  </data>
+  <data name="PAYROLL_WORKING_DAYS_INVALID" xml:space="preserve">
+    <value>Working days must be greater than zero.</value>
+  </data>
+  <data name="PAYROLL_PERIOD_LOCKED" xml:space="preserve">
+    <value>Payroll for this period is already approved or paid.</value>
+  </data>
+  <data name="PAYROLL_RUN_NOT_FOUND" xml:space="preserve">
+    <value>Run not found.</value>
+  </data>
+  <data name="PAYROLL_RUN_CANCELLED" xml:space="preserve">
+    <value>Run is cancelled.</value>
+  </data>
+  <data name="PAYROLL_RUN_PAID" xml:space="preserve">
+    <value>Run is already paid.</value>
+  </data>
+  <data name="PAYROLL_RUN_UPDATED" xml:space="preserve">
+    <value>Payroll run updated.</value>
+  </data>
+  <data name="REVIEW_RATINGS_SAVED" xml:space="preserve">
+    <value>Ratings saved.</value>
+  </data>
+  <data name="REVIEW_UPDATED" xml:space="preserve">
+    <value>Review updated.</value>
+  </data>
+  <data name="CYCLE_UPDATED" xml:space="preserve">
+    <value>Cycle updated.</value>
+  </data>
+  <data name="SEPARATION_APPROVE_BAD_STATE" xml:space="preserve">
+    <value>Only a Draft or Pending separation can be approved.</value>
+  </data>
+  <data name="SEPARATION_APPROVED" xml:space="preserve">
+    <value>Separation approved; clearance checklist created.</value>
+  </data>
+  <data name="CLEARANCE_NOT_FOUND" xml:space="preserve">
+    <value>Clearance line not found.</value>
+  </data>
+  <data name="CLEARANCE_UPDATED" xml:space="preserve">
+    <value>Clearance updated.</value>
+  </data>
+  <data name="SEPARATION_SETTLE_BAD_STATE" xml:space="preserve">
+    <value>Separation must be In Clearance to settle.</value>
+  </data>
+  <data name="CLEARANCE_BLOCKED" xml:space="preserve">
+    <value>A clearance line is Blocked — resolve it before settling.</value>
+  </data>
+  <data name="CLEARANCE_INCOMPLETE" xml:space="preserve">
+    <value>All clearance lines must be Cleared before settling.</value>
+  </data>
+  <data name="SEPARATION_SETTLED" xml:space="preserve">
+    <value>Separation settled; offboarded event queued.</value>
+  </data>
+  <data name="SEPARATION_CANCEL_SETTLED" xml:space="preserve">
+    <value>A settled separation can no longer be cancelled.</value>
+  </data>
+  <data name="SEPARATION_COMPLETE_BAD_STATE" xml:space="preserve">
+    <value>Only a settled separation can be completed.</value>
+  </data>
+  <data name="SEPARATION_UPDATED" xml:space="preserve">
+    <value>Separation updated.</value>
+  </data>
+  <data name="POSITION_HEADCOUNT_UPDATED" xml:space="preserve">
+    <value>Position headcount updated ({0}/{1}).</value>
+  </data>
+  <data name="LEAVE_ENTITLEMENTS_GRANTED" xml:space="preserve">
+    <value>Entitlements granted for {0} policy(ies).</value>
+  </data>
+  <data name="PAYROLL_PROCESSED" xml:space="preserve">
+    <value>Payroll processed for {0} employee(s).</value>
+  </data>
+  <data name="REVIEWS_INITIATED" xml:space="preserve">
+    <value>Initiated {0} review(s).</value>
+  </data>
+  <data name="SP_ERROR" xml:space="preserve">
+    <value>The operation could not be completed. Please check the data and try again.</value>
+  </data>
+  <data name="LOCALIZED_TEXT_INVALID" xml:space="preserve">
+    <value>{0} must be at most {1} characters and cannot contain control characters.</value>
+  </data>
+  <data name="DEFAULT_LANGUAGE_INVALID" xml:space="preserve">
+    <value>Default language must be 'en' or 'ar'.</value>
+  </data>
+  <data name="NAME_AR_DUPLICATE" xml:space="preserve">
+    <value>Another record already uses this Arabic name.</value>
+  </data>
+  <data name="ONBOARDING_LIST_EMPTY" xml:space="preserve">
+    <value>No onboarding records found.</value>
+  </data>
+  <data name="ONBOARDING_FETCH_SUCCESS" xml:space="preserve">
+    <value>Onboarding data fetched successfully.</value>
+  </data>
+  <data name="ONBOARDING_START_SUCCESS" xml:space="preserve">
+    <value>Employee onboarded; account creation has been queued.</value>
+  </data>
+  <data name="ONBOARDING_TASK_UPDATED" xml:space="preserve">
+    <value>Checklist task updated.</value>
+  </data>
+  <data name="ONBOARDING_TASK_ADDED" xml:space="preserve">
+    <value>Checklist task added.</value>
+  </data>
+  <data name="ONBOARDING_COMPLETE_SUCCESS" xml:space="preserve">
+    <value>Onboarding marked complete.</value>
+  </data>
+  <data name="ONBOARDING_CANCEL_SUCCESS" xml:space="preserve">
+    <value>Onboarding cancelled.</value>
+  </data>
+  <data name="ONBOARDING_NOT_FOUND" xml:space="preserve">
+    <value>Onboarding not found.</value>
+  </data>
+  <data name="ONBOARDING_TASKS_FETCH" xml:space="preserve">
+    <value>Checklist fetched successfully.</value>
+  </data>
+  <data name="ONBOARDING_OFFERS_FETCH" xml:space="preserve">
+    <value>Accepted offers fetched successfully.</value>
+  </data>
+  <data name="ONBOARDING_BAD_STATE" xml:space="preserve">
+    <value>Onboarding is not in a valid state for this action.</value>
+  </data>
+  <data name="ORG_LIST_EMPTY" xml:space="preserve">
+    <value>No records found.</value>
+  </data>
+  <data name="ORG_FETCH" xml:space="preserve">
+    <value>Fetched successfully.</value>
+  </data>
+  <data name="COSTCENTER_SAVE_SUCCESS" xml:space="preserve">
+    <value>Cost center saved successfully.</value>
+  </data>
+  <data name="COSTCENTER_DELETE_SUCCESS" xml:space="preserve">
+    <value>Cost center removed successfully.</value>
+  </data>
+  <data name="COSTCENTER_NOT_FOUND" xml:space="preserve">
+    <value>Cost center not found.</value>
+  </data>
+  <data name="COSTCENTER_DUPLICATE" xml:space="preserve">
+    <value>A cost center with the same name already exists.</value>
+  </data>
+  <data name="JOBGRADE_SAVE_SUCCESS" xml:space="preserve">
+    <value>Job grade saved successfully.</value>
+  </data>
+  <data name="JOBGRADE_DELETE_SUCCESS" xml:space="preserve">
+    <value>Job grade removed successfully.</value>
+  </data>
+  <data name="JOBGRADE_NOT_FOUND" xml:space="preserve">
+    <value>Job grade not found.</value>
+  </data>
+  <data name="JOBGRADE_DUPLICATE" xml:space="preserve">
+    <value>A job grade with the same name or level already exists.</value>
+  </data>
+  <data name="CALENDAR_SAVE_SUCCESS" xml:space="preserve">
+    <value>Holiday calendar saved successfully.</value>
+  </data>
+  <data name="CALENDAR_DELETE_SUCCESS" xml:space="preserve">
+    <value>Holiday calendar removed successfully.</value>
+  </data>
+  <data name="CALENDAR_NOT_FOUND" xml:space="preserve">
+    <value>Holiday calendar not found.</value>
+  </data>
+  <data name="HOLIDAY_SAVE_SUCCESS" xml:space="preserve">
+    <value>Holiday saved successfully.</value>
+  </data>
+  <data name="HOLIDAY_DELETE_SUCCESS" xml:space="preserve">
+    <value>Holiday removed successfully.</value>
+  </data>
+  <data name="HOLIDAY_NOT_FOUND" xml:space="preserve">
+    <value>Holiday not found.</value>
+  </data>
+  <data name="PAY_COMPONENT_LIST_EMPTY" xml:space="preserve">
+    <value>No pay components found.</value>
+  </data>
+  <data name="PAY_COMPONENT_FETCH_SUCCESS" xml:space="preserve">
+    <value>Pay component data fetched successfully.</value>
+  </data>
+  <data name="SALARY_STRUCTURE_LIST_EMPTY" xml:space="preserve">
+    <value>No salary structures found.</value>
+  </data>
+  <data name="SALARY_STRUCTURE_FETCH" xml:space="preserve">
+    <value>Salary structure data fetched successfully.</value>
+  </data>
+  <data name="PAYROLL_RUN_LIST_EMPTY" xml:space="preserve">
+    <value>No payroll runs found.</value>
+  </data>
+  <data name="PAYROLL_RUN_FETCH" xml:space="preserve">
+    <value>Payroll run data fetched successfully.</value>
+  </data>
+  <data name="PAYSLIP_FETCH" xml:space="preserve">
+    <value>Payslip data fetched successfully.</value>
+  </data>
+  <data name="LOAN_LIST_EMPTY" xml:space="preserve">
+    <value>No loans found.</value>
+  </data>
+  <data name="LOAN_FETCH" xml:space="preserve">
+    <value>Loan data fetched successfully.</value>
+  </data>
+  <data name="PAY_COMPONENT_IN_USE" xml:space="preserve">
+    <value>Pay component is in use and can't be removed.</value>
+  </data>
+  <data name="SALARY_STRUCTURE_LOCKED" xml:space="preserve">
+    <value>Structure can't be changed once payroll has run for the period.</value>
+  </data>
+  <data name="CYCLE_LIST_EMPTY" xml:space="preserve">
+    <value>No appraisal cycles found.</value>
+  </data>
+  <data name="CYCLE_FETCH_SUCCESS" xml:space="preserve">
+    <value>Appraisal cycle data fetched successfully.</value>
+  </data>
+  <data name="COMPETENCY_LIST_EMPTY" xml:space="preserve">
+    <value>No competencies found.</value>
+  </data>
+  <data name="COMPETENCY_FETCH" xml:space="preserve">
+    <value>Competency data fetched successfully.</value>
+  </data>
+  <data name="GOAL_LIST_EMPTY" xml:space="preserve">
+    <value>No goals found.</value>
+  </data>
+  <data name="GOAL_FETCH" xml:space="preserve">
+    <value>Goal data fetched successfully.</value>
+  </data>
+  <data name="REVIEW_LIST_EMPTY" xml:space="preserve">
+    <value>No reviews found.</value>
+  </data>
+  <data name="REVIEW_FETCH" xml:space="preserve">
+    <value>Review data fetched successfully.</value>
+  </data>
+  <data name="CYCLE_IN_USE" xml:space="preserve">
+    <value>Cycle has goals or reviews and can't be removed.</value>
+  </data>
+  <data name="COMPETENCY_IN_USE" xml:space="preserve">
+    <value>Competency is in use and can't be removed.</value>
+  </data>
+  <data name="POSITION_CREATE_SUCCESS" xml:space="preserve">
+    <value>Position created successfully.</value>
+  </data>
+  <data name="POSITION_UPDATE_SUCCESS" xml:space="preserve">
+    <value>Position updated successfully.</value>
+  </data>
+  <data name="POSITION_DELETE_SUCCESS" xml:space="preserve">
+    <value>Position removed successfully.</value>
+  </data>
+  <data name="POSITION_DUPLICATE" xml:space="preserve">
+    <value>A position with the same title already exists in this department.</value>
+  </data>
+  <data name="POSITION_NOT_FOUND" xml:space="preserve">
+    <value>Position not found.</value>
+  </data>
+  <data name="POSITION_LIST_EMPTY" xml:space="preserve">
+    <value>No position records found.</value>
+  </data>
+  <data name="POSITION_HAS_REQUISITION" xml:space="preserve">
+    <value>Cannot delete — requisitions reference this position.</value>
+  </data>
+  <data name="REQUISITION_CREATE_SUCCESS" xml:space="preserve">
+    <value>Requisition created successfully.</value>
+  </data>
+  <data name="REQUISITION_UPDATE_SUCCESS" xml:space="preserve">
+    <value>Requisition updated successfully.</value>
+  </data>
+  <data name="REQUISITION_SUBMIT_SUCCESS" xml:space="preserve">
+    <value>Requisition submitted for approval.</value>
+  </data>
+  <data name="REQUISITION_APPROVE_SUCCESS" xml:space="preserve">
+    <value>Requisition approved.</value>
+  </data>
+  <data name="REQUISITION_REJECT_SUCCESS" xml:space="preserve">
+    <value>Requisition rejected.</value>
+  </data>
+  <data name="REQUISITION_NOT_FOUND" xml:space="preserve">
+    <value>Requisition not found.</value>
+  </data>
+  <data name="REQUISITION_LIST_EMPTY" xml:space="preserve">
+    <value>No requisition records found.</value>
+  </data>
+  <data name="REQUISITION_FETCH_SUCCESS" xml:space="preserve">
+    <value>Requisition data fetched successfully.</value>
+  </data>
+  <data name="REQUISITION_BAD_STATE" xml:space="preserve">
+    <value>Requisition is not in a valid state for this action.</value>
+  </data>
+  <data name="JOBPOSTING_CREATE_SUCCESS" xml:space="preserve">
+    <value>Job posting created successfully.</value>
+  </data>
+  <data name="JOBPOSTING_UPDATE_SUCCESS" xml:space="preserve">
+    <value>Job posting updated successfully.</value>
+  </data>
+  <data name="JOBPOSTING_PUBLISH_SUCCESS" xml:space="preserve">
+    <value>Job posting published.</value>
+  </data>
+  <data name="JOBPOSTING_CLOSE_SUCCESS" xml:space="preserve">
+    <value>Job posting closed.</value>
+  </data>
+  <data name="JOBPOSTING_NOT_FOUND" xml:space="preserve">
+    <value>Job posting not found.</value>
+  </data>
+  <data name="JOBPOSTING_LIST_EMPTY" xml:space="preserve">
+    <value>No job postings found.</value>
+  </data>
+  <data name="JOBPOSTING_FETCH_SUCCESS" xml:space="preserve">
+    <value>Job posting data fetched successfully.</value>
+  </data>
+  <data name="JOBPOSTING_REQ_NOT_APPROVED" xml:space="preserve">
+    <value>The requisition must be approved before a posting can be created.</value>
+  </data>
+  <data name="CANDIDATE_LIST_EMPTY" xml:space="preserve">
+    <value>No candidate records found.</value>
+  </data>
+  <data name="CANDIDATE_FETCH_SUCCESS" xml:space="preserve">
+    <value>Candidate data fetched successfully.</value>
+  </data>
+  <data name="APPLICATION_CAPTURE_SUCCESS" xml:space="preserve">
+    <value>Application captured successfully.</value>
+  </data>
+  <data name="APPLICATION_DUPLICATE" xml:space="preserve">
+    <value>This candidate has already applied to this posting.</value>
+  </data>
+  <data name="APPLICATION_STAGE_UPDATED" xml:space="preserve">
+    <value>Application stage updated.</value>
+  </data>
+  <data name="APPLICATION_FETCH_SUCCESS" xml:space="preserve">
+    <value>Applications fetched successfully.</value>
+  </data>
+  <data name="INTERVIEW_SAVE_SUCCESS" xml:space="preserve">
+    <value>Interview saved successfully.</value>
+  </data>
+  <data name="INTERVIEW_COMPLETE_SUCCESS" xml:space="preserve">
+    <value>Interview outcome recorded.</value>
+  </data>
+  <data name="INTERVIEW_FETCH_SUCCESS" xml:space="preserve">
+    <value>Interviews fetched successfully.</value>
+  </data>
+  <data name="OFFER_CREATE_SUCCESS" xml:space="preserve">
+    <value>Offer created successfully.</value>
+  </data>
+  <data name="OFFER_UPDATE_SUCCESS" xml:space="preserve">
+    <value>Offer updated successfully.</value>
+  </data>
+  <data name="OFFER_ISSUE_SUCCESS" xml:space="preserve">
+    <value>Offer issued.</value>
+  </data>
+  <data name="OFFER_ACCEPT_SUCCESS" xml:space="preserve">
+    <value>Offer accepted — ready for onboarding.</value>
+  </data>
+  <data name="OFFER_DECLINE_SUCCESS" xml:space="preserve">
+    <value>Offer declined.</value>
+  </data>
+  <data name="OFFER_NOT_FOUND" xml:space="preserve">
+    <value>Offer not found.</value>
+  </data>
+  <data name="OFFER_FETCH_SUCCESS" xml:space="preserve">
+    <value>Offer data fetched successfully.</value>
+  </data>
+  <data name="OFFER_BAD_STATE" xml:space="preserve">
+    <value>Offer is not in a valid state for this action.</value>
+  </data>
+  <data name="SEPARATION_LIST_EMPTY" xml:space="preserve">
+    <value>No separations found.</value>
+  </data>
+  <data name="SEPARATION_FETCH" xml:space="preserve">
+    <value>Separation data fetched successfully.</value>
+  </data>
+  <data name="SEPARATION_ACTIVE_EXISTS" xml:space="preserve">
+    <value>This employee already has an active separation in progress.</value>
+  </data>
+  <data name="EXIT_ALREADY_EXISTS" xml:space="preserve">
+    <value>An exit interview already exists for this separation.</value>
+  </data>
+  <data name="COMPANY_LIST_EMPTY" xml:space="preserve">
+    <value>No companies found.</value>
+  </data>
+  <data name="COMPANY_FETCH_SUCCESS" xml:space="preserve">
+    <value>Companies fetched successfully.</value>
+  </data>
+  <data name="BRANCH_LIST_EMPTY" xml:space="preserve">
+    <value>No branches found.</value>
+  </data>
+  <data name="BRANCH_FETCH_SUCCESS" xml:space="preserve">
+    <value>Branches fetched successfully.</value>
+  </data>
+  <data name="EMPLOYEE_CREATE_SUCCESS" xml:space="preserve">
+    <value>Employee record created successfully.</value>
+  </data>
+  <data name="EMPLOYEE_UPDATE_SUCCESS" xml:space="preserve">
+    <value>Employee record updated successfully.</value>
+  </data>
+  <data name="EMPLOYEE_DELETE_SUCCESS" xml:space="preserve">
+    <value>Employee record removed successfully.</value>
+  </data>
+  <data name="EMPLOYEE_FETCH_SUCCESS" xml:space="preserve">
+    <value>Employee data fetched successfully.</value>
+  </data>
+  <data name="EMPLOYEE_FETCH_FAILED" xml:space="preserve">
+    <value>Employee data not found.</value>
+  </data>
+  <data name="EMPLOYEE_EXIST_DUPL_CODE" xml:space="preserve">
+    <value>An employee with the same Employee Code already exists.</value>
+  </data>
+  <data name="EMPLOYEE_NOT_FOUND" xml:space="preserve">
+    <value>Employee not found.</value>
+  </data>
+  <data name="EMPLOYEE_DELETE_FAILED" xml:space="preserve">
+    <value>Failed to remove employee.</value>
+  </data>
+  <data name="EMPLOYEE_LIST_EMPTY" xml:space="preserve">
+    <value>No employee records found.</value>
+  </data>
+  <data name="DEPARTMENT_CREATE_SUCCESS" xml:space="preserve">
+    <value>Department created successfully.</value>
+  </data>
+  <data name="DEPARTMENT_UPDATE_SUCCESS" xml:space="preserve">
+    <value>Department updated successfully.</value>
+  </data>
+  <data name="DEPARTMENT_DELETE_SUCCESS" xml:space="preserve">
+    <value>Department removed successfully.</value>
+  </data>
+  <data name="DEPARTMENT_FETCH_SUCCESS" xml:space="preserve">
+    <value>Department data fetched successfully.</value>
+  </data>
+  <data name="DEPARTMENT_NOT_FOUND" xml:space="preserve">
+    <value>Department not found.</value>
+  </data>
+  <data name="DEPARTMENT_LIST_EMPTY" xml:space="preserve">
+    <value>No department records found.</value>
+  </data>
+  <data name="DEPARTMENT_DUPLICATE" xml:space="preserve">
+    <value>A department with the same code or name already exists.</value>
+  </data>
+  <data name="DEPARTMENT_HAS_EMPLOYEES" xml:space="preserve">
+    <value>Cannot delete — department still has assigned employees.</value>
+  </data>
+  <data name="DESIGNATION_CREATE_SUCCESS" xml:space="preserve">
+    <value>Designation created successfully.</value>
+  </data>
+  <data name="DESIGNATION_UPDATE_SUCCESS" xml:space="preserve">
+    <value>Designation updated successfully.</value>
+  </data>
+  <data name="DESIGNATION_DELETE_SUCCESS" xml:space="preserve">
+    <value>Designation removed successfully.</value>
+  </data>
+  <data name="DESIGNATION_DUPLICATE" xml:space="preserve">
+    <value>A designation with the same name already exists.</value>
+  </data>
+  <data name="DESIGNATION_NOT_FOUND" xml:space="preserve">
+    <value>Designation not found.</value>
+  </data>
+  <data name="DESIGNATION_LIST_EMPTY" xml:space="preserve">
+    <value>No designation records found.</value>
+  </data>
+  <data name="HR_SETTINGS_FETCH_SUCCESS" xml:space="preserve">
+    <value>HR settings fetched successfully.</value>
+  </data>
+  <data name="HR_SETTINGS_SAVE_SUCCESS" xml:space="preserve">
+    <value>HR settings saved successfully.</value>
+  </data>
+  <data name="HR_SETTINGS_NOT_FOUND" xml:space="preserve">
+    <value>HR settings not configured yet.</value>
+  </data>
+  <data name="ATTENDANCE_EXCEL_UPLOAD_OK" xml:space="preserve">
+    <value>Attendance Excel uploaded and processed successfully.</value>
+  </data>
+  <data name="ATTENDANCE_EXCEL_INVALID" xml:space="preserve">
+    <value>Uploaded file is invalid or empty.</value>
+  </data>
+  <data name="SUCCESS_MSG" xml:space="preserve">
+    <value>Operation completed successfully.</value>
+  </data>
+  <data name="REQ_OR_DATA_NULL" xml:space="preserve">
+    <value>Request is found null or data not found</value>
+  </data>
+  <data name="EMPLOYEE_PHOTO_UPLOAD_SUCCESS" xml:space="preserve">
+    <value>Employee photo uploaded successfully.</value>
+  </data>
+  <data name="EMPLOYEE_PHOTO_REMOVE_SUCCESS" xml:space="preserve">
+    <value>Employee photo removed.</value>
+  </data>
+  <data name="EMPLOYEE_BRIEF_NOT_LINKED" xml:space="preserve">
+    <value>No employee is linked to this login.</value>
+  </data>
+  <data name="FAILED_MSG" xml:space="preserve">
+    <value>Operation failed.</value>
+  </data>
+  <data name="REQUIRED_PARAMETER_NOT_EMPTY" xml:space="preserve">
+    <value>Required Parameters Should Not Empty Or Null</value>
+  </data>
+  <data name="EMPLOYEE_PHOTO_FILE_REQUIRED" xml:space="preserve">
+    <value>Please choose a JPG or PNG photo to upload.</value>
+  </data>
+  <data name="UNEXPECTED_ERROR_MSG" xml:space="preserve">
+    <value>An unexpected error occurred. Please try again later.</value>
+  </data>
+</root>

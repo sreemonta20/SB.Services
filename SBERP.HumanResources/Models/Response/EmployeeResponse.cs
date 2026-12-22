@@ -9,15 +9,21 @@ namespace SBERP.HumanResources.Models.Response
         public Guid Id { get; set; }
         public string? EmployeeCode { get; set; }
         public string? FullName { get; set; }
+        public string? FullNameAr { get; set; }
         public string? OfficialEmail { get; set; }
         public string? CompanyName { get; set; }
+        public string? CompanyNameAr { get; set; }
         public string? BranchName { get; set; }
+        public string? BranchNameAr { get; set; }
         public string? MobileNumber { get; set; }
         public string? DepartmentName { get; set; }
+        public string? DepartmentNameAr { get; set; }
         public string? DesignationName { get; set; }
+        public string? DesignationNameAr { get; set; }
         public DateTime? DateOfJoining { get; set; }
         public int? EmploymentStatus { get; set; }
         public string? EmploymentStatusName { get; set; }
+        public string? EmploymentStatusNameAr { get; set; }
         /// <summary>Null when no photo was uploaded (show the default avatar).</summary>
         public Guid? PhotoId { get; set; }
         public bool? IsActive { get; set; }
@@ -31,9 +37,13 @@ namespace SBERP.HumanResources.Models.Response
         public string? OfficialEmail { get; set; }
 
         public string? FirstName { get; set; }
+        public string? FirstNameAr { get; set; }
         public string? MiddleName { get; set; }
+        public string? MiddleNameAr { get; set; }
         public string? LastName { get; set; }
+        public string? LastNameAr { get; set; }
         public string? FullName { get; set; }
+        public string? FullNameAr { get; set; }
 
         public DateTime? DateOfBirth { get; set; }
         public int? Gender { get; set; }
@@ -51,15 +61,20 @@ namespace SBERP.HumanResources.Models.Response
 
         public Guid CompanyId { get; set; }
         public string? CompanyName { get; set; }
+        public string? CompanyNameAr { get; set; }
         public Guid? BranchId { get; set; }
         public string? BranchName { get; set; }
+        public string? BranchNameAr { get; set; }
 
         public Guid? DepartmentId { get; set; }
         public string? DepartmentName { get; set; }
+        public string? DepartmentNameAr { get; set; }
         public Guid? DesignationId { get; set; }
         public string? DesignationName { get; set; }
+        public string? DesignationNameAr { get; set; }
         public Guid? ReportingManagerId { get; set; }
         public string? ReportingManagerName { get; set; }
+        public string? ReportingManagerNameAr { get; set; }
 
         public DateTime? DateOfJoining { get; set; }
         public DateTime? ProbationEndDate { get; set; }
@@ -224,6 +239,7 @@ namespace SBERP.HumanResources.Models.Response
     {
         public string? Id { get; set; }
         public string? Name { get; set; }
+        public string? NameAr { get; set; }
     }
 
     public class BranchLookupItem : LookupItem
@@ -240,8 +256,11 @@ namespace SBERP.HumanResources.Models.Response
         public Guid Id { get; set; }
         public string? EmployeeCode { get; set; }
         public string? FullName { get; set; }
+        public string? FullNameAr { get; set; }
         public string? DesignationName { get; set; }
+        public string? DesignationNameAr { get; set; }
         public string? DepartmentName { get; set; }
+        public string? DepartmentNameAr { get; set; }
         public Guid? PhotoId { get; set; }
         public DateTime? DateOfJoining { get; set; }
     }

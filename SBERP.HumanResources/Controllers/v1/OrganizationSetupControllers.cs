@@ -56,22 +56,9 @@ namespace SBERP.HumanResources.Controllers.v1
                 var page = await _service.GetAllCompaniesPagingWithSearchAsync(filter);
 
                 if (page == null)
-                    return new DataResponse
-                    {
-                        Success = false,
-                        Message = ConstantSupplier.COMPANY_LIST_EMPTY,
-                        MessageType = Enum.EnumResponseType.Warning,
-                        ResponseCode = (int)HttpStatusCode.NotFound
-                    };
+                    return Utilities.Warn(ConstantSupplier.COMPANY_LIST_EMPTY, null, (int)HttpStatusCode.NotFound);
 
-                return new DataResponse
-                {
-                    Success = true,
-                    Message = ConstantSupplier.COMPANY_FETCH_SUCCESS,
-                    MessageType = Enum.EnumResponseType.Success,
-                    ResponseCode = (int)HttpStatusCode.Found,
-                    Result = page
-                };
+                return Utilities.Ok(ConstantSupplier.COMPANY_FETCH_SUCCESS, page, (int)HttpStatusCode.Found);
             }
             catch (Exception ex) { return Utilities.Exception(ex, _log, nameof(GetAllCompaniesPagingWithSearchAsync)); }
         }
@@ -152,22 +139,9 @@ namespace SBERP.HumanResources.Controllers.v1
                 var page = await _service.GetAllBranchesPagingWithSearchAsync(filter);
 
                 if (page == null)
-                    return new DataResponse
-                    {
-                        Success = false,
-                        Message = ConstantSupplier.BRANCH_LIST_EMPTY,
-                        MessageType = Enum.EnumResponseType.Warning,
-                        ResponseCode = (int)HttpStatusCode.NotFound
-                    };
+                    return Utilities.Warn(ConstantSupplier.BRANCH_LIST_EMPTY, null, (int)HttpStatusCode.NotFound);
 
-                return new DataResponse
-                {
-                    Success = true,
-                    Message = ConstantSupplier.BRANCH_FETCH_SUCCESS,
-                    MessageType = Enum.EnumResponseType.Success,
-                    ResponseCode = (int)HttpStatusCode.Found,
-                    Result = page
-                };
+                return Utilities.Ok(ConstantSupplier.BRANCH_FETCH_SUCCESS, page, (int)HttpStatusCode.Found);
             }
             catch (Exception ex) { return Utilities.Exception(ex, _log, nameof(GetAllBranchesPagingWithSearchAsync)); }
         }

@@ -36,7 +36,7 @@ namespace SBERP.HumanResources.Service
                     .OrderBy(p => p.Title)
                     .Select(p => new PositionResponse
                     {
-                        Id = p.Id, PositionCode = p.PositionCode, Title = p.Title,
+                        Id = p.Id, PositionCode = p.PositionCode, Title = p.Title, TitleAr = p.TitleAr,
                         Grade = p.Grade, BudgetedHeadcount = p.BudgetedHeadcount,
                         FilledHeadcount = p.FilledHeadcount,
                         OpenHeadcount = p.BudgetedHeadcount - p.FilledHeadcount,
@@ -85,9 +85,9 @@ namespace SBERP.HumanResources.Service
                 Guid? ccId      = Utilities.ToGuid(request.CostCenterId);
                 Guid? gradeId   = Utilities.ToGuid(request.JobGradeId);
 
-                if (request.BudgetedHeadcount < 1) return Utilities.Warn("Budgeted headcount must be at least 1.");
+                if (request.BudgetedHeadcount < 1) return Utilities.Warn(ConstantSupplier.POSITION_HEADCOUNT_MIN);
                 if (request.MinSalary.HasValue && request.MaxSalary.HasValue && request.MinSalary > request.MaxSalary)
-                    return Utilities.Warn("Minimum salary cannot exceed maximum salary.");
+                    return Utilities.Warn(ConstantSupplier.POSITION_MIN_EXCEEDS_MAX);
 
                 // default the legal entity to the company of the chosen branch / department
                 if (companyId == null && branchId != null)
@@ -104,7 +104,7 @@ namespace SBERP.HumanResources.Service
                     var code = await NextCodeAsync(ConstantSupplier.CODE_PREFIX_POSITION);
                     var pos = new Position
                     {
-                        Id = Guid.NewGuid(), PositionCode = code, Title = request.Title,
+                        Id = Guid.NewGuid(), PositionCode = code, Title = request.Title, TitleAr = Utilities.Twin(request.TitleAr), DescriptionAr = Utilities.Twin(request.DescriptionAr),
                         DesignationId = desigId, DepartmentId = deptId, ReportsToPositionId = reports,
                         CompanyId = companyId, BranchId = branchId, CostCenterId = ccId, JobGradeId = gradeId,
                         Grade = request.Grade, BudgetedHeadcount = request.BudgetedHeadcount, FilledHeadcount = 0,
@@ -121,14 +121,15 @@ namespace SBERP.HumanResources.Service
                 }
                 else
                 {
-                    if (!Guid.TryParse(request.Id, out var id)) return Utilities.Warn("Invalid id for update");
+                    if (!Guid.TryParse(request.Id, out var id)) return Utilities.Warn(ConstantSupplier.INVALID_ID_FOR_UPDATE);
                     var pos = await _ctx.Positions!.FirstOrDefaultAsync(p => p.Id == id);
                     if (pos == null) return Utilities.Warn(ConstantSupplier.POSITION_NOT_FOUND, code: (int)HttpStatusCode.NotFound);
-                    if (reports == pos.Id) return Utilities.Warn("A position cannot report to itself.");
+                    if (reports == pos.Id) return Utilities.Warn(ConstantSupplier.POSITION_SELF_REPORT);
                     if (request.BudgetedHeadcount < pos.FilledHeadcount)
-                        return Utilities.Warn($"Budgeted headcount cannot be below the {pos.FilledHeadcount} seat(s) already filled.");
+                        return Utilities.WarnFormat(nameof(ConstantSupplier.HEADCOUNT_BELOW_FILLED), pos.FilledHeadcount);
 
-                    pos.Title = request.Title; pos.DesignationId = desigId; pos.DepartmentId = deptId;
+                    pos.Title = request.Title; pos.TitleAr = Utilities.Twin(request.TitleAr, pos.TitleAr); pos.DescriptionAr = Utilities.Twin(request.DescriptionAr, pos.DescriptionAr);
+                    pos.DesignationId = desigId; pos.DepartmentId = deptId;
                     pos.ReportsToPositionId = reports; pos.Grade = request.Grade;
                     pos.CompanyId = companyId; pos.BranchId = branchId; pos.CostCenterId = ccId; pos.JobGradeId = gradeId;
                     pos.BudgetedHeadcount = request.BudgetedHeadcount; pos.EmploymentType = request.EmploymentType;
@@ -164,11 +165,11 @@ namespace SBERP.HumanResources.Service
         {
             try
             {
-                if (!Guid.TryParse(id, out var g)) return Utilities.Warn("Invalid position id");
+                if (!Guid.TryParse(id, out var g)) return Utilities.Warn(ConstantSupplier.INVALID_POSITION_ID);
                 var pos = await _ctx.Positions!.FirstOrDefaultAsync(p => p.Id == g);
                 if (pos == null) return Utilities.Warn(ConstantSupplier.POSITION_NOT_FOUND, code: (int)HttpStatusCode.NotFound);
                 if (pos.FilledHeadcount > 0)
-                    return Utilities.Warn("Position is occupied; release its holders before removing.");
+                    return Utilities.Warn(ConstantSupplier.POSITION_OCCUPIED);
 
                 bool referenced = await _ctx.ManpowerRequisitions!.AnyAsync(m => m.PositionId == g)
                                || await _ctx.Employees!.AnyAsync(e => e.PositionId == g)
@@ -199,8 +200,8 @@ namespace SBERP.HumanResources.Service
         {
             try
             {
-                if (!Guid.TryParse(r.PositionId, out var id)) return Utilities.Warn("Invalid position id");
-                if (r.Delta != 1 && r.Delta != -1) return Utilities.Warn("Delta must be +1 (assign) or -1 (release).");
+                if (!Guid.TryParse(r.PositionId, out var id)) return Utilities.Warn(ConstantSupplier.INVALID_POSITION_ID);
+                if (r.Delta != 1 && r.Delta != -1) return Utilities.Warn(ConstantSupplier.POSITION_FILL_DELTA_INVALID);
                 var (rows, msg) = await AdoHelper.StatusSpAsync(_ctx, ConstantSupplier.SP_SET_POSITION_FILL,
                     ("@PositionId", id), ("@Delta", r.Delta), ("@UpdatedBy", r.CreateUpdateBy));
                 return rows > 0 ? Utilities.Ok(msg, id) : Utilities.Warn(msg);
@@ -212,7 +213,7 @@ namespace SBERP.HumanResources.Service
         {
             try
             {
-                if (!Guid.TryParse(r.Id, out var id)) return Utilities.Warn("Invalid position id");
+                if (!Guid.TryParse(r.Id, out var id)) return Utilities.Warn(ConstantSupplier.INVALID_POSITION_ID);
                 var (rows, msg) = await AdoHelper.StatusSpAsync(_ctx, ConstantSupplier.SP_SET_POSITION_STATUS,
                     ("@Id", id), ("@StatusId", r.StatusId), ("@UpdatedBy", r.CreateUpdateBy));
                 return rows > 0 ? Utilities.Ok(msg, id) : Utilities.Warn(msg);
@@ -267,7 +268,7 @@ namespace SBERP.HumanResources.Service
         {
             try
             {
-                if (!Guid.TryParse(id, out var g)) return Utilities.Warn("Invalid requisition id");
+                if (!Guid.TryParse(id, out var g)) return Utilities.Warn(ConstantSupplier.INVALID_REQUISITION_ID);
                 var r = await _ctx.ManpowerRequisitions!.AsNoTracking()
                     .Where(x => x.Id == g)
                     .Select(x => new RequisitionResponse
@@ -317,7 +318,7 @@ namespace SBERP.HumanResources.Service
                 }
                 else
                 {
-                    if (!Guid.TryParse(request.Id, out var id)) return Utilities.Warn("Invalid id for update");
+                    if (!Guid.TryParse(request.Id, out var id)) return Utilities.Warn(ConstantSupplier.INVALID_ID_FOR_UPDATE);
                     var mrf = await _ctx.ManpowerRequisitions!.FirstOrDefaultAsync(x => x.Id == id);
                     if (mrf == null) return Utilities.Warn(ConstantSupplier.REQUISITION_NOT_FOUND, code: (int)HttpStatusCode.NotFound);
                     // only Draft/Pending are editable
@@ -365,7 +366,7 @@ namespace SBERP.HumanResources.Service
         {
             try
             {
-                if (!Guid.TryParse(request.Id, out var id)) return Utilities.Warn("Invalid requisition id");
+                if (!Guid.TryParse(request.Id, out var id)) return Utilities.Warn(ConstantSupplier.INVALID_REQUISITION_ID);
                 var mrf = await _ctx.ManpowerRequisitions!.FirstOrDefaultAsync(x => x.Id == id);
                 if (mrf == null) return Utilities.Warn(ConstantSupplier.REQUISITION_NOT_FOUND, code: (int)HttpStatusCode.NotFound);
                 if (!fromStatuses.Contains(mrf.StatusId)) return Utilities.Warn(ConstantSupplier.REQUISITION_BAD_STATE);
@@ -412,11 +413,13 @@ namespace SBERP.HumanResources.Service
             using var cmd = conn.CreateCommand();
             cmd.CommandText = $"EXEC dbo.{spName} @SearchTerm=@p0, @SortColumnName=@p1, " +
                               "@SortColumnDirection=@p2, @PageNumber=@p3, @PageSize=@p4";
+            cmd.CommandText += ", @Lang=@pLang";
             AddParam(cmd, "@p0", filter.SearchTerm);
             AddParam(cmd, "@p1", filter.SortColumnName);
             AddParam(cmd, "@p2", filter.SortColumnDirection);
             AddParam(cmd, "@p3", filter.PageNumber);
             AddParam(cmd, "@p4", filter.PageSize);
+            AddParam(cmd, "@pLang", SBERP.Shared.Localization.SberpLanguage.Current);
 
             var raw = (await cmd.ExecuteScalarAsync()) as string;
             if (string.IsNullOrWhiteSpace(raw)) return null;

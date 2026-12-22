@@ -71,11 +71,14 @@ namespace SBERP.HumanResources.Models.Response
         public string? SeparationCode { get; set; }
         public Guid EmployeeId { get; set; }
         public string? EmployeeName { get; set; }
+        public string? EmployeeNameAr { get; set; }
         public string? EmployeeCode { get; set; }
         public int SeparationTypeId { get; set; }
         public string? SeparationTypeName { get; set; }
+        public string? SeparationTypeNameAr { get; set; }
         public int StatusId { get; set; }
         public string? StatusName { get; set; }
+        public string? StatusNameAr { get; set; }
         public DateTime? NoticeDate { get; set; }
         public DateTime? LastWorkingDate { get; set; }
         public bool ExitInterviewDone { get; set; }

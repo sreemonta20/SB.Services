@@ -39,7 +39,7 @@ namespace SBERP.HumanResources.Service
         {
             try
             {
-                if (!Guid.TryParse(request.Id, out var id)) return Utilities.Warn("Invalid run id");
+                if (!Guid.TryParse(request.Id, out var id)) return Utilities.Warn(ConstantSupplier.INVALID_RUN_ID);
                 var (rows, msg, _) = await AdoHelper.StatusSpWithExtraAsync(_ctx, ConstantSupplier.SP_SET_PAYROLL_RUN_STATUS, null,
                     ("@Id", id), ("@StatusId", request.StatusId), ("@ActionBy", request.CreateUpdateBy));
                 return rows > 0 ? Utilities.Ok(msg, null) : Utilities.Warn(msg);
@@ -51,7 +51,7 @@ namespace SBERP.HumanResources.Service
         {
             try
             {
-                if (!Guid.TryParse(runId, out var g)) return Utilities.Warn("Invalid run id");
+                if (!Guid.TryParse(runId, out var g)) return Utilities.Warn(ConstantSupplier.INVALID_RUN_ID);
                 var json = await AdoHelper.ScalarSpAsync(_ctx, ConstantSupplier.SP_GET_PAYSLIPS_BY_RUN, ("@RunId", g));
                 var items = string.IsNullOrWhiteSpace(json) ? new List<object>() : JsonConvert.DeserializeObject<List<object>>(json!) ?? new();
                 return Utilities.Ok(ConstantSupplier.PAYSLIP_FETCH, items);
@@ -63,9 +63,9 @@ namespace SBERP.HumanResources.Service
         {
             try
             {
-                if (!Guid.TryParse(id, out var g)) return Utilities.Warn("Invalid payslip id");
+                if (!Guid.TryParse(id, out var g)) return Utilities.Warn(ConstantSupplier.INVALID_PAYSLIP_ID);
                 var json = await AdoHelper.ScalarSpAsync(_ctx, ConstantSupplier.SP_GET_PAYSLIP_DETAIL, ("@Id", g));
-                if (string.IsNullOrWhiteSpace(json)) return Utilities.Warn("Payslip not found", code: (int)HttpStatusCode.NotFound);
+                if (string.IsNullOrWhiteSpace(json)) return Utilities.Warn(ConstantSupplier.PAYSLIP_NOT_FOUND, code: (int)HttpStatusCode.NotFound);
                 var obj = JsonConvert.DeserializeObject<object>(json!);
                 return Utilities.Ok(ConstantSupplier.PAYSLIP_FETCH, obj);
             }
@@ -90,16 +90,16 @@ namespace SBERP.HumanResources.Service
             await using var tx = await _ctx.Database.BeginTransactionAsync();
             try
             {
-                if (!Guid.TryParse(request.EmployeeId, out var empId)) return Utilities.Warn("Invalid employee id");
-                if (request.InstallmentAmount <= 0 || request.TotalInstallments <= 0) return Utilities.Warn("Installment amount and count must be positive.");
+                if (!Guid.TryParse(request.EmployeeId, out var empId)) return Utilities.Warn(ConstantSupplier.INVALID_EMPLOYEE_ID);
+                if (request.InstallmentAmount <= 0 || request.TotalInstallments <= 0) return Utilities.Warn(ConstantSupplier.LOAN_INSTALLMENT_INVALID);
 
                 bool isUpdate = string.Equals(request.ActionName, "Update", StringComparison.OrdinalIgnoreCase);
                 if (isUpdate)
                 {
-                    if (!Guid.TryParse(request.Id, out var id)) return Utilities.Warn("Invalid loan id");
+                    if (!Guid.TryParse(request.Id, out var id)) return Utilities.Warn(ConstantSupplier.INVALID_LOAN_ID);
                     var l = await _ctx.Loans!.FirstOrDefaultAsync(x => x.Id == id);
-                    if (l == null) return Utilities.Warn("Loan not found", code: (int)HttpStatusCode.NotFound);
-                    if (l.PaidInstallments > 0) return Utilities.Warn("Loan already has recoveries; can't edit terms.");
+                    if (l == null) return Utilities.Warn(ConstantSupplier.LOAN_NOT_FOUND, code: (int)HttpStatusCode.NotFound);
+                    if (l.PaidInstallments > 0) return Utilities.Warn(ConstantSupplier.LOAN_HAS_RECOVERIES);
                     l.PrincipalAmount = request.PrincipalAmount; l.InstallmentAmount = request.InstallmentAmount;
                     l.TotalInstallments = request.TotalInstallments; l.OutstandingAmount = request.PrincipalAmount;
                     l.StartMonth = request.StartMonth; l.StartYear = request.StartYear; l.Reason = request.Reason;
@@ -131,9 +131,9 @@ namespace SBERP.HumanResources.Service
         {
             try
             {
-                if (!Guid.TryParse(request.Id, out var id)) return Utilities.Warn("Invalid loan id");
+                if (!Guid.TryParse(request.Id, out var id)) return Utilities.Warn(ConstantSupplier.INVALID_LOAN_ID);
                 var l = await _ctx.Loans!.FirstOrDefaultAsync(x => x.Id == id);
-                if (l == null) return Utilities.Warn("Loan not found", code: (int)HttpStatusCode.NotFound);
+                if (l == null) return Utilities.Warn(ConstantSupplier.LOAN_NOT_FOUND, code: (int)HttpStatusCode.NotFound);
                 l.StatusId = request.StatusId; l.UpdatedBy = request.CreateUpdateBy; l.UpdatedDate = DateTime.UtcNow;
                 await _ctx.SaveChangesAsync();
                 return Utilities.Ok(ConstantSupplier.SUCCESS_MSG, null);

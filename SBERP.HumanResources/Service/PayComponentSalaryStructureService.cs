@@ -31,7 +31,7 @@ namespace SBERP.HumanResources.Service
                     .OrderBy(c => c.SortOrder).ThenBy(c => c.Name)
                     .Select(c => new PayComponentResponse
                     {
-                        Id = c.Id, ComponentCode = c.ComponentCode, Name = c.Name,
+                        Id = c.Id, ComponentCode = c.ComponentCode, Name = c.Name, NameAr = c.NameAr,
                         ComponentTypeId = c.ComponentTypeId, CalcMethod = c.CalcMethod,
                         DefaultValue = c.DefaultValue, IsTaxable = c.IsTaxable, IsProrated = c.IsProrated, IsActive = c.IsActive
                     }).ToListAsync();
@@ -47,14 +47,14 @@ namespace SBERP.HumanResources.Service
             {
                 bool isUpdate = string.Equals(request.ActionName, "Update", StringComparison.OrdinalIgnoreCase);
                 bool dup = await _ctx.PayComponents!.AnyAsync(c => c.ComponentCode == request.ComponentCode && (!isUpdate || c.Id.ToString() != request.Id));
-                if (dup) return Utilities.Warn("Component code already exists.");
+                if (dup) return Utilities.Warn(ConstantSupplier.COMPONENT_CODE_DUPLICATE);
 
                 if (isUpdate)
                 {
-                    if (!Guid.TryParse(request.Id, out var id)) return Utilities.Warn("Invalid component id");
+                    if (!Guid.TryParse(request.Id, out var id)) return Utilities.Warn(ConstantSupplier.INVALID_COMPONENT_ID);
                     var c = await _ctx.PayComponents!.FirstOrDefaultAsync(x => x.Id == id);
-                    if (c == null) return Utilities.Warn("Component not found", code: (int)HttpStatusCode.NotFound);
-                    c.ComponentCode = request.ComponentCode; c.Name = request.Name; c.ComponentTypeId = request.ComponentTypeId;
+                    if (c == null) return Utilities.Warn(ConstantSupplier.COMPONENT_NOT_FOUND, code: (int)HttpStatusCode.NotFound);
+                    c.ComponentCode = request.ComponentCode; c.Name = request.Name; c.NameAr = Utilities.Twin(request.NameAr, c.NameAr); c.DescriptionAr = Utilities.Twin(request.DescriptionAr, c.DescriptionAr); c.ComponentTypeId = request.ComponentTypeId;
                     c.CalcMethod = request.CalcMethod; c.DefaultValue = request.DefaultValue; c.IsTaxable = request.IsTaxable;
                     c.IsProrated = request.IsProrated; c.SortOrder = request.SortOrder; c.Description = request.Description;
                     c.UpdatedBy = request.CreateUpdateBy; c.UpdatedDate = DateTime.UtcNow;
@@ -63,7 +63,7 @@ namespace SBERP.HumanResources.Service
                 {
                     await _ctx.PayComponents!.AddAsync(new PayComponent
                     {
-                        Id = Guid.NewGuid(), ComponentCode = request.ComponentCode, Name = request.Name,
+                        Id = Guid.NewGuid(), ComponentCode = request.ComponentCode, Name = request.Name, NameAr = Utilities.Twin(request.NameAr), DescriptionAr = Utilities.Twin(request.DescriptionAr),
                         ComponentTypeId = request.ComponentTypeId, CalcMethod = request.CalcMethod, DefaultValue = request.DefaultValue,
                         IsTaxable = request.IsTaxable, IsProrated = request.IsProrated, SortOrder = request.SortOrder,
                         Description = request.Description, CreatedBy = request.CreateUpdateBy, CreatedDate = DateTime.UtcNow, IsActive = true
@@ -79,9 +79,9 @@ namespace SBERP.HumanResources.Service
         {
             try
             {
-                if (!Guid.TryParse(id, out var g)) return Utilities.Warn("Invalid component id");
+                if (!Guid.TryParse(id, out var g)) return Utilities.Warn(ConstantSupplier.INVALID_COMPONENT_ID);
                 var c = await _ctx.PayComponents!.FirstOrDefaultAsync(x => x.Id == g);
-                if (c == null) return Utilities.Warn("Component not found", code: (int)HttpStatusCode.NotFound);
+                if (c == null) return Utilities.Warn(ConstantSupplier.COMPONENT_NOT_FOUND, code: (int)HttpStatusCode.NotFound);
                 bool inUse = await _ctx.SalaryStructureLines!.AnyAsync(l => l.PayComponentId == g);
                 if (inUse) return Utilities.Warn(ConstantSupplier.PAY_COMPONENT_IN_USE);
                 c.IsActive = false; c.UpdatedDate = DateTime.UtcNow;
@@ -108,9 +108,9 @@ namespace SBERP.HumanResources.Service
         {
             try
             {
-                if (!Guid.TryParse(id, out var g)) return Utilities.Warn("Invalid structure id");
+                if (!Guid.TryParse(id, out var g)) return Utilities.Warn(ConstantSupplier.INVALID_STRUCTURE_ID);
                 var json = await AdoHelper.ScalarSpAsync(_ctx, ConstantSupplier.SP_GET_SALARY_STRUCTURE_DETAIL, ("@Id", g));
-                if (string.IsNullOrWhiteSpace(json)) return Utilities.Warn("Structure not found", code: (int)HttpStatusCode.NotFound);
+                if (string.IsNullOrWhiteSpace(json)) return Utilities.Warn(ConstantSupplier.STRUCTURE_NOT_FOUND, code: (int)HttpStatusCode.NotFound);
                 var obj = JsonConvert.DeserializeObject<object>(json!);
                 return Utilities.Ok(ConstantSupplier.SALARY_STRUCTURE_FETCH, obj);
             }
@@ -122,15 +122,15 @@ namespace SBERP.HumanResources.Service
             await using var tx = await _ctx.Database.BeginTransactionAsync();
             try
             {
-                if (!Guid.TryParse(request.EmployeeId, out var empId)) return Utilities.Warn("Invalid employee id");
+                if (!Guid.TryParse(request.EmployeeId, out var empId)) return Utilities.Warn(ConstantSupplier.INVALID_EMPLOYEE_ID);
                 bool isUpdate = string.Equals(request.ActionName, "Update", StringComparison.OrdinalIgnoreCase);
 
                 Guid structureId;
                 if (isUpdate)
                 {
-                    if (!Guid.TryParse(request.Id, out structureId)) return Utilities.Warn("Invalid structure id");
+                    if (!Guid.TryParse(request.Id, out structureId)) return Utilities.Warn(ConstantSupplier.INVALID_STRUCTURE_ID);
                     var s = await _ctx.SalaryStructures!.FirstOrDefaultAsync(x => x.Id == structureId);
-                    if (s == null) return Utilities.Warn("Structure not found", code: (int)HttpStatusCode.NotFound);
+                    if (s == null) return Utilities.Warn(ConstantSupplier.STRUCTURE_NOT_FOUND, code: (int)HttpStatusCode.NotFound);
 
                     // lock if a payslip already references this employee for an overlapping processed run
                     bool locked = await _ctx.Payslips!.AnyAsync(p => p.EmployeeId == empId);
@@ -191,9 +191,9 @@ namespace SBERP.HumanResources.Service
         {
             try
             {
-                if (!Guid.TryParse(id, out var g)) return Utilities.Warn("Invalid structure id");
+                if (!Guid.TryParse(id, out var g)) return Utilities.Warn(ConstantSupplier.INVALID_STRUCTURE_ID);
                 var s = await _ctx.SalaryStructures!.FirstOrDefaultAsync(x => x.Id == g);
-                if (s == null) return Utilities.Warn("Structure not found", code: (int)HttpStatusCode.NotFound);
+                if (s == null) return Utilities.Warn(ConstantSupplier.STRUCTURE_NOT_FOUND, code: (int)HttpStatusCode.NotFound);
                 s.IsActive = false; s.UpdatedDate = DateTime.UtcNow;
                 await _ctx.SaveChangesAsync();
                 return Utilities.Ok(ConstantSupplier.SUCCESS_MSG, null);

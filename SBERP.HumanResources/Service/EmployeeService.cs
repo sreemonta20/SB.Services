@@ -45,7 +45,8 @@ namespace SBERP.HumanResources.Service
                 if (conn.State != System.Data.ConnectionState.Open) await conn.OpenAsync();
 
                 using var cmd = conn.CreateCommand();
-                cmd.CommandText = "EXEC dbo." + ConstantSupplier.SP_GET_EMPLOYEE_INITIAL_DATA;
+                cmd.CommandText = "EXEC dbo." + ConstantSupplier.SP_GET_EMPLOYEE_INITIAL_DATA + " @Lang=@pLang";
+                var pl = cmd.CreateParameter(); pl.ParameterName = "@pLang"; pl.Value = SBERP.Shared.Localization.SberpLanguage.Current; cmd.Parameters.Add(pl);
 
                 var raw = (await cmd.ExecuteScalarAsync()) as string;
 
@@ -68,7 +69,7 @@ namespace SBERP.HumanResources.Service
                     resp.NextEmployeeCode  = jo["nextEmployeeCode"]?.ToString();
                 }
 
-                return Utilities.Ok("Employee initial data fetched.", resp);
+                return Utilities.Ok(ConstantSupplier.EMPLOYEE_INITIAL_DATA_FETCH, resp);
             }
             catch (Exception ex) { return Utilities.Exception(ex, _log, nameof(GetEmployeeInitialDataAsync)); }
         }
@@ -91,8 +92,9 @@ namespace SBERP.HumanResources.Service
                                   orderby e.FullName
                                   select new EmployeeListResponse
                                   {
-                                      Id = e.Id, EmployeeCode = e.EmployeeCode, FullName = e.FullName,
+                                      Id = e.Id, EmployeeCode = e.EmployeeCode, FullName = e.FullName, FullNameAr = e.FullNameAr,
                                       OfficialEmail = e.OfficialEmail, DepartmentName = d != null ? d.Name : null,
+                                      DepartmentNameAr = d != null ? d.NameAr : null, DesignationNameAr = g != null ? g.NameAr : null,
                                       DesignationName = g != null ? g.Name : null, DateOfJoining = e.DateOfJoining,
                                       EmploymentStatus = e.EmploymentStatus
                                   }).ToListAsync();
@@ -118,11 +120,14 @@ namespace SBERP.HumanResources.Service
                     " @SearchTerm=@p0, @SortColumnName=@p1, " +
                     "@SortColumnDirection=@p2, @PageNumber=@p3, @PageSize=@p4";
 
+                cmd.CommandText += ", @Lang=@pLang, @SearchNormalized=@pNorm";
                 AddParam(cmd, "@p0", filter.SearchTerm);
                 AddParam(cmd, "@p1", filter.SortColumnName);
                 AddParam(cmd, "@p2", filter.SortColumnDirection);
                 AddParam(cmd, "@p3", filter.PageNumber);
                 AddParam(cmd, "@p4", filter.PageSize);
+                AddParam(cmd, "@pLang", SBERP.Shared.Localization.SberpLanguage.Current);
+                AddParam(cmd, "@pNorm", string.IsNullOrWhiteSpace(filter.SearchTerm) ? null : SBERP.Shared.Localization.ArabicText.Normalize(filter.SearchTerm));
 
                 var raw = (await cmd.ExecuteScalarAsync()) as string;
                 if (string.IsNullOrWhiteSpace(raw)) return null;
@@ -153,7 +158,7 @@ namespace SBERP.HumanResources.Service
             try
             {
                 if (!Guid.TryParse(id, out var g))
-                    return Utilities.Warn("Invalid employee id");
+                    return Utilities.Warn(ConstantSupplier.INVALID_EMPLOYEE_ID);
 
                 var conn = _ctx.Database.GetDbConnection();
                 if (conn.State != System.Data.ConnectionState.Open) await conn.OpenAsync();
@@ -206,7 +211,7 @@ namespace SBERP.HumanResources.Service
         {
             if (request == null) return Utilities.Warn(ConstantSupplier.REQ_OR_DATA_NULL);
             if (!Guid.TryParse(request.CompanyId, out _))
-                return Utilities.Warn("A valid CompanyId is required.");
+                return Utilities.Warn(ConstantSupplier.COMPANY_ID_REQUIRED);
 
             await using var tx = await _ctx.Database.BeginTransactionAsync();
             try
@@ -237,7 +242,7 @@ namespace SBERP.HumanResources.Service
                 else
                 {
                     if (!Guid.TryParse(request.Id, out var id))
-                        return Utilities.Warn("Invalid employee id for update");
+                        return Utilities.Warn(ConstantSupplier.INVALID_EMPLOYEE_ID_FOR_UPDATE);
 
                     var existing = await _ctx.Employees!
                         .Include(e => e.Addresses)
@@ -317,7 +322,7 @@ namespace SBERP.HumanResources.Service
             try
             {
                 if (!Guid.TryParse(id, out var g))
-                    return Utilities.Warn("Invalid employee id");
+                    return Utilities.Warn(ConstantSupplier.INVALID_EMPLOYEE_ID);
 
                 var emp = await _ctx.Employees!.FirstOrDefaultAsync(e => e.Id == g);
                 if (emp == null)
@@ -357,7 +362,7 @@ namespace SBERP.HumanResources.Service
         public async Task<DataResponse> UploadEmployeePhotoAsync(string id, Stream content, long length, string? updatedBy)
         {
             if (!Guid.TryParse(id, out var g))
-                return Utilities.Warn("Invalid employee id");
+                return Utilities.Warn(ConstantSupplier.INVALID_EMPLOYEE_ID);
 
             var emp = await _ctx.Employees!.FirstOrDefaultAsync(e => e.Id == g);
             if (emp == null)
@@ -414,7 +419,7 @@ namespace SBERP.HumanResources.Service
         public async Task<DataResponse> RemoveEmployeePhotoAsync(string id, string? updatedBy)
         {
             if (!Guid.TryParse(id, out var g))
-                return Utilities.Warn("Invalid employee id");
+                return Utilities.Warn(ConstantSupplier.INVALID_EMPLOYEE_ID);
 
             var emp = await _ctx.Employees!.FirstOrDefaultAsync(e => e.Id == g);
             if (emp == null)
@@ -453,8 +458,11 @@ namespace SBERP.HumanResources.Service
                     Id = emp.Id,
                     EmployeeCode = emp.EmployeeCode,
                     FullName = emp.FullName,
+                    FullNameAr = emp.FullNameAr,
                     DesignationName = emp.Designation != null ? emp.Designation.Name : null,
+                    DesignationNameAr = emp.Designation != null ? emp.Designation.NameAr : null,
                     DepartmentName = emp.Department != null ? emp.Department.Name : null,
+                    DepartmentNameAr = emp.Department != null ? emp.Department.NameAr : null,
                     PhotoId = emp.PhotoId,
                     DateOfJoining = emp.DateOfJoining
                 }).FirstOrDefaultAsync();
@@ -474,6 +482,12 @@ namespace SBERP.HumanResources.Service
             e.MiddleName            = r.MiddleName;
             e.LastName              = r.LastName;
             e.FullName              = ComposeFullName(r.FirstName, r.MiddleName, r.LastName);
+            // Arabic name parts are optional; a part the client did not send keeps its stored value
+            e.FirstNameAr           = Utilities.Twin(r.FirstNameAr, e.FirstNameAr);
+            e.MiddleNameAr          = Utilities.Twin(r.MiddleNameAr, e.MiddleNameAr);
+            e.LastNameAr            = Utilities.Twin(r.LastNameAr, e.LastNameAr);
+            var fullNameAr          = ComposeFullName(e.FirstNameAr, e.MiddleNameAr, e.LastNameAr);
+            e.FullNameAr            = fullNameAr.Length == 0 ? null : fullNameAr;
             e.OfficialEmail         = r.OfficialEmail;
             e.PersonalEmail         = r.PersonalEmail;
             e.DateOfBirth           = r.DateOfBirth;
@@ -504,6 +518,8 @@ namespace SBERP.HumanResources.Service
             e.PhotoUrl              = r.PhotoUrl;
             e.SignatureUrl          = r.SignatureUrl;
             e.IsActive              = r.IsActive ?? true;
+            // one normalised column the employee search matches in either language (SP_GetAllEmployeesPagingWithSearch)
+            e.SearchText            = SBERP.Shared.Localization.ArabicText.BuildSearchText(400, e.FullName, e.FullNameAr, e.EmployeeCode, e.OfficialEmail);
         }
 
         private static string ComposeFullName(string? f, string? m, string? l)

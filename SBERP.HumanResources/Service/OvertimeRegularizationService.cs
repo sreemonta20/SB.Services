@@ -29,19 +29,19 @@ namespace SBERP.HumanResources.Service
             await using var tx = await _ctx.Database.BeginTransactionAsync();
             try
             {
-                if (!Guid.TryParse(request.EmployeeId, out var empId)) return Utilities.Warn("Invalid employee id");
+                if (!Guid.TryParse(request.EmployeeId, out var empId)) return Utilities.Warn(ConstantSupplier.INVALID_EMPLOYEE_ID);
                 if (!ShiftService.TryTime(request.FromTime, out var from) || !ShiftService.TryTime(request.ToTime, out var to))
                     return Utilities.Warn(ConstantSupplier.ATT_TIME_PARSE_ERROR);
                 decimal hours = (decimal)Math.Round((to - from).TotalHours, 2);
-                if (hours <= 0) return Utilities.Warn("To-time must be after from-time.");
+                if (hours <= 0) return Utilities.Warn(ConstantSupplier.TIME_RANGE_INVALID);
 
                 bool isUpdate = string.Equals(request.ActionName, "Update", StringComparison.OrdinalIgnoreCase);
                 if (isUpdate)
                 {
-                    if (!Guid.TryParse(request.Id, out var id)) return Utilities.Warn("Invalid request id");
+                    if (!Guid.TryParse(request.Id, out var id)) return Utilities.Warn(ConstantSupplier.INVALID_REQUEST_ID);
                     var ot = await _ctx.OvertimeRequests!.FirstOrDefaultAsync(o => o.Id == id);
-                    if (ot == null) return Utilities.Warn("Overtime request not found", code: (int)HttpStatusCode.NotFound);
-                    if (ot.StatusId != (int)EnumOvertimeStatus.Pending) return Utilities.Warn("Only pending requests can be edited.");
+                    if (ot == null) return Utilities.Warn(ConstantSupplier.OVERTIME_NOT_FOUND, code: (int)HttpStatusCode.NotFound);
+                    if (ot.StatusId != (int)EnumOvertimeStatus.Pending) return Utilities.Warn(ConstantSupplier.ONLY_PENDING_EDITABLE);
                     ot.EmployeeId = empId; ot.OvertimeDate = request.OvertimeDate;
                     ot.FromTime = from; ot.ToTime = to; ot.Hours = hours; ot.Reason = request.Reason;
                     ot.UpdatedBy = request.CreateUpdateBy; ot.UpdatedDate = DateTime.UtcNow;
@@ -68,7 +68,7 @@ namespace SBERP.HumanResources.Service
         {
             try
             {
-                if (!Guid.TryParse(request.Id, out var id)) return Utilities.Warn("Invalid request id");
+                if (!Guid.TryParse(request.Id, out var id)) return Utilities.Warn(ConstantSupplier.INVALID_REQUEST_ID);
                 var (rows, msg) = await AdoHelper.StatusSpAsync(_ctx, ConstantSupplier.SP_SET_OVERTIME_STATUS,
                     ("@Id", id), ("@StatusId", request.StatusId),
                     ("@ApproverId", Guid.TryParse(request.ApproverId, out var ap) ? ap : (object?)null),
@@ -109,7 +109,7 @@ namespace SBERP.HumanResources.Service
             await using var tx = await _ctx.Database.BeginTransactionAsync();
             try
             {
-                if (!Guid.TryParse(request.EmployeeId, out var empId)) return Utilities.Warn("Invalid employee id");
+                if (!Guid.TryParse(request.EmployeeId, out var empId)) return Utilities.Warn(ConstantSupplier.INVALID_EMPLOYEE_ID);
                 ShiftService.TryTime(request.RequestedCheckIn, out var inT);
                 ShiftService.TryTime(request.RequestedCheckOut, out var outT);
                 TimeSpan? reqIn = string.IsNullOrWhiteSpace(request.RequestedCheckIn) ? null : inT;
@@ -118,10 +118,10 @@ namespace SBERP.HumanResources.Service
                 bool isUpdate = string.Equals(request.ActionName, "Update", StringComparison.OrdinalIgnoreCase);
                 if (isUpdate)
                 {
-                    if (!Guid.TryParse(request.Id, out var id)) return Utilities.Warn("Invalid request id");
+                    if (!Guid.TryParse(request.Id, out var id)) return Utilities.Warn(ConstantSupplier.INVALID_REQUEST_ID);
                     var r = await _ctx.AttendanceRegularizationRequests!.FirstOrDefaultAsync(x => x.Id == id);
-                    if (r == null) return Utilities.Warn("Regularization not found", code: (int)HttpStatusCode.NotFound);
-                    if (r.StatusId != (int)EnumRegularizationStatus.Pending) return Utilities.Warn("Only pending requests can be edited.");
+                    if (r == null) return Utilities.Warn(ConstantSupplier.REGULARIZATION_NOT_FOUND, code: (int)HttpStatusCode.NotFound);
+                    if (r.StatusId != (int)EnumRegularizationStatus.Pending) return Utilities.Warn(ConstantSupplier.ONLY_PENDING_EDITABLE);
                     r.AttendanceDate = request.AttendanceDate; r.RegTypeId = request.RegTypeId;
                     r.RequestedCheckIn = reqIn; r.RequestedCheckOut = reqOut; r.Reason = request.Reason;
                     r.AttendanceId = Guid.TryParse(request.AttendanceId, out var aid) ? aid : null;
@@ -151,7 +151,7 @@ namespace SBERP.HumanResources.Service
         {
             try
             {
-                if (!Guid.TryParse(request.Id, out var id)) return Utilities.Warn("Invalid request id");
+                if (!Guid.TryParse(request.Id, out var id)) return Utilities.Warn(ConstantSupplier.INVALID_REQUEST_ID);
                 var (rows, msg) = await AdoHelper.StatusSpAsync(_ctx, ConstantSupplier.SP_SET_REGULARIZATION_STATUS,
                     ("@Id", id), ("@StatusId", request.StatusId),
                     ("@ApproverId", Guid.TryParse(request.ApproverId, out var ap) ? ap : (object?)null),

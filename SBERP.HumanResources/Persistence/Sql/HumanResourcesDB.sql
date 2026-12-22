@@ -29,6 +29,7 @@
 --   18. Separation StoredProcedures
 --   19. Separation FunctionsTriggers
 --   20. Biometric Attendance (mobile app / door terminal)
+--   21. Employees.SearchText backfill (Arabic localization)
 -- =====================================================================================================
 GO
 
@@ -184,7 +185,8 @@ CREATE PROCEDURE dbo.SP_GetAllCompaniesPagingWithSearch
     @SortColumnName      NVARCHAR(50)  = '',
     @SortColumnDirection NVARCHAR(5)   = 'ASC',
     @PageNumber          INT           = 1,
-    @PageSize            INT           = 10
+    @PageSize            INT           = 10,
+    @Lang                NVARCHAR(10)  = N'en'
 AS
 BEGIN
     SET NOCOUNT ON;
@@ -200,6 +202,7 @@ BEGIN
     FROM dbo.Companies C
     WHERE (@SearchTerm = ''
            OR C.[Name] LIKE '%' + @SearchTerm + '%'
+           OR C.NameAr LIKE N'%' + @SearchTerm + N'%'
            OR C.CompanyCode LIKE '%' + @SearchTerm + '%');
 
     SET @TotalPages = CEILING(@TotalRecords * 1.0 / @PageSize);
@@ -207,28 +210,29 @@ BEGIN
     ;WITH SortedCo AS
     (
         SELECT
-            C.Id, C.CompanyCode, C.[Name], C.LegalName, C.RegistrationNumber, C.TaxNumber,
+            C.Id, C.CompanyCode, C.[Name], C.NameAr, C.LegalName, C.LegalNameAr, C.RegistrationNumber, C.TaxNumber,
             C.Address, C.City, C.Country, C.Phone, C.Email, C.Website, C.LogoUrl,
-            C.CurrencyCode, C.FinancialYearStartMonth,
+            C.CurrencyCode, C.FinancialYearStartMonth, C.DefaultLanguage,
             dbo.fn_CountBranchesInCompany(C.Id) AS BranchCount,
             C.IsActive, C.CreatedDate, C.UpdatedDate,
             ROW_NUMBER() OVER (
                 ORDER BY
-                CASE WHEN @SortColumnName = 'Name' AND @SortColumnDirection = 'ASC'  THEN C.[Name] END ASC,
-                CASE WHEN @SortColumnName = 'Name' AND @SortColumnDirection = 'DESC' THEN C.[Name] END DESC,
-                CASE WHEN @SortColumnName = ''     AND @SortColumnDirection = 'ASC'  THEN C.[Name] END ASC,
-                CASE WHEN @SortColumnName = ''     AND @SortColumnDirection = 'DESC' THEN C.[Name] END DESC
+                CASE WHEN @SortColumnName IN ('Name', '') AND @SortColumnDirection = 'ASC'
+                     THEN CASE WHEN @Lang = N'ar' THEN COALESCE(NULLIF(C.NameAr, N''), C.[Name]) ELSE C.[Name] END END ASC,
+                CASE WHEN @SortColumnName IN ('Name', '') AND @SortColumnDirection = 'DESC'
+                     THEN CASE WHEN @Lang = N'ar' THEN COALESCE(NULLIF(C.NameAr, N''), C.[Name]) ELSE C.[Name] END END DESC
             ) AS RowNum
         FROM dbo.Companies C
         WHERE (@SearchTerm = ''
                OR C.[Name] LIKE '%' + @SearchTerm + '%'
+               OR C.NameAr LIKE N'%' + @SearchTerm + N'%'
                OR C.CompanyCode LIKE '%' + @SearchTerm + '%')
     )
     SELECT @Items =
     (
         SELECT
-            Id, CompanyCode, [Name], LegalName, RegistrationNumber, TaxNumber, Address, City,
-            Country, Phone, Email, Website, LogoUrl, CurrencyCode, FinancialYearStartMonth,
+            Id, CompanyCode, [Name], NameAr, LegalName, LegalNameAr, RegistrationNumber, TaxNumber, Address, City,
+            Country, Phone, Email, Website, LogoUrl, CurrencyCode, FinancialYearStartMonth, DefaultLanguage,
             BranchCount, IsActive, CreatedDate, UpdatedDate
         FROM SortedCo
         WHERE RowNum BETWEEN (@PageNumber - 1) * @PageSize + 1
@@ -255,9 +259,9 @@ AS
 BEGIN
     SET NOCOUNT ON;
     SELECT
-        C.Id, C.CompanyCode, C.[Name], C.LegalName, C.RegistrationNumber, C.TaxNumber,
+        C.Id, C.CompanyCode, C.[Name], C.NameAr, C.LegalName, C.LegalNameAr, C.RegistrationNumber, C.TaxNumber,
         C.Address, C.City, C.Country, C.Phone, C.Email, C.Website, C.LogoUrl,
-        C.CurrencyCode, C.FinancialYearStartMonth,
+        C.CurrencyCode, C.FinancialYearStartMonth, C.DefaultLanguage,
         dbo.fn_CountBranchesInCompany(C.Id) AS BranchCount,
         C.IsActive, C.CreatedDate, C.UpdatedDate
     FROM dbo.Companies C
@@ -291,7 +295,10 @@ CREATE PROCEDURE dbo.SP_SaveUpdateCompany
     @FinancialYearStartMonth INT            = NULL,
     @CreatedBy               NVARCHAR(MAX),
     @UpdatedBy                NVARCHAR(MAX),
-    @IsActive                BIT
+    @IsActive                BIT,
+    @NameAr                  NVARCHAR(200)  = NULL,
+    @LegalNameAr             NVARCHAR(300)  = NULL,
+    @DefaultLanguage         NVARCHAR(10)   = NULL     -- en | ar; NULL: en on Save, unchanged on Update
 AS
 BEGIN
     SET NOCOUNT ON;
@@ -299,17 +306,19 @@ BEGIN
     BEGIN
         IF EXISTS (SELECT 1 FROM dbo.Companies WHERE CompanyCode = @CompanyCode)
         BEGIN
-            SELECT 0 AS 'RowsAffected', 'Duplicate company code' AS 'Message';
+            SELECT 0 AS 'RowsAffected', 'Duplicate company code' AS 'Message', N'COMPANY_CODE_DUPLICATE' AS 'MessageCode';
             RETURN;
         END
 
         INSERT INTO dbo.Companies
-            (Id, CompanyCode, [Name], LegalName, RegistrationNumber, TaxNumber, Address, City,
-             Country, Phone, Email, Website, LogoUrl, CurrencyCode, FinancialYearStartMonth,
+            (Id, CompanyCode, [Name], NameAr, LegalName, LegalNameAr, RegistrationNumber, TaxNumber, Address, City,
+             Country, Phone, Email, Website, LogoUrl, CurrencyCode, FinancialYearStartMonth, DefaultLanguage,
              CreatedBy, CreatedDate, IsActive)
         VALUES
-            (@Id, @CompanyCode, @Name, @LegalName, @RegistrationNumber, @TaxNumber, @Address, @City,
+            (@Id, @CompanyCode, @Name, NULLIF(LTRIM(RTRIM(@NameAr)), N''), @LegalName, NULLIF(LTRIM(RTRIM(@LegalNameAr)), N''),
+             @RegistrationNumber, @TaxNumber, @Address, @City,
              @Country, @Phone, @Email, @Website, @LogoUrl, @CurrencyCode, @FinancialYearStartMonth,
+             CASE WHEN @DefaultLanguage = N'ar' THEN N'ar' ELSE N'en' END,
              @CreatedBy, GETUTCDATE(), @IsActive);
 
         SELECT @@ROWCOUNT AS 'RowsAffected';
@@ -319,7 +328,10 @@ BEGIN
         UPDATE dbo.Companies
         SET CompanyCode             = @CompanyCode,
             [Name]                  = @Name,
+            NameAr                  = CASE WHEN @NameAr IS NULL THEN NameAr ELSE NULLIF(LTRIM(RTRIM(@NameAr)), N'') END,   -- NULL = not sent: keep
             LegalName               = @LegalName,
+            LegalNameAr             = CASE WHEN @LegalNameAr IS NULL THEN LegalNameAr ELSE NULLIF(LTRIM(RTRIM(@LegalNameAr)), N'') END,
+            DefaultLanguage         = CASE WHEN @DefaultLanguage IS NULL THEN DefaultLanguage WHEN @DefaultLanguage = N'ar' THEN N'ar' ELSE N'en' END,
             RegistrationNumber      = @RegistrationNumber,
             TaxNumber               = @TaxNumber,
             Address                 = @Address,
@@ -363,19 +375,19 @@ BEGIN
        OR EXISTS (SELECT 1 FROM dbo.Employees WHERE CompanyId = @Id AND ISNULL(IsActive, 0) = 1)
     BEGIN
         UPDATE dbo.Companies SET IsActive = 0 WHERE Id = @Id;
-        SELECT @@ROWCOUNT AS 'RowsAffected', 'Inactivated — still has active branches, departments, or employees' AS 'Message';
+        SELECT @@ROWCOUNT AS 'RowsAffected', 'Inactivated — still has active branches, departments, or employees' AS 'Message', N'COMPANY_INACTIVATED_HAS_DEPENDENTS' AS 'MessageCode';
         RETURN;
     END
 
     IF @IsDelete = 1
     BEGIN
         DELETE FROM dbo.Companies WHERE Id = @Id;
-        SELECT @@ROWCOUNT AS 'RowsAffected', 'Removed' AS 'Message';
+        SELECT @@ROWCOUNT AS 'RowsAffected', 'Removed' AS 'Message', N'RECORD_REMOVED' AS 'MessageCode';
     END
     ELSE
     BEGIN
         UPDATE dbo.Companies SET IsActive = 0 WHERE Id = @Id;
-        SELECT @@ROWCOUNT AS 'RowsAffected', 'Inactivated' AS 'Message';
+        SELECT @@ROWCOUNT AS 'RowsAffected', 'Inactivated' AS 'Message', N'RECORD_INACTIVATED' AS 'MessageCode';
     END
 END
 GO
@@ -392,7 +404,8 @@ CREATE PROCEDURE dbo.SP_GetAllBranchesPagingWithSearch
     @SortColumnName      NVARCHAR(50)  = '',
     @SortColumnDirection NVARCHAR(5)   = 'ASC',
     @PageNumber          INT           = 1,
-    @PageSize            INT           = 10
+    @PageSize            INT           = 10,
+    @Lang                NVARCHAR(10)  = N'en'
 AS
 BEGIN
     SET NOCOUNT ON;
@@ -408,6 +421,7 @@ BEGIN
     FROM dbo.Branches B
     WHERE (@SearchTerm = ''
            OR B.[Name] LIKE '%' + @SearchTerm + '%'
+           OR B.NameAr LIKE N'%' + @SearchTerm + N'%'
            OR B.BranchCode LIKE '%' + @SearchTerm + '%');
 
     SET @TotalPages = CEILING(@TotalRecords * 1.0 / @PageSize);
@@ -415,26 +429,27 @@ BEGIN
     ;WITH SortedBr AS
     (
         SELECT
-            B.Id, B.CompanyId, C.[Name] AS CompanyName, B.BranchCode, B.[Name],
+            B.Id, B.CompanyId, C.[Name] AS CompanyName, C.NameAr AS CompanyNameAr, B.BranchCode, B.[Name], B.NameAr,
             B.Address, B.City, B.Country, B.Phone, B.Email, B.IsHeadOffice,
             B.IsActive, B.CreatedDate, B.UpdatedDate,
             ROW_NUMBER() OVER (
                 ORDER BY
-                CASE WHEN @SortColumnName = 'Name' AND @SortColumnDirection = 'ASC'  THEN B.[Name] END ASC,
-                CASE WHEN @SortColumnName = 'Name' AND @SortColumnDirection = 'DESC' THEN B.[Name] END DESC,
-                CASE WHEN @SortColumnName = ''     AND @SortColumnDirection = 'ASC'  THEN B.[Name] END ASC,
-                CASE WHEN @SortColumnName = ''     AND @SortColumnDirection = 'DESC' THEN B.[Name] END DESC
+                CASE WHEN @SortColumnName IN ('Name', '') AND @SortColumnDirection = 'ASC'
+                     THEN CASE WHEN @Lang = N'ar' THEN COALESCE(NULLIF(B.NameAr, N''), B.[Name]) ELSE B.[Name] END END ASC,
+                CASE WHEN @SortColumnName IN ('Name', '') AND @SortColumnDirection = 'DESC'
+                     THEN CASE WHEN @Lang = N'ar' THEN COALESCE(NULLIF(B.NameAr, N''), B.[Name]) ELSE B.[Name] END END DESC
             ) AS RowNum
         FROM dbo.Branches B
         LEFT JOIN dbo.Companies C ON C.Id = B.CompanyId
         WHERE (@SearchTerm = ''
                OR B.[Name] LIKE '%' + @SearchTerm + '%'
+               OR B.NameAr LIKE N'%' + @SearchTerm + N'%'
                OR B.BranchCode LIKE '%' + @SearchTerm + '%')
     )
     SELECT @Items =
     (
         SELECT
-            Id, CompanyId, CompanyName, BranchCode, [Name], Address, City, Country,
+            Id, CompanyId, CompanyName, CompanyNameAr, BranchCode, [Name], NameAr, Address, City, Country,
             Phone, Email, IsHeadOffice, IsActive, CreatedDate, UpdatedDate
         FROM SortedBr
         WHERE RowNum BETWEEN (@PageNumber - 1) * @PageSize + 1
@@ -458,15 +473,15 @@ IF OBJECT_ID('dbo.SP_GetAllBranchesByCompanyId', 'P') IS NOT NULL
 GO
 DROP PROCEDURE IF EXISTS dbo.SP_GetAllBranchesByCompanyId;
 GO
-CREATE PROCEDURE dbo.SP_GetAllBranchesByCompanyId @CompanyId UNIQUEIDENTIFIER
+CREATE PROCEDURE dbo.SP_GetAllBranchesByCompanyId @CompanyId UNIQUEIDENTIFIER, @Lang NVARCHAR(10) = N'en'
 AS
 BEGIN
     SET NOCOUNT ON;
-    SELECT Id, CompanyId, BranchCode, [Name], IsHeadOffice
+    SELECT Id, CompanyId, BranchCode, [Name], NameAr, IsHeadOffice
     FROM dbo.Branches
     WHERE CompanyId = @CompanyId
       AND ISNULL(IsActive, 0) = 1
-    ORDER BY [Name];
+    ORDER BY CASE WHEN @Lang = N'ar' THEN COALESCE(NULLIF(NameAr, N''), [Name]) ELSE [Name] END;
 END
 GO
 -- =============================================================================
@@ -482,7 +497,7 @@ AS
 BEGIN
     SET NOCOUNT ON;
     SELECT
-        B.Id, B.CompanyId, C.[Name] AS CompanyName, B.BranchCode, B.[Name],
+        B.Id, B.CompanyId, C.[Name] AS CompanyName, C.NameAr AS CompanyNameAr, B.BranchCode, B.[Name], B.NameAr,
         B.Address, B.City, B.Country, B.Phone, B.Email, B.IsHeadOffice,
         B.IsActive, B.CreatedDate, B.UpdatedDate
     FROM dbo.Branches B
@@ -512,14 +527,15 @@ CREATE PROCEDURE dbo.SP_SaveUpdateBranch
     @IsHeadOffice  BIT           = 0,
     @CreatedBy     NVARCHAR(MAX),
     @UpdatedBy     NVARCHAR(MAX),
-    @IsActive      BIT
+    @IsActive      BIT,
+    @NameAr        NVARCHAR(200) = NULL
 AS
 BEGIN
     SET NOCOUNT ON;
 
     IF NOT EXISTS (SELECT 1 FROM dbo.Companies WHERE Id = @CompanyId AND ISNULL(IsActive, 0) = 1)
     BEGIN
-        SELECT 0 AS 'RowsAffected', 'Selected company does not exist or is inactive' AS 'Message';
+        SELECT 0 AS 'RowsAffected', 'Selected company does not exist or is inactive' AS 'Message', N'COMPANY_NOT_ACTIVE' AS 'MessageCode';
         RETURN;
     END
 
@@ -527,15 +543,15 @@ BEGIN
     BEGIN
         IF EXISTS (SELECT 1 FROM dbo.Branches WHERE BranchCode = @BranchCode)
         BEGIN
-            SELECT 0 AS 'RowsAffected', 'Duplicate branch code' AS 'Message';
+            SELECT 0 AS 'RowsAffected', 'Duplicate branch code' AS 'Message', N'BRANCH_CODE_DUPLICATE' AS 'MessageCode';
             RETURN;
         END
 
         INSERT INTO dbo.Branches
-            (Id, CompanyId, BranchCode, [Name], Address, City, Country, Phone, Email,
+            (Id, CompanyId, BranchCode, [Name], NameAr, Address, City, Country, Phone, Email,
              IsHeadOffice, CreatedBy, CreatedDate, IsActive)
         VALUES
-            (@Id, @CompanyId, @BranchCode, @Name, @Address, @City, @Country, @Phone, @Email,
+            (@Id, @CompanyId, @BranchCode, @Name, NULLIF(LTRIM(RTRIM(@NameAr)), N''), @Address, @City, @Country, @Phone, @Email,
              @IsHeadOffice, @CreatedBy, GETUTCDATE(), @IsActive);
 
         SELECT @@ROWCOUNT AS 'RowsAffected';
@@ -546,6 +562,7 @@ BEGIN
         SET CompanyId     = @CompanyId,
             BranchCode    = @BranchCode,
             [Name]        = @Name,
+            NameAr        = CASE WHEN @NameAr IS NULL THEN NameAr ELSE NULLIF(LTRIM(RTRIM(@NameAr)), N'') END,
             Address       = @Address,
             City          = @City,
             Country       = @Country,
@@ -583,19 +600,19 @@ BEGIN
        OR EXISTS (SELECT 1 FROM dbo.Employees WHERE BranchId = @Id AND ISNULL(IsActive, 0) = 1)
     BEGIN
         UPDATE dbo.Branches SET IsActive = 0 WHERE Id = @Id;
-        SELECT @@ROWCOUNT AS 'RowsAffected', 'Inactivated — still has active departments or employees' AS 'Message';
+        SELECT @@ROWCOUNT AS 'RowsAffected', 'Inactivated — still has active departments or employees' AS 'Message', N'BRANCH_INACTIVATED_HAS_DEPENDENTS' AS 'MessageCode';
         RETURN;
     END
 
     IF @IsDelete = 1
     BEGIN
         DELETE FROM dbo.Branches WHERE Id = @Id;
-        SELECT @@ROWCOUNT AS 'RowsAffected', 'Removed' AS 'Message';
+        SELECT @@ROWCOUNT AS 'RowsAffected', 'Removed' AS 'Message', N'RECORD_REMOVED' AS 'MessageCode';
     END
     ELSE
     BEGIN
         UPDATE dbo.Branches SET IsActive = 0 WHERE Id = @Id;
-        SELECT @@ROWCOUNT AS 'RowsAffected', 'Inactivated' AS 'Message';
+        SELECT @@ROWCOUNT AS 'RowsAffected', 'Inactivated' AS 'Message', N'RECORD_INACTIVATED' AS 'MessageCode';
     END
 END
 GO
@@ -612,7 +629,8 @@ CREATE PROCEDURE dbo.SP_GetAllDepartmentsPagingWithSearch
     @SortColumnName       NVARCHAR(50)  = '',
     @SortColumnDirection  NVARCHAR(5)   = 'ASC',
     @PageNumber           INT           = 1,
-    @PageSize             INT           = 10
+    @PageSize             INT           = 10,
+    @Lang                 NVARCHAR(10)  = N'en'
 AS
 BEGIN
     SET NOCOUNT ON;
@@ -632,8 +650,10 @@ BEGIN
     FROM dbo.Departments D
     WHERE (@SearchTerm = ''
            OR D.[Name] LIKE '%' + @SearchTerm + '%'
+           OR D.NameAr LIKE N'%' + @SearchTerm + N'%'
            OR D.[DepartmentCode] LIKE '%' + @SearchTerm + '%'
-           OR D.[Description] LIKE '%' + @SearchTerm + '%');
+           OR D.[Description] LIKE '%' + @SearchTerm + '%'
+           OR D.DescriptionAr LIKE N'%' + @SearchTerm + N'%');
 
     SET @TotalPages = CEILING(@TotalRecords * 1.0 / @PageSize);
 
@@ -643,27 +663,31 @@ BEGIN
             D.[Id],
             D.[DepartmentCode],
             D.[Name],
+            D.NameAr,
             D.[Description],
+            D.DescriptionAr,
             D.[ParentDepartmentId],
             PD.[Name]                AS ParentDepartmentName,
+            PD.NameAr                AS ParentDepartmentNameAr,
             D.[HeadEmployeeId],
             HE.[FullName]            AS HeadEmployeeName,
+            HE.FullNameAr            AS HeadEmployeeNameAr,
             D.[CompanyId],
             CO.[Name]                AS CompanyName,
+            CO.NameAr                AS CompanyNameAr,
             D.[BranchId],
             BR.[Name]                AS BranchName,
+            BR.NameAr                AS BranchNameAr,
             dbo.fn_CountEmployeesInDepartment(D.[Id]) AS EmployeeCount,
             D.[IsActive],
             D.[CreatedDate],
             D.[UpdatedDate],
             ROW_NUMBER() OVER (
                 ORDER BY
-                CASE WHEN @SortColumnName = 'Name'           AND @SortColumnDirection = 'ASC'  THEN D.[Name] END ASC,
-                CASE WHEN @SortColumnName = 'Name'           AND @SortColumnDirection = 'DESC' THEN D.[Name] END DESC,
+                CASE WHEN @SortColumnName IN ('Name', '')    AND @SortColumnDirection = 'ASC'  THEN CASE WHEN @Lang = N'ar' THEN COALESCE(NULLIF(D.NameAr, N''), D.[Name]) ELSE D.[Name] END END ASC,
+                CASE WHEN @SortColumnName IN ('Name', '')    AND @SortColumnDirection = 'DESC' THEN CASE WHEN @Lang = N'ar' THEN COALESCE(NULLIF(D.NameAr, N''), D.[Name]) ELSE D.[Name] END END DESC,
                 CASE WHEN @SortColumnName = 'DepartmentCode' AND @SortColumnDirection = 'ASC'  THEN D.[DepartmentCode] END ASC,
-                CASE WHEN @SortColumnName = 'DepartmentCode' AND @SortColumnDirection = 'DESC' THEN D.[DepartmentCode] END DESC,
-                CASE WHEN @SortColumnName = ''               AND @SortColumnDirection = 'ASC'  THEN D.[Name] END ASC,
-                CASE WHEN @SortColumnName = ''               AND @SortColumnDirection = 'DESC' THEN D.[Name] END DESC
+                CASE WHEN @SortColumnName = 'DepartmentCode' AND @SortColumnDirection = 'DESC' THEN D.[DepartmentCode] END DESC
             ) AS RowNum
         FROM dbo.Departments D
         LEFT JOIN dbo.Departments PD ON PD.Id = D.ParentDepartmentId
@@ -672,16 +696,18 @@ BEGIN
         LEFT JOIN dbo.Branches    BR ON BR.Id = D.BranchId
         WHERE (@SearchTerm = ''
                OR D.[Name] LIKE '%' + @SearchTerm + '%'
+               OR D.NameAr LIKE N'%' + @SearchTerm + N'%'
                OR D.[DepartmentCode] LIKE '%' + @SearchTerm + '%'
-               OR D.[Description] LIKE '%' + @SearchTerm + '%')
+               OR D.[Description] LIKE '%' + @SearchTerm + '%'
+               OR D.DescriptionAr LIKE N'%' + @SearchTerm + N'%')
     )
     SELECT @Items =
     (
         SELECT
-            [Id], [DepartmentCode], [Name], [Description],
-            [ParentDepartmentId], [ParentDepartmentName],
-            [HeadEmployeeId], [HeadEmployeeName],
-            [CompanyId], [CompanyName], [BranchId], [BranchName],
+            [Id], [DepartmentCode], [Name], [NameAr], [Description], [DescriptionAr],
+            [ParentDepartmentId], [ParentDepartmentName], [ParentDepartmentNameAr],
+            [HeadEmployeeId], [HeadEmployeeName], [HeadEmployeeNameAr],
+            [CompanyId], [CompanyName], [CompanyNameAr], [BranchId], [BranchName], [BranchNameAr],
             [EmployeeCount], [IsActive], [CreatedDate], [UpdatedDate]
         FROM SortedDept
         WHERE RowNum BETWEEN (@PageNumber - 1) * @PageSize + 1
@@ -713,11 +739,11 @@ AS
 BEGIN
     SET NOCOUNT ON;
     SELECT
-        D.Id, D.DepartmentCode, D.[Name], D.[Description],
-        D.ParentDepartmentId, PD.[Name]  AS ParentDepartmentName,
-        D.HeadEmployeeId,    HE.FullName AS HeadEmployeeName,
-        D.CompanyId,         CO.[Name]   AS CompanyName,
-        D.BranchId,          BR.[Name]   AS BranchName,
+        D.Id, D.DepartmentCode, D.[Name], D.NameAr, D.[Description], D.DescriptionAr,
+        D.ParentDepartmentId, PD.[Name]  AS ParentDepartmentName, PD.NameAr     AS ParentDepartmentNameAr,
+        D.HeadEmployeeId,    HE.FullName AS HeadEmployeeName,     HE.FullNameAr AS HeadEmployeeNameAr,
+        D.CompanyId,         CO.[Name]   AS CompanyName,          CO.NameAr     AS CompanyNameAr,
+        D.BranchId,          BR.[Name]   AS BranchName,           BR.NameAr     AS BranchNameAr,
         dbo.fn_CountEmployeesInDepartment(D.Id) AS EmployeeCount,
         D.IsActive, D.CreatedDate, D.UpdatedDate
     FROM dbo.Departments D
@@ -748,7 +774,9 @@ CREATE PROCEDURE dbo.SP_SaveUpdateDepartment
     @BranchId            UNIQUEIDENTIFIER = NULL,   -- Module 0, optional
     @CreatedBy           NVARCHAR(MAX),
     @UpdatedBy           NVARCHAR(MAX),
-    @IsActive            BIT
+    @IsActive            BIT,
+    @NameAr              NVARCHAR(150)    = NULL,   -- Arabic (optional)
+    @DescriptionAr       NVARCHAR(500)    = NULL
 AS
 BEGIN
     SET NOCOUNT ON;
@@ -756,21 +784,28 @@ BEGIN
     BEGIN
         IF EXISTS (SELECT 1 FROM dbo.Departments WHERE DepartmentCode = @DepartmentCode)
         BEGIN
-            SELECT 0 AS 'RowsAffected', 'Duplicate department code' AS 'Message';
+            SELECT 0 AS 'RowsAffected', 'Duplicate department code' AS 'Message', N'DEPARTMENT_DUPLICATE' AS 'MessageCode';
+            RETURN;
+        END
+        IF NULLIF(LTRIM(RTRIM(@NameAr)), N'') IS NOT NULL
+           AND EXISTS (SELECT 1 FROM dbo.Departments WHERE NameAr = LTRIM(RTRIM(@NameAr)))
+        BEGIN
+            SELECT 0 AS 'RowsAffected', 'Another record already uses this Arabic name.' AS 'Message', N'NAME_AR_DUPLICATE' AS 'MessageCode';
             RETURN;
         END
 
         IF NOT EXISTS (SELECT 1 FROM dbo.Companies WHERE Id = @CompanyId AND ISNULL(IsActive, 0) = 1)
         BEGIN
-            SELECT 0 AS 'RowsAffected', 'Selected company does not exist or is inactive' AS 'Message';
+            SELECT 0 AS 'RowsAffected', 'Selected company does not exist or is inactive' AS 'Message', N'COMPANY_NOT_ACTIVE' AS 'MessageCode';
             RETURN;
         END
 
         INSERT INTO dbo.Departments
-            (Id, DepartmentCode, [Name], [Description], ParentDepartmentId,
+            (Id, DepartmentCode, [Name], NameAr, [Description], DescriptionAr, ParentDepartmentId,
              HeadEmployeeId, CompanyId, BranchId, CreatedBy, CreatedDate, IsActive)
         VALUES
-            (@Id, @DepartmentCode, @Name, @Description, @ParentDepartmentId,
+            (@Id, @DepartmentCode, @Name, NULLIF(LTRIM(RTRIM(@NameAr)), N''), @Description,
+             NULLIF(LTRIM(RTRIM(@DescriptionAr)), N''), @ParentDepartmentId,
              @HeadEmployeeId, @CompanyId, @BranchId, @CreatedBy, GETUTCDATE(), @IsActive);
 
         SELECT @@ROWCOUNT AS 'RowsAffected';
@@ -779,14 +814,23 @@ BEGIN
     BEGIN
         IF NOT EXISTS (SELECT 1 FROM dbo.Companies WHERE Id = @CompanyId AND ISNULL(IsActive, 0) = 1)
         BEGIN
-            SELECT 0 AS 'RowsAffected', 'Selected company does not exist or is inactive' AS 'Message';
+            SELECT 0 AS 'RowsAffected', 'Selected company does not exist or is inactive' AS 'Message', N'COMPANY_NOT_ACTIVE' AS 'MessageCode';
+            RETURN;
+        END
+
+        IF NULLIF(LTRIM(RTRIM(@NameAr)), N'') IS NOT NULL
+           AND EXISTS (SELECT 1 FROM dbo.Departments WHERE Id <> @Id AND NameAr = LTRIM(RTRIM(@NameAr)))
+        BEGIN
+            SELECT 0 AS 'RowsAffected', 'Another record already uses this Arabic name.' AS 'Message', N'NAME_AR_DUPLICATE' AS 'MessageCode';
             RETURN;
         END
 
         UPDATE dbo.Departments
         SET DepartmentCode     = @DepartmentCode,
             [Name]             = @Name,
+            NameAr             = CASE WHEN @NameAr IS NULL THEN NameAr ELSE NULLIF(LTRIM(RTRIM(@NameAr)), N'') END,
             [Description]      = @Description,
+            DescriptionAr      = CASE WHEN @DescriptionAr IS NULL THEN DescriptionAr ELSE NULLIF(LTRIM(RTRIM(@DescriptionAr)), N'') END,
             ParentDepartmentId = @ParentDepartmentId,
             HeadEmployeeId     = @HeadEmployeeId,
             CompanyId          = @CompanyId,
@@ -823,19 +867,19 @@ BEGIN
     IF @empCount > 0
     BEGIN
         UPDATE dbo.Departments SET IsActive = 0 WHERE Id = @Id;
-        SELECT @@ROWCOUNT AS 'RowsAffected', 'Inactivated — has employees' AS 'Message';
+        SELECT @@ROWCOUNT AS 'RowsAffected', 'Inactivated — has employees' AS 'Message', N'DEPARTMENT_INACTIVATED_HAS_EMPLOYEES' AS 'MessageCode';
         RETURN;
     END
 
     IF @IsDelete = 1
     BEGIN
         DELETE FROM dbo.Departments WHERE Id = @Id;
-        SELECT @@ROWCOUNT AS 'RowsAffected', 'Removed' AS 'Message';
+        SELECT @@ROWCOUNT AS 'RowsAffected', 'Removed' AS 'Message', N'RECORD_REMOVED' AS 'MessageCode';
     END
     ELSE
     BEGIN
         UPDATE dbo.Departments SET IsActive = 0 WHERE Id = @Id;
-        SELECT @@ROWCOUNT AS 'RowsAffected', 'Inactivated' AS 'Message';
+        SELECT @@ROWCOUNT AS 'RowsAffected', 'Inactivated' AS 'Message', N'RECORD_INACTIVATED' AS 'MessageCode';
     END
 END
 GO
@@ -852,7 +896,8 @@ CREATE PROCEDURE dbo.SP_GetAllDesignationsPagingWithSearch
     @SortColumnName      NVARCHAR(50)  = '',
     @SortColumnDirection NVARCHAR(5)   = 'ASC',
     @PageNumber          INT           = 1,
-    @PageSize            INT           = 10
+    @PageSize            INT           = 10,
+    @Lang                NVARCHAR(10)  = N'en'
 AS
 BEGIN
     SET NOCOUNT ON;
@@ -868,6 +913,7 @@ BEGIN
     FROM dbo.Designations
     WHERE (@SearchTerm = ''
            OR [Name] LIKE '%' + @SearchTerm + '%'
+           OR NameAr LIKE N'%' + @SearchTerm + N'%'
            OR [Code] LIKE '%' + @SearchTerm + '%');
 
     SET @TotalPages = CEILING(@TotalRecords * 1.0 / @PageSize);
@@ -875,26 +921,25 @@ BEGIN
     ;WITH Sorted AS
     (
         SELECT
-            Id, [Name], [Code], [Description], Grade, IsActive,
+            Id, [Name], NameAr, [Code], [Description], DescriptionAr, Grade, IsActive,
             CreatedDate, UpdatedDate,
             (SELECT COUNT(1) FROM dbo.Employees E
               WHERE E.DesignationId = D.Id AND ISNULL(E.IsActive, 0) = 1
             ) AS EmployeeCount,
             ROW_NUMBER() OVER (
                 ORDER BY
-                CASE WHEN @SortColumnName = 'Name' AND @SortColumnDirection = 'ASC'  THEN [Name] END ASC,
-                CASE WHEN @SortColumnName = 'Name' AND @SortColumnDirection = 'DESC' THEN [Name] END DESC,
-                CASE WHEN @SortColumnName = ''     AND @SortColumnDirection = 'ASC'  THEN [Name] END ASC,
-                CASE WHEN @SortColumnName = ''     AND @SortColumnDirection = 'DESC' THEN [Name] END DESC
+                CASE WHEN @SortColumnName IN ('Name', '') AND @SortColumnDirection = 'ASC'  THEN CASE WHEN @Lang = N'ar' THEN COALESCE(NULLIF(D.NameAr, N''), D.[Name]) ELSE D.[Name] END END ASC,
+                CASE WHEN @SortColumnName IN ('Name', '') AND @SortColumnDirection = 'DESC' THEN CASE WHEN @Lang = N'ar' THEN COALESCE(NULLIF(D.NameAr, N''), D.[Name]) ELSE D.[Name] END END DESC
             ) AS RowNum
         FROM dbo.Designations D
         WHERE (@SearchTerm = ''
                OR [Name] LIKE '%' + @SearchTerm + '%'
+               OR NameAr LIKE N'%' + @SearchTerm + N'%'
                OR [Code] LIKE '%' + @SearchTerm + '%')
     )
     SELECT @Items =
     (
-        SELECT Id, [Name], [Code], [Description], Grade, EmployeeCount, IsActive, CreatedDate, UpdatedDate
+        SELECT Id, [Name], NameAr, [Code], [Description], DescriptionAr, Grade, EmployeeCount, IsActive, CreatedDate, UpdatedDate
         FROM Sorted
         WHERE RowNum BETWEEN (@PageNumber - 1) * @PageSize + 1
                          AND  @PageNumber * @PageSize
@@ -924,27 +969,39 @@ CREATE PROCEDURE dbo.SP_SaveUpdateDesignation
     @Grade       INT,
     @CreatedBy   NVARCHAR(MAX),
     @UpdatedBy   NVARCHAR(MAX),
-    @IsActive    BIT
+    @IsActive    BIT,
+    @NameAr        NVARCHAR(150) = NULL,   -- Arabic (optional)
+    @DescriptionAr NVARCHAR(500) = NULL
 AS
 BEGIN
     SET NOCOUNT ON;
+    DECLARE @NameArT NVARCHAR(150) = NULLIF(LTRIM(RTRIM(@NameAr)), N'');   -- @NameAr NULL = not sent (Update keeps it)
+    -- the Arabic name must be unique too (English: checked on Save below, as before)
+    IF @NameArT IS NOT NULL
+       AND EXISTS (SELECT 1 FROM dbo.Designations WHERE NameAr = @NameArT AND (@ActionName = 'Save' OR Id <> @Id))
+    BEGIN
+        SELECT 0 AS 'RowsAffected', 'Another record already uses this Arabic name.' AS 'Message', N'NAME_AR_DUPLICATE' AS 'MessageCode';
+        RETURN;
+    END
     IF @ActionName = 'Save'
     BEGIN
         IF EXISTS (SELECT 1 FROM dbo.Designations WHERE [Name] = @Name)
         BEGIN
-            SELECT 0 AS 'RowsAffected', 'Duplicate designation name' AS 'Message';
+            SELECT 0 AS 'RowsAffected', 'Duplicate designation name' AS 'Message', N'DESIGNATION_DUPLICATE' AS 'MessageCode';
             RETURN;
         END
-        INSERT INTO dbo.Designations (Id, [Name], [Code], [Description], Grade, CreatedBy, CreatedDate, IsActive)
-        VALUES (@Id, @Name, @Code, @Description, @Grade, @CreatedBy, GETUTCDATE(), @IsActive);
+        INSERT INTO dbo.Designations (Id, [Name], NameAr, [Code], [Description], DescriptionAr, Grade, CreatedBy, CreatedDate, IsActive)
+        VALUES (@Id, @Name, @NameArT, @Code, @Description, NULLIF(LTRIM(RTRIM(@DescriptionAr)), N''), @Grade, @CreatedBy, GETUTCDATE(), @IsActive);
         SELECT @@ROWCOUNT AS 'RowsAffected';
     END
     ELSE IF @ActionName = 'Update'
     BEGIN
         UPDATE dbo.Designations
         SET [Name]        = @Name,
+            NameAr        = CASE WHEN @NameAr IS NULL THEN NameAr ELSE @NameArT END,
             [Code]        = @Code,
             [Description] = @Description,
+            DescriptionAr = CASE WHEN @DescriptionAr IS NULL THEN DescriptionAr ELSE NULLIF(LTRIM(RTRIM(@DescriptionAr)), N'') END,
             Grade         = @Grade,
             UpdatedBy     = @UpdatedBy,
             UpdatedDate   = GETUTCDATE(),
@@ -976,7 +1033,7 @@ BEGIN
     IF @used > 0
     BEGIN
         UPDATE dbo.Designations SET IsActive = 0 WHERE Id = @Id;
-        SELECT @@ROWCOUNT AS 'RowsAffected', 'Inactivated — designation in use' AS 'Message';
+        SELECT @@ROWCOUNT AS 'RowsAffected', 'Inactivated — designation in use' AS 'Message', N'DESIGNATION_IN_USE_INACTIVATED' AS 'MessageCode';
         RETURN;
     END
 
@@ -1002,6 +1059,7 @@ GO
 DROP PROCEDURE IF EXISTS dbo.SP_GetEmployeeInitialData;
 GO
 CREATE PROCEDURE dbo.SP_GetEmployeeInitialData
+    @Lang NVARCHAR(10) = N'en'   -- sorts the name lists by the Arabic name (English when empty) when 'ar'
 AS
 BEGIN
     SET NOCOUNT ON;
@@ -1029,51 +1087,51 @@ BEGIN
     -- Branch carries companyId so the frontend can filter client-side the
     -- same way it already narrows dropdowns from this single payload.
     SET @Company = (
-        SELECT LOWER(CAST(Id AS NVARCHAR(36))) AS id, [Name] AS [name]
+        SELECT LOWER(CAST(Id AS NVARCHAR(36))) AS id, [Name] AS [name], NameAr AS [nameAr]
         FROM dbo.Companies
         WHERE ISNULL(IsActive, 0) = 1
-        ORDER BY [Name]
+        ORDER BY CASE WHEN @Lang = N'ar' THEN COALESCE(NULLIF(NameAr, N''), [Name]) ELSE [Name] END
         FOR JSON AUTO
     );
 
     SET @Branch = (
         SELECT LOWER(CAST(Id AS NVARCHAR(36))) AS id,
                LOWER(CAST(CompanyId AS NVARCHAR(36))) AS companyId,
-               [Name] AS [name]
+               [Name] AS [name], NameAr AS [nameAr]
         FROM dbo.Branches
         WHERE ISNULL(IsActive, 0) = 1
-        ORDER BY [Name]
+        ORDER BY CASE WHEN @Lang = N'ar' THEN COALESCE(NULLIF(NameAr, N''), [Name]) ELSE [Name] END
         FOR JSON AUTO
     );
 
     SET @Dept = (
-        SELECT LOWER(CAST(Id AS NVARCHAR(36))) AS id, [Name] AS [name]
+        SELECT LOWER(CAST(Id AS NVARCHAR(36))) AS id, [Name] AS [name], NameAr AS [nameAr]
         FROM dbo.Departments
         WHERE ISNULL(IsActive, 0) = 1
-        ORDER BY [Name]
+        ORDER BY CASE WHEN @Lang = N'ar' THEN COALESCE(NULLIF(NameAr, N''), [Name]) ELSE [Name] END
         FOR JSON AUTO
     );
 
     SET @Desg = (
-        SELECT LOWER(CAST(Id AS NVARCHAR(36))) AS id, [Name] AS [name]
+        SELECT LOWER(CAST(Id AS NVARCHAR(36))) AS id, [Name] AS [name], NameAr AS [nameAr]
         FROM dbo.Designations
         WHERE ISNULL(IsActive, 0) = 1
-        ORDER BY [Name]
+        ORDER BY CASE WHEN @Lang = N'ar' THEN COALESCE(NULLIF(NameAr, N''), [Name]) ELSE [Name] END
         FOR JSON AUTO
     );
 
     SET @Mgr = (
-        SELECT LOWER(CAST(Id AS NVARCHAR(36))) AS id, FullName AS [name]
+        SELECT LOWER(CAST(Id AS NVARCHAR(36))) AS id, FullName AS [name], FullNameAr AS [nameAr]
         FROM dbo.Employees
         WHERE ISNULL(IsActive, 0) = 1
           AND ISNULL(EmploymentStatus, 1) = 1
-        ORDER BY FullName
+        ORDER BY CASE WHEN @Lang = N'ar' THEN COALESCE(NULLIF(FullNameAr, N''), FullName) ELSE FullName END
         FOR JSON AUTO
     );
 
     -- Integer-based lookups — id cast to NVARCHAR, no casing concern
     SET @Gender = (
-        SELECT CAST(Id AS NVARCHAR(10)) AS id, [Name] AS [name]
+        SELECT CAST(Id AS NVARCHAR(10)) AS id, [Name] AS [name], NameAr AS [nameAr]
         FROM dbo.Genders
         WHERE ISNULL(IsActive, 0) = 1
         ORDER BY SortOrder
@@ -1081,7 +1139,7 @@ BEGIN
     );
 
     SET @Marital = (
-        SELECT CAST(Id AS NVARCHAR(10)) AS id, [Name] AS [name]
+        SELECT CAST(Id AS NVARCHAR(10)) AS id, [Name] AS [name], NameAr AS [nameAr]
         FROM dbo.MaritalStatuses
         WHERE ISNULL(IsActive, 0) = 1
         ORDER BY SortOrder
@@ -1089,7 +1147,7 @@ BEGIN
     );
 
     SET @Blood = (
-        SELECT CAST(Id AS NVARCHAR(10)) AS id, [Name] AS [name]
+        SELECT CAST(Id AS NVARCHAR(10)) AS id, [Name] AS [name], NameAr AS [nameAr]
         FROM dbo.BloodGroups
         WHERE ISNULL(IsActive, 0) = 1
         ORDER BY SortOrder
@@ -1097,7 +1155,7 @@ BEGIN
     );
 
     SET @EmpType = (
-        SELECT CAST(Id AS NVARCHAR(10)) AS id, [Name] AS [name]
+        SELECT CAST(Id AS NVARCHAR(10)) AS id, [Name] AS [name], NameAr AS [nameAr]
         FROM dbo.EmploymentTypes
         WHERE ISNULL(IsActive, 0) = 1
         ORDER BY SortOrder
@@ -1105,7 +1163,7 @@ BEGIN
     );
 
     SET @EmpStatus = (
-        SELECT CAST(Id AS NVARCHAR(10)) AS id, [Name] AS [name]
+        SELECT CAST(Id AS NVARCHAR(10)) AS id, [Name] AS [name], NameAr AS [nameAr]
         FROM dbo.EmploymentStatuses
         WHERE ISNULL(IsActive, 0) = 1
         ORDER BY SortOrder
@@ -1137,10 +1195,14 @@ CREATE PROCEDURE dbo.SP_GetAllEmployeesPagingWithSearch
     @SortColumnName      NVARCHAR(50)  = '',
     @SortColumnDirection NVARCHAR(5)   = 'ASC',
     @PageNumber          INT           = 1,
-    @PageSize            INT           = 10
+    @PageSize            INT           = 10,
+    @Lang                NVARCHAR(10)  = N'en',
+    @SearchNormalized    NVARCHAR(200) = NULL    -- the term after ArabicText.Normalize (C#), matched against Employees.SearchText
 AS
 BEGIN
     SET NOCOUNT ON;
+    SET @SearchTerm = ISNULL(@SearchTerm, N'');
+    SET @SearchNormalized = NULLIF(@SearchNormalized, N'');
 
     CREATE TABLE #EmpTBL
     (
@@ -1156,21 +1218,29 @@ BEGIN
     WHERE (@SearchTerm = ''
            OR E.EmployeeCode  LIKE '%' + @SearchTerm + '%'
            OR E.FullName      LIKE '%' + @SearchTerm + '%'
+           OR E.FullNameAr    LIKE N'%' + @SearchTerm + N'%'
+           OR E.SearchText    LIKE N'%' + ISNULL(@SearchNormalized, @SearchTerm) + N'%'
            OR E.OfficialEmail LIKE '%' + @SearchTerm + '%'
            OR E.MobileNumber  LIKE '%' + @SearchTerm + '%'
            OR D.[Name]        LIKE '%' + @SearchTerm + '%'
-           OR DG.[Name]       LIKE '%' + @SearchTerm + '%');
+           OR D.NameAr        LIKE N'%' + @SearchTerm + N'%'
+           OR DG.[Name]       LIKE '%' + @SearchTerm + '%'
+           OR DG.NameAr       LIKE N'%' + @SearchTerm + N'%');
 
     SET @TotalPages = CEILING(@TotalRecords * 1.0 / @PageSize);
 
     ;WITH Sorted AS
     (
         SELECT
-            E.Id, E.EmployeeCode, E.FullName, E.OfficialEmail, E.MobileNumber,
+            E.Id, E.EmployeeCode, E.FullName, E.FullNameAr, E.OfficialEmail, E.MobileNumber,
             D.[Name]   AS DepartmentName,
+            D.NameAr   AS DepartmentNameAr,
             DG.[Name]  AS DesignationName,
+            DG.NameAr  AS DesignationNameAr,
             CO.[Name]  AS CompanyName,
+            CO.NameAr  AS CompanyNameAr,
             BR.[Name]  AS BranchName,
+            BR.NameAr  AS BranchNameAr,
             E.DateOfJoining, E.EmploymentStatus,
             CASE E.EmploymentStatus
                 WHEN 1 THEN 'Active'
@@ -1180,12 +1250,13 @@ BEGIN
                 WHEN 5 THEN 'Terminated'
                 WHEN 6 THEN 'Retired'
                 ELSE NULL END AS EmploymentStatusName,
+            ES.NameAr  AS EmploymentStatusNameAr,
             E.PhotoId,
             E.IsActive,
             ROW_NUMBER() OVER (
                 ORDER BY
-                CASE WHEN @SortColumnName = 'FullName'      AND @SortColumnDirection = 'ASC'  THEN E.FullName END ASC,
-                CASE WHEN @SortColumnName = 'FullName'      AND @SortColumnDirection = 'DESC' THEN E.FullName END DESC,
+                CASE WHEN @SortColumnName = 'FullName'      AND @SortColumnDirection = 'ASC'  THEN CASE WHEN @Lang = N'ar' THEN COALESCE(NULLIF(E.FullNameAr, N''), E.FullName) ELSE E.FullName END END ASC,
+                CASE WHEN @SortColumnName = 'FullName'      AND @SortColumnDirection = 'DESC' THEN CASE WHEN @Lang = N'ar' THEN COALESCE(NULLIF(E.FullNameAr, N''), E.FullName) ELSE E.FullName END END DESC,
                 CASE WHEN @SortColumnName = 'EmployeeCode'  AND @SortColumnDirection = 'ASC'  THEN E.EmployeeCode END ASC,
                 CASE WHEN @SortColumnName = 'EmployeeCode'  AND @SortColumnDirection = 'DESC' THEN E.EmployeeCode END DESC,
                 CASE WHEN @SortColumnName = ''              AND @SortColumnDirection = 'ASC'  THEN E.EmployeeCode END ASC,
@@ -1196,19 +1267,25 @@ BEGIN
         LEFT JOIN dbo.Designations DG ON DG.Id = E.DesignationId
         LEFT JOIN dbo.Companies    CO ON CO.Id = E.CompanyId
         LEFT JOIN dbo.Branches     BR ON BR.Id = E.BranchId
+        LEFT JOIN dbo.EmploymentStatuses ES ON ES.Id = E.EmploymentStatus
         WHERE (@SearchTerm = ''
                OR E.EmployeeCode  LIKE '%' + @SearchTerm + '%'
                OR E.FullName      LIKE '%' + @SearchTerm + '%'
+               OR E.FullNameAr    LIKE N'%' + @SearchTerm + N'%'
+               OR E.SearchText    LIKE N'%' + ISNULL(@SearchNormalized, @SearchTerm) + N'%'
                OR E.OfficialEmail LIKE '%' + @SearchTerm + '%'
                OR E.MobileNumber  LIKE '%' + @SearchTerm + '%'
                OR D.[Name]        LIKE '%' + @SearchTerm + '%'
-               OR DG.[Name]       LIKE '%' + @SearchTerm + '%')
+               OR D.NameAr        LIKE N'%' + @SearchTerm + N'%'
+               OR DG.[Name]       LIKE '%' + @SearchTerm + '%'
+               OR DG.NameAr       LIKE N'%' + @SearchTerm + N'%')
     )
     SELECT @Items =
     (
-        SELECT Id, EmployeeCode, FullName, OfficialEmail, MobileNumber,
-               DepartmentName, DesignationName, CompanyName, BranchName, DateOfJoining,
-               EmploymentStatus, EmploymentStatusName, PhotoId, IsActive
+        SELECT Id, EmployeeCode, FullName, FullNameAr, OfficialEmail, MobileNumber,
+               DepartmentName, DepartmentNameAr, DesignationName, DesignationNameAr,
+               CompanyName, CompanyNameAr, BranchName, BranchNameAr, DateOfJoining,
+               EmploymentStatus, EmploymentStatusName, EmploymentStatusNameAr, PhotoId, IsActive
         FROM Sorted
         WHERE RowNum BETWEEN (@PageNumber - 1) * @PageSize + 1
                          AND  @PageNumber * @PageSize
@@ -1242,15 +1319,16 @@ BEGIN
         SELECT
             E.Id, E.EmployeeCode, E.AppUserId, E.OfficialEmail,
             E.FirstName, E.MiddleName, E.LastName, E.FullName,
+            E.FirstNameAr, E.MiddleNameAr, E.LastNameAr, E.FullNameAr,
             E.DateOfBirth, E.Gender, E.MaritalStatus, E.BloodGroup,
             E.Nationality, E.Religion, E.NationalId,
             E.PassportNumber, E.PassportExpiryDate,
             E.PersonalEmail, E.MobileNumber, E.AlternatePhoneNumber,
-            E.CompanyId,      CO.[Name]  AS CompanyName,
-            E.BranchId,       BR.[Name]  AS BranchName,
-            E.DepartmentId,   D.[Name]   AS DepartmentName,
-            E.DesignationId,  DG.[Name]  AS DesignationName,
-            E.ReportingManagerId, RM.FullName AS ReportingManagerName,
+            E.CompanyId,      CO.[Name]  AS CompanyName,      CO.NameAr AS CompanyNameAr,
+            E.BranchId,       BR.[Name]  AS BranchName,       BR.NameAr AS BranchNameAr,
+            E.DepartmentId,   D.[Name]   AS DepartmentName,   D.NameAr  AS DepartmentNameAr,
+            E.DesignationId,  DG.[Name]  AS DesignationName,  DG.NameAr AS DesignationNameAr,
+            E.ReportingManagerId, RM.FullName AS ReportingManagerName, RM.FullNameAr AS ReportingManagerNameAr,
             E.DateOfJoining, E.ProbationEndDate, E.ConfirmationDate, E.DateOfLeaving,
             E.EmploymentType, E.EmploymentStatus, E.WorkLocation,
             E.BasicSalary, E.SalaryCurrency,
@@ -1321,7 +1399,7 @@ BEGIN
     END TRY
     BEGIN CATCH
         DECLARE @msg NVARCHAR(4000) = ERROR_MESSAGE();
-        SELECT 0 AS 'RowsAffected', @msg AS 'Message';
+        SELECT 0 AS 'RowsAffected', @msg AS 'Message', N'SP_ERROR' AS 'MessageCode';
     END CATCH
 END
 GO
@@ -2039,29 +2117,29 @@ GO
 DROP PROCEDURE IF EXISTS dbo.SP_GetAllCostCentersPagingWithSearch;
 GO
 CREATE PROCEDURE dbo.SP_GetAllCostCentersPagingWithSearch
-    @SearchTerm NVARCHAR(200)='', @SortColumnName NVARCHAR(50)='', @SortColumnDirection NVARCHAR(5)='ASC', @PageNumber INT=1, @PageSize INT=10
+    @SearchTerm NVARCHAR(200)='', @SortColumnName NVARCHAR(50)='', @SortColumnDirection NVARCHAR(5)='ASC', @PageNumber INT=1, @PageSize INT=10, @Lang NVARCHAR(10)=N'en'
 AS
 BEGIN
     SET NOCOUNT ON;
     CREATE TABLE #T ([RowCount] INT,[CurrentPage] INT,[PageSize] INT,[PageCount] INT,[Items] NVARCHAR(MAX));
     DECLARE @Total INT,@Pages INT,@Items NVARCHAR(MAX),@Result NVARCHAR(MAX);
-    SELECT @Total=COUNT(1) FROM dbo.CostCenters CC WHERE CC.IsActive=1 AND (@SearchTerm='' OR CC.CostCenterCode LIKE '%'+@SearchTerm+'%' OR CC.[Name] LIKE '%'+@SearchTerm+'%');
+    SELECT @Total=COUNT(1) FROM dbo.CostCenters CC WHERE CC.IsActive=1 AND (@SearchTerm='' OR CC.CostCenterCode LIKE '%'+@SearchTerm+'%' OR CC.[Name] LIKE '%'+@SearchTerm+'%' OR CC.NameAr LIKE N'%'+@SearchTerm+N'%');
     SET @Pages=CEILING(@Total*1.0/@PageSize);
     ;WITH Sorted AS (
-        SELECT CC.Id,CC.CostCenterCode,CC.[Name],CC.CompanyId,co.[Name] AS CompanyName,CC.BranchId,br.[Name] AS BranchName,
-               CC.ParentCostCenterId,p.[Name] AS ParentName,CC.OwnerEmployeeId,e.FullName AS OwnerName,CC.IsActive,
+        SELECT CC.Id,CC.CostCenterCode,CC.[Name],CC.NameAr,CC.CompanyId,co.[Name] AS CompanyName,co.NameAr AS CompanyNameAr,CC.BranchId,br.[Name] AS BranchName,br.NameAr AS BranchNameAr,
+               CC.ParentCostCenterId,p.[Name] AS ParentName,p.NameAr AS ParentNameAr,CC.OwnerEmployeeId,e.FullName AS OwnerName,e.FullNameAr AS OwnerNameAr,CC.IsActive,
                ROW_NUMBER() OVER (ORDER BY
                  CASE WHEN @SortColumnName='CostCenterCode' AND @SortColumnDirection='ASC'  THEN CC.CostCenterCode END ASC,
                  CASE WHEN @SortColumnName='CostCenterCode' AND @SortColumnDirection='DESC' THEN CC.CostCenterCode END DESC,
-                 CASE WHEN @SortColumnName=''               AND @SortColumnDirection='ASC'  THEN CC.[Name] END ASC,
-                 CASE WHEN @SortColumnName=''               AND @SortColumnDirection='DESC' THEN CC.[Name] END DESC) AS RowNum
+                 CASE WHEN @SortColumnName IN ('','Name')   AND @SortColumnDirection='ASC'  THEN CASE WHEN @Lang = N'ar' THEN COALESCE(NULLIF(CC.NameAr, N''), CC.[Name]) ELSE CC.[Name] END END ASC,
+                 CASE WHEN @SortColumnName IN ('','Name')   AND @SortColumnDirection='DESC' THEN CASE WHEN @Lang = N'ar' THEN COALESCE(NULLIF(CC.NameAr, N''), CC.[Name]) ELSE CC.[Name] END END DESC) AS RowNum
         FROM dbo.CostCenters CC
         LEFT JOIN dbo.Companies co ON co.Id=CC.CompanyId
         LEFT JOIN dbo.Branches br ON br.Id=CC.BranchId
         LEFT JOIN dbo.CostCenters p ON p.Id=CC.ParentCostCenterId
         LEFT JOIN dbo.Employees e ON e.Id=CC.OwnerEmployeeId
-        WHERE CC.IsActive=1 AND (@SearchTerm='' OR CC.CostCenterCode LIKE '%'+@SearchTerm+'%' OR CC.[Name] LIKE '%'+@SearchTerm+'%'))
-    SELECT @Items=(SELECT Id,CostCenterCode,[Name],CompanyId,CompanyName,BranchId,BranchName,ParentCostCenterId,ParentName,OwnerEmployeeId,OwnerName,IsActive FROM Sorted WHERE RowNum BETWEEN (@PageNumber-1)*@PageSize+1 AND @PageNumber*@PageSize FOR JSON AUTO);
+        WHERE CC.IsActive=1 AND (@SearchTerm='' OR CC.CostCenterCode LIKE '%'+@SearchTerm+'%' OR CC.[Name] LIKE '%'+@SearchTerm+'%' OR CC.NameAr LIKE N'%'+@SearchTerm+N'%'))
+    SELECT @Items=(SELECT Id,CostCenterCode,[Name],NameAr,CompanyId,CompanyName,CompanyNameAr,BranchId,BranchName,BranchNameAr,ParentCostCenterId,ParentName,ParentNameAr,OwnerEmployeeId,OwnerName,OwnerNameAr,IsActive FROM Sorted WHERE RowNum BETWEEN (@PageNumber-1)*@PageSize+1 AND @PageNumber*@PageSize FOR JSON AUTO);
     INSERT INTO #T VALUES (@Total,@PageNumber,@PageSize,@Pages,@Items);
     SET @Result=(SELECT * FROM #T FOR JSON PATH, WITHOUT_ARRAY_WRAPPER); DROP TABLE #T; SELECT @Result AS result;
 END
@@ -2074,23 +2152,25 @@ GO
 DROP PROCEDURE IF EXISTS dbo.SP_GetAllJobGradesPagingWithSearch;
 GO
 CREATE PROCEDURE dbo.SP_GetAllJobGradesPagingWithSearch
-    @SearchTerm NVARCHAR(200)='', @SortColumnName NVARCHAR(50)='', @SortColumnDirection NVARCHAR(5)='ASC', @PageNumber INT=1, @PageSize INT=10
+    @SearchTerm NVARCHAR(200)='', @SortColumnName NVARCHAR(50)='', @SortColumnDirection NVARCHAR(5)='ASC', @PageNumber INT=1, @PageSize INT=10, @Lang NVARCHAR(10)=N'en'
 AS
 BEGIN
     SET NOCOUNT ON;
     CREATE TABLE #T ([RowCount] INT,[CurrentPage] INT,[PageSize] INT,[PageCount] INT,[Items] NVARCHAR(MAX));
     DECLARE @Total INT,@Pages INT,@Items NVARCHAR(MAX),@Result NVARCHAR(MAX);
-    SELECT @Total=COUNT(1) FROM dbo.JobGrades G WHERE G.IsActive=1 AND (@SearchTerm='' OR G.GradeCode LIKE '%'+@SearchTerm+'%' OR G.[Name] LIKE '%'+@SearchTerm+'%');
+    SELECT @Total=COUNT(1) FROM dbo.JobGrades G WHERE G.IsActive=1 AND (@SearchTerm='' OR G.GradeCode LIKE '%'+@SearchTerm+'%' OR G.[Name] LIKE '%'+@SearchTerm+'%' OR G.NameAr LIKE N'%'+@SearchTerm+N'%');
     SET @Pages=CEILING(@Total*1.0/@PageSize);
     ;WITH Sorted AS (
-        SELECT G.Id,G.GradeCode,G.[Name],G.GradeLevel,G.Band,G.RefMinSalary,G.RefMidSalary,G.RefMaxSalary,G.CurrencyCode,G.IsActive,
+        SELECT G.Id,G.GradeCode,G.[Name],G.NameAr,G.GradeLevel,G.Band,G.RefMinSalary,G.RefMidSalary,G.RefMaxSalary,G.CurrencyCode,G.IsActive,
                ROW_NUMBER() OVER (ORDER BY
                  CASE WHEN @SortColumnName='GradeLevel' AND @SortColumnDirection='ASC'  THEN G.GradeLevel END ASC,
                  CASE WHEN @SortColumnName='GradeLevel' AND @SortColumnDirection='DESC' THEN G.GradeLevel END DESC,
                  CASE WHEN @SortColumnName=''           AND @SortColumnDirection='ASC'  THEN G.GradeLevel END ASC,
-                 CASE WHEN @SortColumnName=''           AND @SortColumnDirection='DESC' THEN G.GradeLevel END DESC) AS RowNum
-        FROM dbo.JobGrades G WHERE G.IsActive=1 AND (@SearchTerm='' OR G.GradeCode LIKE '%'+@SearchTerm+'%' OR G.[Name] LIKE '%'+@SearchTerm+'%'))
-    SELECT @Items=(SELECT Id,GradeCode,[Name],GradeLevel,Band,RefMinSalary,RefMidSalary,RefMaxSalary,CurrencyCode,IsActive FROM Sorted WHERE RowNum BETWEEN (@PageNumber-1)*@PageSize+1 AND @PageNumber*@PageSize FOR JSON AUTO);
+                 CASE WHEN @SortColumnName=''           AND @SortColumnDirection='DESC' THEN G.GradeLevel END DESC,
+                 CASE WHEN @SortColumnName='Name'       AND @SortColumnDirection='ASC'  THEN CASE WHEN @Lang = N'ar' THEN COALESCE(NULLIF(G.NameAr, N''), G.[Name]) ELSE G.[Name] END END ASC,
+                 CASE WHEN @SortColumnName='Name'       AND @SortColumnDirection='DESC' THEN CASE WHEN @Lang = N'ar' THEN COALESCE(NULLIF(G.NameAr, N''), G.[Name]) ELSE G.[Name] END END DESC) AS RowNum
+        FROM dbo.JobGrades G WHERE G.IsActive=1 AND (@SearchTerm='' OR G.GradeCode LIKE '%'+@SearchTerm+'%' OR G.[Name] LIKE '%'+@SearchTerm+'%' OR G.NameAr LIKE N'%'+@SearchTerm+N'%'))
+    SELECT @Items=(SELECT Id,GradeCode,[Name],NameAr,GradeLevel,Band,RefMinSalary,RefMidSalary,RefMaxSalary,CurrencyCode,IsActive FROM Sorted WHERE RowNum BETWEEN (@PageNumber-1)*@PageSize+1 AND @PageNumber*@PageSize FOR JSON AUTO);
     INSERT INTO #T VALUES (@Total,@PageNumber,@PageSize,@Pages,@Items);
     SET @Result=(SELECT * FROM #T FOR JSON PATH, WITHOUT_ARRAY_WRAPPER); DROP TABLE #T; SELECT @Result AS result;
 END
@@ -2103,24 +2183,26 @@ GO
 DROP PROCEDURE IF EXISTS dbo.SP_GetAllHolidayCalendarsPagingWithSearch;
 GO
 CREATE PROCEDURE dbo.SP_GetAllHolidayCalendarsPagingWithSearch
-    @SearchTerm NVARCHAR(200)='', @SortColumnName NVARCHAR(50)='', @SortColumnDirection NVARCHAR(5)='ASC', @PageNumber INT=1, @PageSize INT=10
+    @SearchTerm NVARCHAR(200)='', @SortColumnName NVARCHAR(50)='', @SortColumnDirection NVARCHAR(5)='ASC', @PageNumber INT=1, @PageSize INT=10, @Lang NVARCHAR(10)=N'en'
 AS
 BEGIN
     SET NOCOUNT ON;
     CREATE TABLE #T ([RowCount] INT,[CurrentPage] INT,[PageSize] INT,[PageCount] INT,[Items] NVARCHAR(MAX));
     DECLARE @Total INT,@Pages INT,@Items NVARCHAR(MAX),@Result NVARCHAR(MAX);
-    SELECT @Total=COUNT(1) FROM dbo.HolidayCalendars H WHERE H.IsActive=1 AND (@SearchTerm='' OR H.CalendarCode LIKE '%'+@SearchTerm+'%' OR H.[Name] LIKE '%'+@SearchTerm+'%');
+    SELECT @Total=COUNT(1) FROM dbo.HolidayCalendars H WHERE H.IsActive=1 AND (@SearchTerm='' OR H.CalendarCode LIKE '%'+@SearchTerm+'%' OR H.[Name] LIKE '%'+@SearchTerm+'%' OR H.NameAr LIKE N'%'+@SearchTerm+N'%');
     SET @Pages=CEILING(@Total*1.0/@PageSize);
     ;WITH Sorted AS (
-        SELECT H.Id,H.CalendarCode,H.[Name],H.[Year],H.Country,H.IsActive,
+        SELECT H.Id,H.CalendarCode,H.[Name],H.NameAr,H.[Year],H.Country,H.IsActive,
                (SELECT COUNT(1) FROM dbo.HolidayDates D WHERE D.HolidayCalendarId=H.Id AND D.IsActive=1) AS HolidayCount,
                ROW_NUMBER() OVER (ORDER BY
                  CASE WHEN @SortColumnName='CalendarCode' AND @SortColumnDirection='ASC'  THEN H.CalendarCode END ASC,
                  CASE WHEN @SortColumnName='CalendarCode' AND @SortColumnDirection='DESC' THEN H.CalendarCode END DESC,
                  CASE WHEN @SortColumnName=''             AND @SortColumnDirection='ASC'  THEN H.[Year] END ASC,
-                 CASE WHEN @SortColumnName=''             AND @SortColumnDirection='DESC' THEN H.[Year] END DESC) AS RowNum
-        FROM dbo.HolidayCalendars H WHERE H.IsActive=1 AND (@SearchTerm='' OR H.CalendarCode LIKE '%'+@SearchTerm+'%' OR H.[Name] LIKE '%'+@SearchTerm+'%'))
-    SELECT @Items=(SELECT Id,CalendarCode,[Name],[Year],Country,HolidayCount,IsActive FROM Sorted WHERE RowNum BETWEEN (@PageNumber-1)*@PageSize+1 AND @PageNumber*@PageSize FOR JSON AUTO);
+                 CASE WHEN @SortColumnName=''             AND @SortColumnDirection='DESC' THEN H.[Year] END DESC,
+                 CASE WHEN @SortColumnName='Name'         AND @SortColumnDirection='ASC'  THEN CASE WHEN @Lang = N'ar' THEN COALESCE(NULLIF(H.NameAr, N''), H.[Name]) ELSE H.[Name] END END ASC,
+                 CASE WHEN @SortColumnName='Name'         AND @SortColumnDirection='DESC' THEN CASE WHEN @Lang = N'ar' THEN COALESCE(NULLIF(H.NameAr, N''), H.[Name]) ELSE H.[Name] END END DESC) AS RowNum
+        FROM dbo.HolidayCalendars H WHERE H.IsActive=1 AND (@SearchTerm='' OR H.CalendarCode LIKE '%'+@SearchTerm+'%' OR H.[Name] LIKE '%'+@SearchTerm+'%' OR H.NameAr LIKE N'%'+@SearchTerm+N'%'))
+    SELECT @Items=(SELECT Id,CalendarCode,[Name],NameAr,[Year],Country,HolidayCount,IsActive FROM Sorted WHERE RowNum BETWEEN (@PageNumber-1)*@PageSize+1 AND @PageNumber*@PageSize FOR JSON AUTO);
     INSERT INTO #T VALUES (@Total,@PageNumber,@PageSize,@Pages,@Items);
     SET @Result=(SELECT * FROM #T FOR JSON PATH, WITHOUT_ARRAY_WRAPPER); DROP TABLE #T; SELECT @Result AS result;
 END
@@ -2132,12 +2214,12 @@ IF OBJECT_ID('dbo.SP_GetHolidayDatesByCalendar','P') IS NOT NULL DROP PROCEDURE 
 GO
 DROP PROCEDURE IF EXISTS dbo.SP_GetHolidayDatesByCalendar;
 GO
-CREATE PROCEDURE dbo.SP_GetHolidayDatesByCalendar @CalendarId UNIQUEIDENTIFIER
+CREATE PROCEDURE dbo.SP_GetHolidayDatesByCalendar @CalendarId UNIQUEIDENTIFIER, @Lang NVARCHAR(10) = N'en'
 AS
 BEGIN
     SET NOCOUNT ON;
     SELECT (
-        SELECT D.Id,D.[Name],D.HolidayDate,D.HolidayTypeId,HT.[Name] AS HolidayTypeName,D.IsRecurring,D.[Description]
+        SELECT D.Id,D.[Name],D.NameAr,D.HolidayDate,D.HolidayTypeId,HT.[Name] AS HolidayTypeName,HT.NameAr AS HolidayTypeNameAr,D.IsRecurring,D.[Description]
         FROM dbo.HolidayDates D INNER JOIN dbo.HolidayTypes HT ON HT.Id=D.HolidayTypeId
         WHERE D.HolidayCalendarId=@CalendarId AND D.IsActive=1
         ORDER BY D.HolidayDate FOR JSON PATH
@@ -2152,26 +2234,26 @@ GO
 DROP PROCEDURE IF EXISTS dbo.SP_GetAllPositionsPagingWithSearch;
 GO
 CREATE PROCEDURE dbo.SP_GetAllPositionsPagingWithSearch
-    @SearchTerm NVARCHAR(200)='', @SortColumnName NVARCHAR(50)='', @SortColumnDirection NVARCHAR(5)='ASC', @PageNumber INT=1, @PageSize INT=10
+    @SearchTerm NVARCHAR(200)='', @SortColumnName NVARCHAR(50)='', @SortColumnDirection NVARCHAR(5)='ASC', @PageNumber INT=1, @PageSize INT=10, @Lang NVARCHAR(10)=N'en'
 AS
 BEGIN
     SET NOCOUNT ON;
     CREATE TABLE #T ([RowCount] INT,[CurrentPage] INT,[PageSize] INT,[PageCount] INT,[Items] NVARCHAR(MAX));
     DECLARE @Total INT,@Pages INT,@Items NVARCHAR(MAX),@Result NVARCHAR(MAX);
-    SELECT @Total=COUNT(1) FROM dbo.Positions P WHERE P.IsActive=1 AND (@SearchTerm='' OR P.PositionCode LIKE '%'+@SearchTerm+'%' OR P.Title LIKE '%'+@SearchTerm+'%');
+    SELECT @Total=COUNT(1) FROM dbo.Positions P WHERE P.IsActive=1 AND (@SearchTerm='' OR P.PositionCode LIKE '%'+@SearchTerm+'%' OR P.Title LIKE '%'+@SearchTerm+'%' OR P.TitleAr LIKE N'%'+@SearchTerm+N'%');
     SET @Pages=CEILING(@Total*1.0/@PageSize);
     ;WITH Sorted AS (
-        SELECT P.Id,P.PositionCode,P.Title,P.DesignationId,dsg.[Name] AS DesignationName,
-               P.CompanyId,co.[Name] AS CompanyName,P.BranchId,br.[Name] AS BranchName,
-               P.CostCenterId,cc.[Name] AS CostCenterName,P.JobGradeId,g.[Name] AS GradeName,
-               P.DepartmentId,dp.[Name] AS DepartmentName,P.ReportsToPositionId,rp.Title AS ReportsToTitle,
+        SELECT P.Id,P.PositionCode,P.Title,P.TitleAr,P.DesignationId,dsg.[Name] AS DesignationName,dsg.NameAr AS DesignationNameAr,
+               P.CompanyId,co.[Name] AS CompanyName,co.NameAr AS CompanyNameAr,P.BranchId,br.[Name] AS BranchName,br.NameAr AS BranchNameAr,
+               P.CostCenterId,cc.[Name] AS CostCenterName,cc.NameAr AS CostCenterNameAr,P.JobGradeId,g.[Name] AS GradeName,g.NameAr AS GradeNameAr,
+               P.DepartmentId,dp.[Name] AS DepartmentName,dp.NameAr AS DepartmentNameAr,P.ReportsToPositionId,rp.Title AS ReportsToTitle,rp.TitleAr AS ReportsToTitleAr,
                P.BudgetedHeadcount,P.FilledHeadcount,(P.BudgetedHeadcount-P.FilledHeadcount) AS OpenHeadcount,
-               P.StatusId,ps.[Name] AS StatusName,P.Grade,P.EmploymentType,P.WorkLocation,P.MinSalary,P.MaxSalary,P.SalaryCurrency,P.EffectiveFrom,P.EffectiveTo,P.[Description],P.IsActive,P.CreatedDate,P.UpdatedDate,
+               P.StatusId,ps.[Name] AS StatusName,ps.NameAr AS StatusNameAr,P.Grade,P.EmploymentType,P.WorkLocation,P.MinSalary,P.MaxSalary,P.SalaryCurrency,P.EffectiveFrom,P.EffectiveTo,P.[Description],P.DescriptionAr,P.IsActive,P.CreatedDate,P.UpdatedDate,
                ROW_NUMBER() OVER (ORDER BY
                  CASE WHEN @SortColumnName='PositionCode' AND @SortColumnDirection='ASC'  THEN P.PositionCode END ASC,
                  CASE WHEN @SortColumnName='PositionCode' AND @SortColumnDirection='DESC' THEN P.PositionCode END DESC,
-                 CASE WHEN @SortColumnName=''             AND @SortColumnDirection='ASC'  THEN P.Title END ASC,
-                 CASE WHEN @SortColumnName=''             AND @SortColumnDirection='DESC' THEN P.Title END DESC) AS RowNum
+                 CASE WHEN @SortColumnName IN ('','Title') AND @SortColumnDirection='ASC'  THEN CASE WHEN @Lang = N'ar' THEN COALESCE(NULLIF(P.TitleAr, N''), P.Title) ELSE P.Title END END ASC,
+                 CASE WHEN @SortColumnName IN ('','Title') AND @SortColumnDirection='DESC' THEN CASE WHEN @Lang = N'ar' THEN COALESCE(NULLIF(P.TitleAr, N''), P.Title) ELSE P.Title END END DESC) AS RowNum
         FROM dbo.Positions P
         LEFT JOIN dbo.Designations dsg ON dsg.Id=P.DesignationId
         LEFT JOIN dbo.Companies co ON co.Id=P.CompanyId
@@ -2181,8 +2263,8 @@ BEGIN
         LEFT JOIN dbo.Departments dp ON dp.Id=P.DepartmentId
         LEFT JOIN dbo.Positions rp ON rp.Id=P.ReportsToPositionId
         INNER JOIN dbo.PositionStatuses ps ON ps.Id=P.StatusId
-        WHERE P.IsActive=1 AND (@SearchTerm='' OR P.PositionCode LIKE '%'+@SearchTerm+'%' OR P.Title LIKE '%'+@SearchTerm+'%'))
-    SELECT @Items=(SELECT Id,PositionCode,Title,DesignationId,DesignationName,CompanyId,CompanyName,BranchId,BranchName,CostCenterId,CostCenterName,JobGradeId,GradeName,DepartmentId,DepartmentName,ReportsToPositionId,ReportsToTitle,BudgetedHeadcount,FilledHeadcount,OpenHeadcount,StatusId,StatusName,Grade,EmploymentType,WorkLocation,MinSalary,MaxSalary,SalaryCurrency,EffectiveFrom,EffectiveTo,[Description],IsActive,CreatedDate,UpdatedDate FROM Sorted WHERE RowNum BETWEEN (@PageNumber-1)*@PageSize+1 AND @PageNumber*@PageSize FOR JSON AUTO);
+        WHERE P.IsActive=1 AND (@SearchTerm='' OR P.PositionCode LIKE '%'+@SearchTerm+'%' OR P.Title LIKE '%'+@SearchTerm+'%' OR P.TitleAr LIKE N'%'+@SearchTerm+N'%'))
+    SELECT @Items=(SELECT Id,PositionCode,Title,TitleAr,DesignationId,DesignationName,DesignationNameAr,CompanyId,CompanyName,CompanyNameAr,BranchId,BranchName,BranchNameAr,CostCenterId,CostCenterName,CostCenterNameAr,JobGradeId,GradeName,GradeNameAr,DepartmentId,DepartmentName,DepartmentNameAr,ReportsToPositionId,ReportsToTitle,ReportsToTitleAr,BudgetedHeadcount,FilledHeadcount,OpenHeadcount,StatusId,StatusName,StatusNameAr,Grade,EmploymentType,WorkLocation,MinSalary,MaxSalary,SalaryCurrency,EffectiveFrom,EffectiveTo,[Description],DescriptionAr,IsActive,CreatedDate,UpdatedDate FROM Sorted WHERE RowNum BETWEEN (@PageNumber-1)*@PageSize+1 AND @PageNumber*@PageSize FOR JSON AUTO);
     INSERT INTO #T VALUES (@Total,@PageNumber,@PageSize,@Pages,@Items);
     SET @Result=(SELECT * FROM #T FOR JSON PATH, WITHOUT_ARRAY_WRAPPER); DROP TABLE #T; SELECT @Result AS result;
 END
@@ -2206,11 +2288,11 @@ BEGIN
         BEGIN TRAN;
         DECLARE @Budget INT,@Filled INT,@Status INT;
         SELECT @Budget=BudgetedHeadcount,@Filled=FilledHeadcount,@Status=StatusId FROM dbo.Positions WHERE Id=@PositionId;
-        IF @Budget IS NULL BEGIN ROLLBACK; SELECT 0 AS RowsAffected,'Position not found.' AS [Message]; RETURN; END
+        IF @Budget IS NULL BEGIN ROLLBACK; SELECT 0 AS RowsAffected,'Position not found.' AS [Message], N'POSITION_NOT_FOUND' AS [MessageCode]; RETURN; END
 
         DECLARE @NewFilled INT = @Filled + @Delta;
-        IF @NewFilled < 0 BEGIN ROLLBACK; SELECT 0 AS RowsAffected,'Filled count cannot go below zero.' AS [Message]; RETURN; END
-        IF @NewFilled > @Budget BEGIN ROLLBACK; SELECT 0 AS RowsAffected,'Assigning would exceed budgeted headcount.' AS [Message]; RETURN; END
+        IF @NewFilled < 0 BEGIN ROLLBACK; SELECT 0 AS RowsAffected,'Filled count cannot go below zero.' AS [Message], N'POSITION_FILLED_BELOW_ZERO' AS [MessageCode]; RETURN; END
+        IF @NewFilled > @Budget BEGIN ROLLBACK; SELECT 0 AS RowsAffected,'Assigning would exceed budgeted headcount.' AS [Message], N'POSITION_HEADCOUNT_EXCEEDED' AS [MessageCode]; RETURN; END
 
         DECLARE @NewStatus INT = CASE
             WHEN @Status IN (4,5) THEN @Status                 -- respect OnHold/Closed
@@ -2219,9 +2301,9 @@ BEGIN
 
         UPDATE dbo.Positions SET FilledHeadcount=@NewFilled, StatusId=@NewStatus, UpdatedBy=@UpdatedBy, UpdatedDate=GETUTCDATE() WHERE Id=@PositionId;
         COMMIT;
-        SELECT 1 AS RowsAffected, CONCAT('Position headcount updated (',@NewFilled,'/',@Budget,').') AS [Message];
+        SELECT 1 AS RowsAffected, CONCAT('Position headcount updated (',@NewFilled,'/',@Budget,').') AS [Message], N'POSITION_HEADCOUNT_UPDATED' AS [MessageCode], CONCAT(@NewFilled,'|',@Budget) AS [MessageArgs];
     END TRY
-    BEGIN CATCH IF @@TRANCOUNT>0 ROLLBACK; SELECT 0 AS RowsAffected, ERROR_MESSAGE() AS [Message]; END CATCH
+    BEGIN CATCH IF @@TRANCOUNT>0 ROLLBACK; SELECT 0 AS RowsAffected, ERROR_MESSAGE() AS [Message], N'SP_ERROR' AS [MessageCode]; END CATCH
 END
 GO
 -- =============================================================================
@@ -2236,11 +2318,11 @@ AS
 BEGIN
     SET NOCOUNT ON;
     BEGIN TRY
-        IF NOT EXISTS (SELECT 1 FROM dbo.Positions WHERE Id=@Id) BEGIN SELECT 0 AS RowsAffected,'Position not found.' AS [Message]; RETURN; END
+        IF NOT EXISTS (SELECT 1 FROM dbo.Positions WHERE Id=@Id) BEGIN SELECT 0 AS RowsAffected,'Position not found.' AS [Message], N'POSITION_NOT_FOUND' AS [MessageCode]; RETURN; END
         UPDATE dbo.Positions SET StatusId=@StatusId, UpdatedBy=@UpdatedBy, UpdatedDate=GETUTCDATE() WHERE Id=@Id;
-        SELECT 1 AS RowsAffected,'Position status updated.' AS [Message];
+        SELECT 1 AS RowsAffected,'Position status updated.' AS [Message], N'POSITION_STATUS_UPDATED' AS [MessageCode];
     END TRY
-    BEGIN CATCH SELECT 0 AS RowsAffected, ERROR_MESSAGE() AS [Message]; END CATCH
+    BEGIN CATCH SELECT 0 AS RowsAffected, ERROR_MESSAGE() AS [Message], N'SP_ERROR' AS [MessageCode]; END CATCH
 END
 GO
 -- =============================================================================
@@ -2251,23 +2333,23 @@ IF OBJECT_ID('dbo.SP_GetPositionOrgTree','P') IS NOT NULL DROP PROCEDURE dbo.SP_
 GO
 DROP PROCEDURE IF EXISTS dbo.SP_GetPositionOrgTree;
 GO
-CREATE PROCEDURE dbo.SP_GetPositionOrgTree @RootPositionId UNIQUEIDENTIFIER = NULL
+CREATE PROCEDURE dbo.SP_GetPositionOrgTree @RootPositionId UNIQUEIDENTIFIER = NULL, @Lang NVARCHAR(10) = N'en'
 AS
 BEGIN
     SET NOCOUNT ON;
     ;WITH Tree AS (
-        SELECT P.Id,P.PositionCode,P.Title,P.ReportsToPositionId,P.BudgetedHeadcount,P.FilledHeadcount,P.StatusId,0 AS Depth,
-               CAST(RIGHT('0000000000'+CAST(ROW_NUMBER() OVER (ORDER BY P.Title) AS VARCHAR(10)),10) AS VARCHAR(MAX)) AS SortPath
+        SELECT P.Id,P.PositionCode,P.Title,P.TitleAr,P.ReportsToPositionId,P.BudgetedHeadcount,P.FilledHeadcount,P.StatusId,0 AS Depth,
+               CAST(RIGHT('0000000000'+CAST(ROW_NUMBER() OVER (ORDER BY CASE WHEN @Lang = N'ar' THEN COALESCE(NULLIF(P.TitleAr, N''), P.Title) ELSE P.Title END) AS VARCHAR(10)),10) AS VARCHAR(MAX)) AS SortPath
         FROM dbo.Positions P
         WHERE P.IsActive=1 AND ((@RootPositionId IS NULL AND (P.ReportsToPositionId IS NULL
                     OR NOT EXISTS (SELECT 1 FROM dbo.Positions M WHERE M.Id=P.ReportsToPositionId AND M.IsActive=1)))
                OR (@RootPositionId IS NOT NULL AND P.Id=@RootPositionId))
         UNION ALL
-        SELECT C.Id,C.PositionCode,C.Title,C.ReportsToPositionId,C.BudgetedHeadcount,C.FilledHeadcount,C.StatusId,T.Depth+1,
-               T.SortPath+'.'+RIGHT('0000000000'+CAST(ROW_NUMBER() OVER (ORDER BY C.Title) AS VARCHAR(10)),10)
+        SELECT C.Id,C.PositionCode,C.Title,C.TitleAr,C.ReportsToPositionId,C.BudgetedHeadcount,C.FilledHeadcount,C.StatusId,T.Depth+1,
+               T.SortPath+'.'+RIGHT('0000000000'+CAST(ROW_NUMBER() OVER (ORDER BY CASE WHEN @Lang = N'ar' THEN COALESCE(NULLIF(C.TitleAr, N''), C.Title) ELSE C.Title END) AS VARCHAR(10)),10)
         FROM dbo.Positions C INNER JOIN Tree T ON C.ReportsToPositionId=T.Id WHERE C.IsActive=1)
-    SELECT (SELECT T.Id,T.PositionCode,T.Title,T.Depth,T.ReportsToPositionId AS ManagerId,
-                   T.BudgetedHeadcount,T.FilledHeadcount,ps.[Name] AS StatusName
+    SELECT (SELECT T.Id,T.PositionCode,T.Title,T.TitleAr,T.Depth,T.ReportsToPositionId AS ManagerId,
+                   T.BudgetedHeadcount,T.FilledHeadcount,ps.[Name] AS StatusName,ps.NameAr AS StatusNameAr
             FROM Tree T INNER JOIN dbo.PositionStatuses ps ON ps.Id=T.StatusId
             ORDER BY T.SortPath FOR JSON PATH) AS result
     OPTION (MAXRECURSION 100);
@@ -2293,7 +2375,8 @@ CREATE PROCEDURE dbo.SP_GetAllRequisitionsPagingWithSearch
     @SortColumnName      NVARCHAR(50)  = '',
     @SortColumnDirection NVARCHAR(5)   = 'ASC',
     @PageNumber          INT           = 1,
-    @PageSize            INT           = 10
+    @PageSize            INT           = 10,
+    @Lang                NVARCHAR(10)  = N'en'
 AS
 BEGIN
     SET NOCOUNT ON;
@@ -2302,7 +2385,9 @@ BEGIN
 
     SELECT @TotalRecords = COUNT(1)
     FROM dbo.ManpowerRequisitions R
-    WHERE (@SearchTerm = '' OR R.RequisitionCode LIKE '%' + @SearchTerm + '%');
+    LEFT JOIN dbo.Positions P ON P.Id = R.PositionId
+    WHERE (@SearchTerm = '' OR R.RequisitionCode LIKE '%' + @SearchTerm + '%'
+           OR P.Title LIKE '%' + @SearchTerm + '%' OR P.TitleAr LIKE N'%' + @SearchTerm + N'%');
 
     SET @TotalPages = CEILING(@TotalRecords * 1.0 / @PageSize);
 
@@ -2310,8 +2395,9 @@ BEGIN
     (
         SELECT
             R.Id, R.RequisitionCode, R.NumberOfVacancies, R.RequiredByDate, R.IsReplacement,
-            R.StatusId, RS.[Name] AS StatusName,
-            P.Title AS PositionTitle, D.[Name] AS DepartmentName, DG.[Name] AS DesignationName,
+            R.StatusId, RS.[Name] AS StatusName, RS.NameAr AS StatusNameAr,
+            P.Title AS PositionTitle, P.TitleAr AS PositionTitleAr, D.[Name] AS DepartmentName, D.NameAr AS DepartmentNameAr,
+            DG.[Name] AS DesignationName, DG.NameAr AS DesignationNameAr,
             (SELECT COUNT(1) FROM dbo.JobPostings JP WHERE JP.ManpowerRequisitionId = R.Id) AS PostingCount,
             R.CreatedDate, R.UpdatedDate,
             ROW_NUMBER() OVER (
@@ -2326,12 +2412,14 @@ BEGIN
         LEFT JOIN dbo.Positions    P  ON P.Id  = R.PositionId
         LEFT JOIN dbo.Departments  D  ON D.Id  = R.DepartmentId
         LEFT JOIN dbo.Designations DG ON DG.Id = R.DesignationId
-        WHERE (@SearchTerm = '' OR R.RequisitionCode LIKE '%' + @SearchTerm + '%')
+        WHERE (@SearchTerm = '' OR R.RequisitionCode LIKE '%' + @SearchTerm + '%'
+               OR P.Title LIKE '%' + @SearchTerm + '%' OR P.TitleAr LIKE N'%' + @SearchTerm + N'%')
     )
     SELECT @Items =
     (
         SELECT Id, RequisitionCode, NumberOfVacancies, RequiredByDate, IsReplacement,
-               StatusId, StatusName, PositionTitle, DepartmentName, DesignationName, PostingCount
+               StatusId, StatusName, StatusNameAr, PositionTitle, PositionTitleAr, DepartmentName, DepartmentNameAr,
+               DesignationName, DesignationNameAr, PostingCount
         FROM Sorted
         WHERE RowNum BETWEEN (@PageNumber-1)*@PageSize+1 AND @PageNumber*@PageSize
         FOR JSON AUTO
@@ -2356,7 +2444,8 @@ CREATE PROCEDURE dbo.SP_GetAllJobPostingsPagingWithSearch
     @SortColumnName      NVARCHAR(50)  = '',
     @SortColumnDirection NVARCHAR(5)   = 'ASC',
     @PageNumber          INT           = 1,
-    @PageSize            INT           = 10
+    @PageSize            INT           = 10,
+    @Lang                NVARCHAR(10)  = N'en'
 AS
 BEGIN
     SET NOCOUNT ON;
@@ -2373,7 +2462,7 @@ BEGIN
     (
         SELECT
             JP.Id, JP.PostingCode, JP.Title, JP.WorkLocation, JP.IsRemote, JP.PostedDate, JP.ClosingDate,
-            JP.StatusId, PS.[Name] AS StatusName,
+            JP.StatusId, PS.[Name] AS StatusName, PS.NameAr AS StatusNameAr,
             dbo.fn_CountApplicantsByPosting(JP.Id) AS ApplicantCount,
             JP.CreatedDate,
             ROW_NUMBER() OVER (
@@ -2390,7 +2479,7 @@ BEGIN
     SELECT @Items =
     (
         SELECT Id, PostingCode, Title, WorkLocation, IsRemote, PostedDate, ClosingDate,
-               StatusId, StatusName, ApplicantCount
+               StatusId, StatusName, StatusNameAr, ApplicantCount
         FROM Sorted
         WHERE RowNum BETWEEN (@PageNumber-1)*@PageSize+1 AND @PageNumber*@PageSize
         FOR JSON AUTO
@@ -2415,7 +2504,8 @@ CREATE PROCEDURE dbo.SP_GetAllCandidatesPagingWithSearch
     @SortColumnName      NVARCHAR(50)  = '',
     @SortColumnDirection NVARCHAR(5)   = 'ASC',
     @PageNumber          INT           = 1,
-    @PageSize            INT           = 10
+    @PageSize            INT           = 10,
+    @Lang                NVARCHAR(10)  = N'en'
 AS
 BEGIN
     SET NOCOUNT ON;
@@ -2471,13 +2561,14 @@ GO
 DROP PROCEDURE IF EXISTS dbo.SP_GetApplicationsByPosting;
 GO
 CREATE PROCEDURE dbo.SP_GetApplicationsByPosting
-    @JobPostingId UNIQUEIDENTIFIER
+    @JobPostingId UNIQUEIDENTIFIER,
+    @Lang         NVARCHAR(10) = N'en'
 AS
 BEGIN
     SET NOCOUNT ON;
     SELECT
     (
-        SELECT A.Id, A.ApplicationCode, A.StageId, ST.[Name] AS StageName, A.AppliedDate, A.ScreeningScore,
+        SELECT A.Id, A.ApplicationCode, A.StageId, ST.[Name] AS StageName, ST.NameAr AS StageNameAr, A.AppliedDate, A.ScreeningScore,
                C.Id AS CandidateId, C.FullName AS CandidateName, C.Email, C.Phone,
                C.TotalExperienceYears, C.ExpectedSalary, C.ResumeUrl, C.Source
         FROM dbo.JobApplications A
@@ -2498,16 +2589,17 @@ GO
 DROP PROCEDURE IF EXISTS dbo.SP_GetInterviewsByApplication;
 GO
 CREATE PROCEDURE dbo.SP_GetInterviewsByApplication
-    @JobApplicationId UNIQUEIDENTIFIER
+    @JobApplicationId UNIQUEIDENTIFIER,
+    @Lang             NVARCHAR(10) = N'en'
 AS
 BEGIN
     SET NOCOUNT ON;
     SELECT
     (
-        SELECT I.Id, I.RoundNumber, I.RoundName, I.InterviewModeId, IM.[Name] AS ModeName,
+        SELECT I.Id, I.RoundNumber, I.RoundName, I.InterviewModeId, IM.[Name] AS ModeName, IM.NameAr AS ModeNameAr,
                I.ScheduledAt, I.DurationMinutes, I.[Location], I.MeetingLink,
                I.OverallRating, I.Recommendation, I.IsCompleted,
-               (SELECT PM.InterviewerEmployeeId, E.FullName AS InterviewerName, PM.IsPanelLead, PM.IndividualRating
+               (SELECT PM.InterviewerEmployeeId, E.FullName AS InterviewerName, E.FullNameAr AS InterviewerNameAr, PM.IsPanelLead, PM.IndividualRating
                 FROM dbo.InterviewPanelMembers PM
                 LEFT JOIN dbo.Employees E ON E.Id = PM.InterviewerEmployeeId
                 WHERE PM.InterviewId = I.Id FOR JSON PATH) AS Panel
@@ -2570,7 +2662,7 @@ BEGIN
         IF EXISTS (SELECT 1 FROM dbo.JobApplications WHERE JobPostingId = @JobPostingId AND CandidateId = @CandidateId)
         BEGIN
             ROLLBACK;
-            SELECT 0 AS RowsAffected, 'Candidate already applied to this posting.' AS [Message];
+            SELECT 0 AS RowsAffected, 'Candidate already applied to this posting.' AS [Message], N'APPLICATION_DUPLICATE' AS [MessageCode];
             RETURN;
         END
 
@@ -2583,12 +2675,12 @@ BEGIN
             (@AppId, @acode, @JobPostingId, @CandidateId, 1, GETUTCDATE(), @CreatedBy, GETUTCDATE(), 1);
 
         COMMIT;
-        SELECT 1 AS RowsAffected, 'Application captured successfully.' AS [Message],
+        SELECT 1 AS RowsAffected, 'Application captured successfully.' AS [Message], N'APPLICATION_CAPTURE_SUCCESS' AS [MessageCode],
                @acode AS ApplicationCode, @CandidateId AS CandidateId, @AppId AS ApplicationId;
     END TRY
     BEGIN CATCH
         IF @@TRANCOUNT > 0 ROLLBACK;
-        SELECT 0 AS RowsAffected, ERROR_MESSAGE() AS [Message];
+        SELECT 0 AS RowsAffected, ERROR_MESSAGE() AS [Message], N'SP_ERROR' AS [MessageCode];
     END CATCH
 END
 GO
@@ -2620,7 +2712,7 @@ BEGIN
         UpdatedDate     = GETUTCDATE()
     WHERE Id = @Id;
 
-    SELECT @@ROWCOUNT AS RowsAffected, 'Stage updated.' AS [Message];
+    SELECT @@ROWCOUNT AS RowsAffected, 'Stage updated.' AS [Message], N'APPLICATION_STAGE_UPDATED' AS [MessageCode];
 END
 GO
 GO
@@ -3125,13 +3217,13 @@ BEGIN
         FROM dbo.JobOffers WHERE Id = @JobOfferId;
 
         IF @CandidateId IS NULL
-        BEGIN ROLLBACK; SELECT 0 AS RowsAffected, 'Offer not found.' AS [Message]; RETURN; END
+        BEGIN ROLLBACK; SELECT 0 AS RowsAffected, 'Offer not found.' AS [Message], N'OFFER_NOT_FOUND' AS [MessageCode]; RETURN; END
 
         IF @StatusId <> 3   -- EnumOfferStatus.Accepted
-        BEGIN ROLLBACK; SELECT 0 AS RowsAffected, 'Offer must be Accepted before onboarding.' AS [Message]; RETURN; END
+        BEGIN ROLLBACK; SELECT 0 AS RowsAffected, 'Offer must be Accepted before onboarding.' AS [Message], N'OFFER_NOT_ACCEPTED' AS [MessageCode]; RETURN; END
 
         IF @ConvertedEmployeeId IS NOT NULL OR EXISTS (SELECT 1 FROM dbo.Onboardings WHERE JobOfferId = @JobOfferId)
-        BEGIN ROLLBACK; SELECT 0 AS RowsAffected, 'This offer has already been onboarded.' AS [Message]; RETURN; END
+        BEGIN ROLLBACK; SELECT 0 AS RowsAffected, 'This offer has already been onboarded.' AS [Message], N'OFFER_ALREADY_ONBOARDED' AS [MessageCode]; RETURN; END
 
         -- ---- candidate snapshot -------------------------------------------
         DECLARE @FirstName NVARCHAR(100), @LastName NVARCHAR(100), @Email NVARCHAR(200),
@@ -3164,24 +3256,30 @@ BEGIN
         IF @CompanyId IS NULL
             SELECT TOP 1 @CompanyId = Id FROM dbo.Companies WHERE IsActive = 1 ORDER BY CreatedDate;
         IF @CompanyId IS NULL
-        BEGIN ROLLBACK; SELECT 0 AS RowsAffected, 'No active company is configured — set one up in Organization Setup first.' AS [Message]; RETURN; END
+        BEGIN ROLLBACK; SELECT 0 AS RowsAffected, 'No active company is configured — set one up in Organization Setup first.' AS [Message], N'ONBOARDING_NO_ACTIVE_COMPANY' AS [MessageCode]; RETURN; END
 
         IF @PositionId IS NOT NULL AND @Budget IS NOT NULL AND @Filled >= @Budget
-        BEGIN ROLLBACK; SELECT 0 AS RowsAffected, 'The offered position has no vacant seat left (raise its budgeted headcount first).' AS [Message]; RETURN; END
+        BEGIN ROLLBACK; SELECT 0 AS RowsAffected, 'The offered position has no vacant seat left (raise its budgeted headcount first).' AS [Message], N'ONBOARDING_NO_VACANT_SEAT' AS [MessageCode]; RETURN; END
 
         -- official e-mail is unique; keep the candidate address as personal e-mail if already taken
         DECLARE @OfficialEmail NVARCHAR(200) =
             CASE WHEN EXISTS (SELECT 1 FROM dbo.Employees WHERE OfficialEmail = @Email) THEN NULL ELSE @Email END;
 
+        -- SearchText as ArabicText.BuildSearchText(400, FullName, FullNameAr, EmployeeCode, OfficialEmail) would
+        -- build it: the candidate has no Arabic name, so lower-case English parts joined by one space.
+        DECLARE @SearchText NVARCHAR(400) = LEFT(LOWER(STUFF(CONCAT(N' ' + NULLIF(LTRIM(RTRIM(@FullName)), N''),
+                                                                  N' ' + NULLIF(LTRIM(RTRIM(@EmpCode)), N''),
+                                                                  N' ' + NULLIF(LTRIM(RTRIM(@OfficialEmail)), N'')), 1, 1, N'')), 400);
+
         INSERT INTO dbo.Employees
-            (Id, EmployeeCode, AppUserId, OfficialEmail, FirstName, LastName, FullName,
+            (Id, EmployeeCode, AppUserId, OfficialEmail, FirstName, LastName, FullName, SearchText,
              DateOfBirth, Gender, Nationality, PersonalEmail, MobileNumber,
              CompanyId, BranchId, CostCenterId, PositionId, JobGradeId,
              DepartmentId, DesignationId, ReportingManagerId, DateOfJoining,
              EmploymentType, EmploymentStatus, WorkLocation, BasicSalary, SalaryCurrency,
              CreatedBy, CreatedDate, IsActive)
         VALUES
-            (@EmployeeId, @EmpCode, NULL, @OfficialEmail, @FirstName, @LastName, @FullName,
+            (@EmployeeId, @EmpCode, NULL, @OfficialEmail, @FirstName, @LastName, @FullName, @SearchText,
              @DOB, @Gender, @Nationality, @Email, @Phone,
              @CompanyId, @BranchId, @CostCenterId, @PositionId, @JobGradeId,
              @DepartmentId, @DesignationId, @ReportingManagerId, @JoiningDate,
@@ -3226,16 +3324,21 @@ BEGIN
         -- ---- enqueue the integration event (transactional outbox) ----------
         -- Payload mirrors EmployeeOnboardedEvent. Security consumes this, creates
         -- the AppUser, sends the welcome email, and writes AppUserId back.
+        -- Arabic names and the company's default language are optional fields (older consumers ignore them).
         DECLARE @Payload NVARCHAR(MAX) =
         (
             SELECT
                 @EmployeeId    AS EmployeeId,
                 @EmpCode       AS EmployeeCode,
                 @FullName      AS FullName,
+                (SELECT TOP 1 FullNameAr FROM dbo.Employees WHERE Id = @EmployeeId) AS FullNameAr,
                 @Email         AS OfficialEmail,
                 @DepartmentId  AS DepartmentId,
                 @DesignationId AS DesignationId,
                 (SELECT TOP 1 [Name] FROM dbo.Designations WHERE Id = @DesignationId) AS DesignationName,
+                (SELECT TOP 1 NameAr FROM dbo.Designations WHERE Id = @DesignationId) AS DesignationNameAr,
+                (SELECT TOP 1 CASE WHEN DefaultLanguage = N'ar' THEN N'ar' ELSE N'en' END
+                   FROM dbo.Companies WHERE Id = @CompanyId) AS PreferredLanguage,
                 @JoiningDate   AS DateOfJoining,
                 @OnbId         AS OnboardingId
             FOR JSON PATH, WITHOUT_ARRAY_WRAPPER
@@ -3247,12 +3350,12 @@ BEGIN
             (NEWID(), 'EmployeeOnboardedEvent', 'hr.employee.onboarded', 'Employee', @EmployeeId, @Payload, GETUTCDATE());
 
         COMMIT;
-        SELECT 1 AS RowsAffected, 'Employee onboarded; event queued.' AS [Message],
+        SELECT 1 AS RowsAffected, 'Employee onboarded; event queued.' AS [Message], N'ONBOARDING_START_SUCCESS' AS [MessageCode],
                @EmployeeId AS EmployeeId, @EmpCode AS EmployeeCode, @OnbId AS OnboardingId, @OnbCode AS OnboardingCode;
     END TRY
     BEGIN CATCH
         IF @@TRANCOUNT > 0 ROLLBACK;
-        SELECT 0 AS RowsAffected, ERROR_MESSAGE() AS [Message];
+        SELECT 0 AS RowsAffected, ERROR_MESSAGE() AS [Message], N'SP_ERROR' AS [MessageCode];
     END CATCH
 END
 GO
@@ -3269,7 +3372,8 @@ CREATE PROCEDURE dbo.SP_GetAllOnboardingsPagingWithSearch
     @SortColumnName      NVARCHAR(50)  = '',
     @SortColumnDirection NVARCHAR(5)   = 'ASC',
     @PageNumber          INT           = 1,
-    @PageSize            INT           = 10
+    @PageSize            INT           = 10,
+    @Lang                NVARCHAR(10)  = N'en'
 AS
 BEGIN
     SET NOCOUNT ON;
@@ -3285,10 +3389,10 @@ BEGIN
     ;WITH Sorted AS
     (
         SELECT
-            O.Id, O.OnboardingCode, O.JoiningDate, O.StatusId, OS.[Name] AS StatusName,
+            O.Id, O.OnboardingCode, O.JoiningDate, O.StatusId, OS.[Name] AS StatusName, OS.NameAr AS StatusNameAr,
             O.ChecklistTotal, O.ChecklistDone,
-            C.FullName AS CandidateName, E.EmployeeCode, E.FullName AS EmployeeName,
-            D.[Name] AS DepartmentName, DG.[Name] AS DesignationName,
+            C.FullName AS CandidateName, E.EmployeeCode, E.FullName AS EmployeeName, E.FullNameAr AS EmployeeNameAr,
+            D.[Name] AS DepartmentName, D.NameAr AS DepartmentNameAr, DG.[Name] AS DesignationName, DG.NameAr AS DesignationNameAr,
             O.CreatedDate,
             ROW_NUMBER() OVER (
                 ORDER BY
@@ -3307,8 +3411,9 @@ BEGIN
     )
     SELECT @Items =
     (
-        SELECT Id, OnboardingCode, JoiningDate, StatusId, StatusName, ChecklistTotal, ChecklistDone,
-               CandidateName, EmployeeCode, EmployeeName, DepartmentName, DesignationName
+        SELECT Id, OnboardingCode, JoiningDate, StatusId, StatusName, StatusNameAr, ChecklistTotal, ChecklistDone,
+               CandidateName, EmployeeCode, EmployeeName, EmployeeNameAr, DepartmentName, DepartmentNameAr,
+               DesignationName, DesignationNameAr
         FROM Sorted
         WHERE RowNum BETWEEN (@PageNumber-1)*@PageSize+1 AND @PageNumber*@PageSize
         FOR JSON AUTO
@@ -3329,14 +3434,15 @@ GO
 DROP PROCEDURE IF EXISTS dbo.SP_GetOnboardingTasks;
 GO
 CREATE PROCEDURE dbo.SP_GetOnboardingTasks
-    @OnboardingId UNIQUEIDENTIFIER
+    @OnboardingId UNIQUEIDENTIFIER,
+    @Lang         NVARCHAR(10) = N'en'
 AS
 BEGIN
     SET NOCOUNT ON;
     SELECT
     (
         SELECT T.Id, T.Title, T.[Description], T.OwnerRole, T.DueDate,
-               T.StatusId, TS.[Name] AS StatusName, T.CompletedDate, T.SortOrder
+               T.StatusId, TS.[Name] AS StatusName, TS.NameAr AS StatusNameAr, T.CompletedDate, T.SortOrder
         FROM dbo.OnboardingTasks T
         INNER JOIN dbo.OnboardingTaskStatuses TS ON TS.Id = T.StatusId
         WHERE T.OnboardingId = @OnboardingId
@@ -3354,6 +3460,7 @@ GO
 DROP PROCEDURE IF EXISTS dbo.SP_GetAcceptedOffersAwaitingOnboarding;
 GO
 CREATE PROCEDURE dbo.SP_GetAcceptedOffersAwaitingOnboarding
+    @Lang NVARCHAR(10) = N'en'
 AS
 BEGIN
     SET NOCOUNT ON;
@@ -3361,7 +3468,8 @@ BEGIN
     (
         SELECT JO.Id, JO.OfferCode, JO.JoiningDate, JO.OfferedSalary,
                C.FullName AS CandidateName, C.Email,
-               D.[Name] AS DepartmentName, DG.[Name] AS DesignationName
+               D.[Name] AS DepartmentName, D.NameAr AS DepartmentNameAr,
+               DG.[Name] AS DesignationName, DG.NameAr AS DesignationNameAr
         FROM dbo.JobOffers JO
         INNER JOIN dbo.Candidates    C  ON C.Id  = JO.CandidateId
         LEFT JOIN dbo.Departments    D  ON D.Id  = JO.DepartmentId
@@ -3490,30 +3598,30 @@ DROP PROCEDURE IF EXISTS dbo.SP_GetAllShiftsPagingWithSearch;
 GO
 CREATE PROCEDURE dbo.SP_GetAllShiftsPagingWithSearch
     @SearchTerm NVARCHAR(200)='', @SortColumnName NVARCHAR(50)='', @SortColumnDirection NVARCHAR(5)='ASC',
-    @PageNumber INT=1, @PageSize INT=10
+    @PageNumber INT=1, @PageSize INT=10, @Lang NVARCHAR(10)=N'en'
 AS
 BEGIN
     SET NOCOUNT ON;
     CREATE TABLE #T ([RowCount] INT,[CurrentPage] INT,[PageSize] INT,[PageCount] INT,[Items] NVARCHAR(MAX));
     DECLARE @Total INT,@Pages INT,@Items NVARCHAR(MAX),@Result NVARCHAR(MAX);
     SELECT @Total=COUNT(1) FROM dbo.Shifts S
-    WHERE (@SearchTerm='' OR S.ShiftCode LIKE '%'+@SearchTerm+'%' OR S.[Name] LIKE '%'+@SearchTerm+'%');
+    WHERE (@SearchTerm='' OR S.ShiftCode LIKE '%'+@SearchTerm+'%' OR S.[Name] LIKE '%'+@SearchTerm+'%' OR S.NameAr LIKE N'%'+@SearchTerm+N'%');
     SET @Pages=CEILING(@Total*1.0/@PageSize);
     ;WITH Sorted AS (
-        SELECT S.Id,S.ShiftCode,S.[Name],S.StartTime,S.EndTime,S.IsNightShift,S.BreakMinutes,
+        SELECT S.Id,S.ShiftCode,S.[Name],S.NameAr,S.StartTime,S.EndTime,S.IsNightShift,S.BreakMinutes,
                S.GraceInMinutes,S.GraceOutMinutes,S.FullDayHours,S.HalfDayHours,S.WeekOffDays,S.IsActive,
                ROW_NUMBER() OVER (ORDER BY
                  CASE WHEN @SortColumnName='ShiftCode' AND @SortColumnDirection='ASC'  THEN S.ShiftCode END ASC,
                  CASE WHEN @SortColumnName='ShiftCode' AND @SortColumnDirection='DESC' THEN S.ShiftCode END DESC,
-                 CASE WHEN @SortColumnName='Name'      AND @SortColumnDirection='ASC'  THEN S.[Name] END ASC,
-                 CASE WHEN @SortColumnName='Name'      AND @SortColumnDirection='DESC' THEN S.[Name] END DESC,
+                 CASE WHEN @SortColumnName='Name'      AND @SortColumnDirection='ASC'  THEN CASE WHEN @Lang = N'ar' THEN COALESCE(NULLIF(S.NameAr, N''), S.[Name]) ELSE S.[Name] END END ASC,
+                 CASE WHEN @SortColumnName='Name'      AND @SortColumnDirection='DESC' THEN CASE WHEN @Lang = N'ar' THEN COALESCE(NULLIF(S.NameAr, N''), S.[Name]) ELSE S.[Name] END END DESC,
                  CASE WHEN @SortColumnName=''          AND @SortColumnDirection='ASC'  THEN S.ShiftCode END ASC,
                  CASE WHEN @SortColumnName=''          AND @SortColumnDirection='DESC' THEN S.ShiftCode END DESC
                ) AS RowNum
         FROM dbo.Shifts S
-        WHERE (@SearchTerm='' OR S.ShiftCode LIKE '%'+@SearchTerm+'%' OR S.[Name] LIKE '%'+@SearchTerm+'%')
+        WHERE (@SearchTerm='' OR S.ShiftCode LIKE '%'+@SearchTerm+'%' OR S.[Name] LIKE '%'+@SearchTerm+'%' OR S.NameAr LIKE N'%'+@SearchTerm+N'%')
     )
-    SELECT @Items=(SELECT Id,ShiftCode,[Name],StartTime,EndTime,IsNightShift,BreakMinutes,GraceInMinutes,
+    SELECT @Items=(SELECT Id,ShiftCode,[Name],NameAr,StartTime,EndTime,IsNightShift,BreakMinutes,GraceInMinutes,
                           GraceOutMinutes,FullDayHours,HalfDayHours,WeekOffDays,IsActive
                    FROM Sorted WHERE RowNum BETWEEN (@PageNumber-1)*@PageSize+1 AND @PageNumber*@PageSize FOR JSON AUTO);
     INSERT INTO #T VALUES (@Total,@PageNumber,@PageSize,@Pages,@Items);
@@ -3531,7 +3639,7 @@ DROP PROCEDURE IF EXISTS dbo.SP_GetAllOvertimeRequestsPagingWithSearch;
 GO
 CREATE PROCEDURE dbo.SP_GetAllOvertimeRequestsPagingWithSearch
     @SearchTerm NVARCHAR(200)='', @SortColumnName NVARCHAR(50)='', @SortColumnDirection NVARCHAR(5)='ASC',
-    @PageNumber INT=1, @PageSize INT=10
+    @PageNumber INT=1, @PageSize INT=10, @Lang NVARCHAR(10)=N'en'
 AS
 BEGIN
     SET NOCOUNT ON;
@@ -3539,11 +3647,11 @@ BEGIN
     DECLARE @Total INT,@Pages INT,@Items NVARCHAR(MAX),@Result NVARCHAR(MAX);
     SELECT @Total=COUNT(1)
     FROM dbo.OvertimeRequests O INNER JOIN dbo.Employees E ON E.Id=O.EmployeeId
-    WHERE (@SearchTerm='' OR O.RequestCode LIKE '%'+@SearchTerm+'%' OR E.FullName LIKE '%'+@SearchTerm+'%');
+    WHERE (@SearchTerm='' OR O.RequestCode LIKE '%'+@SearchTerm+'%' OR E.FullName LIKE '%'+@SearchTerm+'%' OR E.FullNameAr LIKE N'%'+@SearchTerm+N'%');
     SET @Pages=CEILING(@Total*1.0/@PageSize);
     ;WITH Sorted AS (
-        SELECT O.Id,O.RequestCode,O.EmployeeId,E.FullName AS EmployeeName,E.EmployeeCode,
-               O.OvertimeDate,O.FromTime,O.ToTime,O.[Hours],O.Reason,O.StatusId,OS.[Name] AS StatusName,
+        SELECT O.Id,O.RequestCode,O.EmployeeId,E.FullName AS EmployeeName,E.FullNameAr AS EmployeeNameAr,E.EmployeeCode,
+               O.OvertimeDate,O.FromTime,O.ToTime,O.[Hours],O.Reason,O.StatusId,OS.[Name] AS StatusName,OS.NameAr AS StatusNameAr,
                O.ApproverRemarks,O.ApprovedDate,
                ROW_NUMBER() OVER (ORDER BY
                  CASE WHEN @SortColumnName='RequestCode' AND @SortColumnDirection='ASC'  THEN O.RequestCode END ASC,
@@ -3554,10 +3662,10 @@ BEGIN
         FROM dbo.OvertimeRequests O
         INNER JOIN dbo.Employees E ON E.Id=O.EmployeeId
         INNER JOIN dbo.OvertimeStatuses OS ON OS.Id=O.StatusId
-        WHERE (@SearchTerm='' OR O.RequestCode LIKE '%'+@SearchTerm+'%' OR E.FullName LIKE '%'+@SearchTerm+'%')
+        WHERE (@SearchTerm='' OR O.RequestCode LIKE '%'+@SearchTerm+'%' OR E.FullName LIKE '%'+@SearchTerm+'%' OR E.FullNameAr LIKE N'%'+@SearchTerm+N'%')
     )
-    SELECT @Items=(SELECT Id,RequestCode,EmployeeId,EmployeeName,EmployeeCode,OvertimeDate,FromTime,ToTime,
-                          [Hours],Reason,StatusId,StatusName,ApproverRemarks,ApprovedDate
+    SELECT @Items=(SELECT Id,RequestCode,EmployeeId,EmployeeName,EmployeeNameAr,EmployeeCode,OvertimeDate,FromTime,ToTime,
+                          [Hours],Reason,StatusId,StatusName,StatusNameAr,ApproverRemarks,ApprovedDate
                    FROM Sorted WHERE RowNum BETWEEN (@PageNumber-1)*@PageSize+1 AND @PageNumber*@PageSize FOR JSON AUTO);
     INSERT INTO #T VALUES (@Total,@PageNumber,@PageSize,@Pages,@Items);
     SET @Result=(SELECT * FROM #T FOR JSON PATH, WITHOUT_ARRAY_WRAPPER);
@@ -3574,7 +3682,7 @@ DROP PROCEDURE IF EXISTS dbo.SP_GetAllRegularizationsPagingWithSearch;
 GO
 CREATE PROCEDURE dbo.SP_GetAllRegularizationsPagingWithSearch
     @SearchTerm NVARCHAR(200)='', @SortColumnName NVARCHAR(50)='', @SortColumnDirection NVARCHAR(5)='ASC',
-    @PageNumber INT=1, @PageSize INT=10
+    @PageNumber INT=1, @PageSize INT=10, @Lang NVARCHAR(10)=N'en'
 AS
 BEGIN
     SET NOCOUNT ON;
@@ -3582,12 +3690,12 @@ BEGIN
     DECLARE @Total INT,@Pages INT,@Items NVARCHAR(MAX),@Result NVARCHAR(MAX);
     SELECT @Total=COUNT(1)
     FROM dbo.AttendanceRegularizationRequests R INNER JOIN dbo.Employees E ON E.Id=R.EmployeeId
-    WHERE (@SearchTerm='' OR R.RequestCode LIKE '%'+@SearchTerm+'%' OR E.FullName LIKE '%'+@SearchTerm+'%');
+    WHERE (@SearchTerm='' OR R.RequestCode LIKE '%'+@SearchTerm+'%' OR E.FullName LIKE '%'+@SearchTerm+'%' OR E.FullNameAr LIKE N'%'+@SearchTerm+N'%');
     SET @Pages=CEILING(@Total*1.0/@PageSize);
     ;WITH Sorted AS (
-        SELECT R.Id,R.RequestCode,R.EmployeeId,E.FullName AS EmployeeName,E.EmployeeCode,
-               R.AttendanceDate,R.RegTypeId,RT.[Name] AS RegTypeName,
-               R.RequestedCheckIn,R.RequestedCheckOut,R.Reason,R.StatusId,RS.[Name] AS StatusName,
+        SELECT R.Id,R.RequestCode,R.EmployeeId,E.FullName AS EmployeeName,E.FullNameAr AS EmployeeNameAr,E.EmployeeCode,
+               R.AttendanceDate,R.RegTypeId,RT.[Name] AS RegTypeName,RT.NameAr AS RegTypeNameAr,
+               R.RequestedCheckIn,R.RequestedCheckOut,R.Reason,R.StatusId,RS.[Name] AS StatusName,RS.NameAr AS StatusNameAr,
                R.ApproverRemarks,R.ApprovedDate,
                ROW_NUMBER() OVER (ORDER BY
                  CASE WHEN @SortColumnName='RequestCode' AND @SortColumnDirection='ASC'  THEN R.RequestCode END ASC,
@@ -3599,10 +3707,10 @@ BEGIN
         INNER JOIN dbo.Employees E ON E.Id=R.EmployeeId
         INNER JOIN dbo.RegularizationTypes RT ON RT.Id=R.RegTypeId
         INNER JOIN dbo.RegularizationStatuses RS ON RS.Id=R.StatusId
-        WHERE (@SearchTerm='' OR R.RequestCode LIKE '%'+@SearchTerm+'%' OR E.FullName LIKE '%'+@SearchTerm+'%')
+        WHERE (@SearchTerm='' OR R.RequestCode LIKE '%'+@SearchTerm+'%' OR E.FullName LIKE '%'+@SearchTerm+'%' OR E.FullNameAr LIKE N'%'+@SearchTerm+N'%')
     )
-    SELECT @Items=(SELECT Id,RequestCode,EmployeeId,EmployeeName,EmployeeCode,AttendanceDate,RegTypeId,RegTypeName,
-                          RequestedCheckIn,RequestedCheckOut,Reason,StatusId,StatusName,ApproverRemarks,ApprovedDate
+    SELECT @Items=(SELECT Id,RequestCode,EmployeeId,EmployeeName,EmployeeNameAr,EmployeeCode,AttendanceDate,RegTypeId,RegTypeName,RegTypeNameAr,
+                          RequestedCheckIn,RequestedCheckOut,Reason,StatusId,StatusName,StatusNameAr,ApproverRemarks,ApprovedDate
                    FROM Sorted WHERE RowNum BETWEEN (@PageNumber-1)*@PageSize+1 AND @PageNumber*@PageSize FOR JSON AUTO);
     INSERT INTO #T VALUES (@Total,@PageNumber,@PageSize,@Pages,@Items);
     SET @Result=(SELECT * FROM #T FOR JSON PATH, WITHOUT_ARRAY_WRAPPER);
@@ -3617,12 +3725,12 @@ IF OBJECT_ID('dbo.SP_GetEmployeeRoster','P') IS NOT NULL DROP PROCEDURE dbo.SP_G
 GO
 DROP PROCEDURE IF EXISTS dbo.SP_GetEmployeeRoster;
 GO
-CREATE PROCEDURE dbo.SP_GetEmployeeRoster @EmployeeId UNIQUEIDENTIFIER
+CREATE PROCEDURE dbo.SP_GetEmployeeRoster @EmployeeId UNIQUEIDENTIFIER, @Lang NVARCHAR(10) = N'en'
 AS
 BEGIN
     SET NOCOUNT ON;
     SELECT (
-        SELECT R.Id,R.EmployeeId,R.ShiftId,S.ShiftCode,S.[Name] AS ShiftName,S.StartTime,S.EndTime,
+        SELECT R.Id,R.EmployeeId,R.ShiftId,S.ShiftCode,S.[Name] AS ShiftName,S.NameAr AS ShiftNameAr,S.StartTime,S.EndTime,
                R.EffectiveFrom,R.EffectiveTo,R.Remarks,R.IsActive
         FROM dbo.ShiftRosters R
         INNER JOIN dbo.Shifts S ON S.Id=R.ShiftId
@@ -3647,18 +3755,18 @@ BEGIN
     SET NOCOUNT ON;
     BEGIN TRY
         IF NOT EXISTS (SELECT 1 FROM dbo.OvertimeRequests WHERE Id=@Id)
-        BEGIN SELECT 0 AS RowsAffected, 'Overtime request not found.' AS [Message]; RETURN; END
+        BEGIN SELECT 0 AS RowsAffected, 'Overtime request not found.' AS [Message], N'OVERTIME_NOT_FOUND' AS [MessageCode]; RETURN; END
         IF EXISTS (SELECT 1 FROM dbo.OvertimeRequests WHERE Id=@Id AND StatusId IN (2,3,4))
-        BEGIN SELECT 0 AS RowsAffected, 'Request is already finalised.' AS [Message]; RETURN; END
+        BEGIN SELECT 0 AS RowsAffected, 'Request is already finalised.' AS [Message], N'REQUEST_ALREADY_FINALISED' AS [MessageCode]; RETURN; END
 
         UPDATE dbo.OvertimeRequests
         SET StatusId=@StatusId, ApproverId=@ApproverId, ApproverRemarks=@ApproverRemarks,
             ApprovedDate=CASE WHEN @StatusId=2 THEN GETUTCDATE() ELSE ApprovedDate END,
             UpdatedBy=@UpdatedBy, UpdatedDate=GETUTCDATE()
         WHERE Id=@Id;
-        SELECT 1 AS RowsAffected, 'Overtime request updated.' AS [Message];
+        SELECT 1 AS RowsAffected, 'Overtime request updated.' AS [Message], N'OVERTIME_STATUS_UPDATED' AS [MessageCode];
     END TRY
-    BEGIN CATCH SELECT 0 AS RowsAffected, ERROR_MESSAGE() AS [Message]; END CATCH
+    BEGIN CATCH SELECT 0 AS RowsAffected, ERROR_MESSAGE() AS [Message], N'SP_ERROR' AS [MessageCode]; END CATCH
 END
 GO
 -- =============================================================================
@@ -3684,8 +3792,8 @@ BEGIN
                @In=RequestedCheckIn, @Out=RequestedCheckOut
         FROM dbo.AttendanceRegularizationRequests WHERE Id=@Id;
 
-        IF @EmpId IS NULL BEGIN ROLLBACK; SELECT 0 AS RowsAffected,'Regularization not found.' AS [Message]; RETURN; END
-        IF @Cur IN (2,3,4) BEGIN ROLLBACK; SELECT 0 AS RowsAffected,'Request is already finalised.' AS [Message]; RETURN; END
+        IF @EmpId IS NULL BEGIN ROLLBACK; SELECT 0 AS RowsAffected,'Regularization not found.' AS [Message], N'REGULARIZATION_NOT_FOUND' AS [MessageCode]; RETURN; END
+        IF @Cur IN (2,3,4) BEGIN ROLLBACK; SELECT 0 AS RowsAffected,'Request is already finalised.' AS [Message], N'REQUEST_ALREADY_FINALISED' AS [MessageCode]; RETURN; END
 
         UPDATE dbo.AttendanceRegularizationRequests
         SET StatusId=@StatusId, ApproverId=@ApproverId, ApproverRemarks=@ApproverRemarks,
@@ -3720,9 +3828,9 @@ BEGIN
         END
 
         COMMIT;
-        SELECT 1 AS RowsAffected, 'Regularization updated.' AS [Message];
+        SELECT 1 AS RowsAffected, 'Regularization updated.' AS [Message], N'REGULARIZATION_STATUS_UPDATED' AS [MessageCode];
     END TRY
-    BEGIN CATCH IF @@TRANCOUNT>0 ROLLBACK; SELECT 0 AS RowsAffected, ERROR_MESSAGE() AS [Message]; END CATCH
+    BEGIN CATCH IF @@TRANCOUNT>0 ROLLBACK; SELECT 0 AS RowsAffected, ERROR_MESSAGE() AS [Message], N'SP_ERROR' AS [MessageCode]; END CATCH
 END
 GO
 -- =============================================================================
@@ -3734,7 +3842,7 @@ GO
 DROP PROCEDURE IF EXISTS dbo.SP_GetMonthlyAttendanceSummary;
 GO
 CREATE PROCEDURE dbo.SP_GetMonthlyAttendanceSummary
-    @Month DATETIME, @DepartmentId UNIQUEIDENTIFIER=NULL, @EmployeeId UNIQUEIDENTIFIER=NULL
+    @Month DATETIME, @DepartmentId UNIQUEIDENTIFIER=NULL, @EmployeeId UNIQUEIDENTIFIER=NULL, @Lang NVARCHAR(10)=N'en'
 AS
 BEGIN
     SET NOCOUNT ON;
@@ -3743,7 +3851,7 @@ BEGIN
 
     SELECT (
         SELECT
-            E.Id AS EmployeeId, E.EmployeeCode, E.FullName, D.[Name] AS DepartmentName,
+            E.Id AS EmployeeId, E.EmployeeCode, E.FullName, E.FullNameAr, D.[Name] AS DepartmentName, D.NameAr AS DepartmentNameAr,
             SUM(CASE WHEN A.[Status]=1 THEN 1 ELSE 0 END) AS PresentDays,
             SUM(CASE WHEN A.[Status]=2 THEN 1 ELSE 0 END) AS AbsentDays,
             SUM(CASE WHEN A.[Status]=3 THEN 1 ELSE 0 END) AS LeaveDays,
@@ -3757,8 +3865,8 @@ BEGIN
         WHERE E.IsActive=1
           AND (@DepartmentId IS NULL OR E.DepartmentId=@DepartmentId)
           AND (@EmployeeId   IS NULL OR E.Id=@EmployeeId)
-        GROUP BY E.Id,E.EmployeeCode,E.FullName,D.[Name]
-        ORDER BY E.FullName
+        GROUP BY E.Id,E.EmployeeCode,E.FullName,E.FullNameAr,D.[Name],D.NameAr
+        ORDER BY CASE WHEN @Lang = N'ar' THEN COALESCE(NULLIF(E.FullNameAr, N''), E.FullName) ELSE E.FullName END
         FOR JSON PATH
     ) AS result;
 END
@@ -3987,30 +4095,30 @@ DROP PROCEDURE IF EXISTS dbo.SP_GetAllLeaveTypesPagingWithSearch;
 GO
 CREATE PROCEDURE dbo.SP_GetAllLeaveTypesPagingWithSearch
     @SearchTerm NVARCHAR(200)='', @SortColumnName NVARCHAR(50)='', @SortColumnDirection NVARCHAR(5)='ASC',
-    @PageNumber INT=1, @PageSize INT=10
+    @PageNumber INT=1, @PageSize INT=10, @Lang NVARCHAR(10)=N'en'
 AS
 BEGIN
     SET NOCOUNT ON;
     CREATE TABLE #T ([RowCount] INT,[CurrentPage] INT,[PageSize] INT,[PageCount] INT,[Items] NVARCHAR(MAX));
     DECLARE @Total INT,@Pages INT,@Items NVARCHAR(MAX),@Result NVARCHAR(MAX);
     SELECT @Total=COUNT(1) FROM dbo.LeaveTypes T
-    WHERE (@SearchTerm='' OR T.LeaveTypeCode LIKE '%'+@SearchTerm+'%' OR T.[Name] LIKE '%'+@SearchTerm+'%');
+    WHERE (@SearchTerm='' OR T.LeaveTypeCode LIKE '%'+@SearchTerm+'%' OR T.[Name] LIKE '%'+@SearchTerm+'%' OR T.NameAr LIKE N'%'+@SearchTerm+N'%');
     SET @Pages=CEILING(@Total*1.0/@PageSize);
     ;WITH Sorted AS (
-        SELECT T.Id,T.LeaveTypeCode,T.[Name],T.IsPaid,T.AllowHalfDay,T.RequiresAttachment,T.IsCarryForward,
+        SELECT T.Id,T.LeaveTypeCode,T.[Name],T.NameAr,T.IsPaid,T.AllowHalfDay,T.RequiresAttachment,T.IsCarryForward,
                T.MaxCarryForward,T.AccrualPerMonth,T.ColorHex,T.IsActive,
                ROW_NUMBER() OVER (ORDER BY
                  CASE WHEN @SortColumnName='LeaveTypeCode' AND @SortColumnDirection='ASC'  THEN T.LeaveTypeCode END ASC,
                  CASE WHEN @SortColumnName='LeaveTypeCode' AND @SortColumnDirection='DESC' THEN T.LeaveTypeCode END DESC,
-                 CASE WHEN @SortColumnName='Name'          AND @SortColumnDirection='ASC'  THEN T.[Name] END ASC,
-                 CASE WHEN @SortColumnName='Name'          AND @SortColumnDirection='DESC' THEN T.[Name] END DESC,
+                 CASE WHEN @SortColumnName='Name'          AND @SortColumnDirection='ASC'  THEN CASE WHEN @Lang = N'ar' THEN COALESCE(NULLIF(T.NameAr, N''), T.[Name]) ELSE T.[Name] END END ASC,
+                 CASE WHEN @SortColumnName='Name'          AND @SortColumnDirection='DESC' THEN CASE WHEN @Lang = N'ar' THEN COALESCE(NULLIF(T.NameAr, N''), T.[Name]) ELSE T.[Name] END END DESC,
                  CASE WHEN @SortColumnName=''              AND @SortColumnDirection='ASC'  THEN T.LeaveTypeCode END ASC,
                  CASE WHEN @SortColumnName=''              AND @SortColumnDirection='DESC' THEN T.LeaveTypeCode END DESC
                ) AS RowNum
         FROM dbo.LeaveTypes T
-        WHERE (@SearchTerm='' OR T.LeaveTypeCode LIKE '%'+@SearchTerm+'%' OR T.[Name] LIKE '%'+@SearchTerm+'%')
+        WHERE (@SearchTerm='' OR T.LeaveTypeCode LIKE '%'+@SearchTerm+'%' OR T.[Name] LIKE '%'+@SearchTerm+'%' OR T.NameAr LIKE N'%'+@SearchTerm+N'%')
     )
-    SELECT @Items=(SELECT Id,LeaveTypeCode,[Name],IsPaid,AllowHalfDay,RequiresAttachment,IsCarryForward,
+    SELECT @Items=(SELECT Id,LeaveTypeCode,[Name],NameAr,IsPaid,AllowHalfDay,RequiresAttachment,IsCarryForward,
                           MaxCarryForward,AccrualPerMonth,ColorHex,IsActive
                    FROM Sorted WHERE RowNum BETWEEN (@PageNumber-1)*@PageSize+1 AND @PageNumber*@PageSize FOR JSON AUTO);
     INSERT INTO #T VALUES (@Total,@PageNumber,@PageSize,@Pages,@Items);
@@ -4028,18 +4136,18 @@ DROP PROCEDURE IF EXISTS dbo.SP_GetAllLeavePoliciesPagingWithSearch;
 GO
 CREATE PROCEDURE dbo.SP_GetAllLeavePoliciesPagingWithSearch
     @SearchTerm NVARCHAR(200)='', @SortColumnName NVARCHAR(50)='', @SortColumnDirection NVARCHAR(5)='ASC',
-    @PageNumber INT=1, @PageSize INT=10
+    @PageNumber INT=1, @PageSize INT=10, @Lang NVARCHAR(10)=N'en'
 AS
 BEGIN
     SET NOCOUNT ON;
     CREATE TABLE #T ([RowCount] INT,[CurrentPage] INT,[PageSize] INT,[PageCount] INT,[Items] NVARCHAR(MAX));
     DECLARE @Total INT,@Pages INT,@Items NVARCHAR(MAX),@Result NVARCHAR(MAX);
     SELECT @Total=COUNT(1) FROM dbo.LeavePolicies P
-    WHERE (@SearchTerm='' OR P.PolicyCode LIKE '%'+@SearchTerm+'%' OR P.[Name] LIKE '%'+@SearchTerm+'%');
+    WHERE (@SearchTerm='' OR P.PolicyCode LIKE '%'+@SearchTerm+'%' OR P.[Name] LIKE '%'+@SearchTerm+'%' OR P.NameAr LIKE N'%'+@SearchTerm+N'%');
     SET @Pages=CEILING(@Total*1.0/@PageSize);
     ;WITH Sorted AS (
-        SELECT P.Id,P.PolicyCode,P.[Name],P.LeaveTypeId,LT.[Name] AS LeaveTypeName,
-               P.DepartmentId,D.[Name] AS DepartmentName,P.Grade,P.AnnualEntitlement,
+        SELECT P.Id,P.PolicyCode,P.[Name],P.NameAr,P.LeaveTypeId,LT.[Name] AS LeaveTypeName,LT.NameAr AS LeaveTypeNameAr,
+               P.DepartmentId,D.[Name] AS DepartmentName,D.NameAr AS DepartmentNameAr,P.Grade,P.AnnualEntitlement,
                P.MinServiceMonths,P.MaxConsecutiveDays,P.EffectiveYear,P.IsActive,
                ROW_NUMBER() OVER (ORDER BY
                  CASE WHEN @SortColumnName='PolicyCode' AND @SortColumnDirection='ASC'  THEN P.PolicyCode END ASC,
@@ -4050,9 +4158,9 @@ BEGIN
         FROM dbo.LeavePolicies P
         INNER JOIN dbo.LeaveTypes LT ON LT.Id=P.LeaveTypeId
         LEFT JOIN dbo.Departments D ON D.Id=P.DepartmentId
-        WHERE (@SearchTerm='' OR P.PolicyCode LIKE '%'+@SearchTerm+'%' OR P.[Name] LIKE '%'+@SearchTerm+'%')
+        WHERE (@SearchTerm='' OR P.PolicyCode LIKE '%'+@SearchTerm+'%' OR P.[Name] LIKE '%'+@SearchTerm+'%' OR P.NameAr LIKE N'%'+@SearchTerm+N'%')
     )
-    SELECT @Items=(SELECT Id,PolicyCode,[Name],LeaveTypeId,LeaveTypeName,DepartmentId,DepartmentName,Grade,
+    SELECT @Items=(SELECT Id,PolicyCode,[Name],NameAr,LeaveTypeId,LeaveTypeName,LeaveTypeNameAr,DepartmentId,DepartmentName,DepartmentNameAr,Grade,
                           AnnualEntitlement,MinServiceMonths,MaxConsecutiveDays,EffectiveYear,IsActive
                    FROM Sorted WHERE RowNum BETWEEN (@PageNumber-1)*@PageSize+1 AND @PageNumber*@PageSize FOR JSON AUTO);
     INSERT INTO #T VALUES (@Total,@PageNumber,@PageSize,@Pages,@Items);
@@ -4070,7 +4178,7 @@ DROP PROCEDURE IF EXISTS dbo.SP_GetAllLeaveApplicationsPagingWithSearch;
 GO
 CREATE PROCEDURE dbo.SP_GetAllLeaveApplicationsPagingWithSearch
     @SearchTerm NVARCHAR(200)='', @SortColumnName NVARCHAR(50)='', @SortColumnDirection NVARCHAR(5)='ASC',
-    @PageNumber INT=1, @PageSize INT=10
+    @PageNumber INT=1, @PageSize INT=10, @Lang NVARCHAR(10)=N'en'
 AS
 BEGIN
     SET NOCOUNT ON;
@@ -4078,12 +4186,12 @@ BEGIN
     DECLARE @Total INT,@Pages INT,@Items NVARCHAR(MAX),@Result NVARCHAR(MAX);
     SELECT @Total=COUNT(1)
     FROM dbo.LeaveApplications A INNER JOIN dbo.Employees E ON E.Id=A.EmployeeId
-    WHERE (@SearchTerm='' OR A.ApplicationCode LIKE '%'+@SearchTerm+'%' OR E.FullName LIKE '%'+@SearchTerm+'%');
+    WHERE (@SearchTerm='' OR A.ApplicationCode LIKE '%'+@SearchTerm+'%' OR E.FullName LIKE '%'+@SearchTerm+'%' OR E.FullNameAr LIKE N'%'+@SearchTerm+N'%');
     SET @Pages=CEILING(@Total*1.0/@PageSize);
     ;WITH Sorted AS (
-        SELECT A.Id,A.ApplicationCode,A.EmployeeId,E.FullName AS EmployeeName,E.EmployeeCode,
-               A.LeaveTypeId,LT.[Name] AS LeaveTypeName,LT.ColorHex,
-               A.FromDate,A.ToDate,A.IsHalfDay,A.TotalDays,A.Reason,A.StatusId,LS.[Name] AS StatusName,
+        SELECT A.Id,A.ApplicationCode,A.EmployeeId,E.FullName AS EmployeeName,E.FullNameAr AS EmployeeNameAr,E.EmployeeCode,
+               A.LeaveTypeId,LT.[Name] AS LeaveTypeName,LT.NameAr AS LeaveTypeNameAr,LT.ColorHex,
+               A.FromDate,A.ToDate,A.IsHalfDay,A.TotalDays,A.Reason,A.StatusId,LS.[Name] AS StatusName,LS.NameAr AS StatusNameAr,
                A.ApproverRemarks,A.ApprovedDate,A.[Year],
                ROW_NUMBER() OVER (ORDER BY
                  CASE WHEN @SortColumnName='ApplicationCode' AND @SortColumnDirection='ASC'  THEN A.ApplicationCode END ASC,
@@ -4095,10 +4203,10 @@ BEGIN
         INNER JOIN dbo.Employees E ON E.Id=A.EmployeeId
         INNER JOIN dbo.LeaveTypes LT ON LT.Id=A.LeaveTypeId
         INNER JOIN dbo.LeaveApplicationStatuses LS ON LS.Id=A.StatusId
-        WHERE (@SearchTerm='' OR A.ApplicationCode LIKE '%'+@SearchTerm+'%' OR E.FullName LIKE '%'+@SearchTerm+'%')
+        WHERE (@SearchTerm='' OR A.ApplicationCode LIKE '%'+@SearchTerm+'%' OR E.FullName LIKE '%'+@SearchTerm+'%' OR E.FullNameAr LIKE N'%'+@SearchTerm+N'%')
     )
-    SELECT @Items=(SELECT Id,ApplicationCode,EmployeeId,EmployeeName,EmployeeCode,LeaveTypeId,LeaveTypeName,ColorHex,
-                          FromDate,ToDate,IsHalfDay,TotalDays,Reason,StatusId,StatusName,ApproverRemarks,ApprovedDate,[Year]
+    SELECT @Items=(SELECT Id,ApplicationCode,EmployeeId,EmployeeName,EmployeeNameAr,EmployeeCode,LeaveTypeId,LeaveTypeName,LeaveTypeNameAr,ColorHex,
+                          FromDate,ToDate,IsHalfDay,TotalDays,Reason,StatusId,StatusName,StatusNameAr,ApproverRemarks,ApprovedDate,[Year]
                    FROM Sorted WHERE RowNum BETWEEN (@PageNumber-1)*@PageSize+1 AND @PageNumber*@PageSize FOR JSON AUTO);
     INSERT INTO #T VALUES (@Total,@PageNumber,@PageSize,@Pages,@Items);
     SET @Result=(SELECT * FROM #T FOR JSON PATH, WITHOUT_ARRAY_WRAPPER);
@@ -4114,18 +4222,18 @@ IF OBJECT_ID('dbo.SP_GetEmployeeLeaveBalances','P') IS NOT NULL DROP PROCEDURE d
 GO
 DROP PROCEDURE IF EXISTS dbo.SP_GetEmployeeLeaveBalances;
 GO
-CREATE PROCEDURE dbo.SP_GetEmployeeLeaveBalances @EmployeeId UNIQUEIDENTIFIER, @Year INT
+CREATE PROCEDURE dbo.SP_GetEmployeeLeaveBalances @EmployeeId UNIQUEIDENTIFIER, @Year INT, @Lang NVARCHAR(10) = N'en'
 AS
 BEGIN
     SET NOCOUNT ON;
     SELECT (
-        SELECT B.Id,B.LeaveTypeId,LT.[Name] AS LeaveTypeName,LT.ColorHex,B.[Year],
+        SELECT B.Id,B.LeaveTypeId,LT.[Name] AS LeaveTypeName,LT.NameAr AS LeaveTypeNameAr,LT.ColorHex,B.[Year],
                B.Entitled,B.CarriedForward,B.Used,B.Pending,
                CAST(B.Entitled + B.CarriedForward - B.Used - B.Pending AS DECIMAL(6,1)) AS Available
         FROM dbo.LeaveBalances B
         INNER JOIN dbo.LeaveTypes LT ON LT.Id=B.LeaveTypeId
         WHERE B.EmployeeId=@EmployeeId AND B.[Year]=@Year AND B.IsActive=1
-        ORDER BY LT.[Name]
+        ORDER BY CASE WHEN @Lang = N'ar' THEN COALESCE(NULLIF(LT.NameAr, N''), LT.[Name]) ELSE LT.[Name] END
         FOR JSON PATH
     ) AS result;
 END
@@ -4148,10 +4256,10 @@ BEGIN
     SET NOCOUNT ON;
     BEGIN TRY
         BEGIN TRAN;
-        IF @ToDate < @FromDate BEGIN ROLLBACK; SELECT 0 AS RowsAffected,'To-date is before from-date.' AS [Message]; RETURN; END
+        IF @ToDate < @FromDate BEGIN ROLLBACK; SELECT 0 AS RowsAffected,'To-date is before from-date.' AS [Message], N'LEAVE_DATE_RANGE_INVALID' AS [MessageCode]; RETURN; END
 
         DECLARE @Days DECIMAL(5,1) = dbo.fn_CountLeaveDays(@FromDate,@ToDate,@IsHalfDay);
-        IF @Days <= 0 BEGIN ROLLBACK; SELECT 0 AS RowsAffected,'Invalid leave duration.' AS [Message]; RETURN; END
+        IF @Days <= 0 BEGIN ROLLBACK; SELECT 0 AS RowsAffected,'Invalid leave duration.' AS [Message], N'LEAVE_DURATION_INVALID' AS [MessageCode]; RETURN; END
 
         DECLARE @Year INT = YEAR(@FromDate);
         DECLARE @IsPaid BIT = (SELECT IsPaid FROM dbo.LeaveTypes WHERE Id=@LeaveTypeId);
@@ -4161,7 +4269,7 @@ BEGIN
             SELECT 1 FROM dbo.LeaveApplications
             WHERE EmployeeId=@EmployeeId AND StatusId IN (1,2)
               AND NOT (@ToDate < FromDate OR @FromDate > ToDate))
-        BEGIN ROLLBACK; SELECT 0 AS RowsAffected,'Overlapping leave already exists for these dates.' AS [Message]; RETURN; END
+        BEGIN ROLLBACK; SELECT 0 AS RowsAffected,'Overlapping leave already exists for these dates.' AS [Message], N'LEAVE_OVERLAP' AS [MessageCode]; RETURN; END
 
         -- ensure a balance row exists for paid types and check availability
         IF @IsPaid = 1
@@ -4174,7 +4282,7 @@ BEGIN
                 (SELECT Entitled + CarriedForward - Used - Pending FROM dbo.LeaveBalances
                  WHERE EmployeeId=@EmployeeId AND LeaveTypeId=@LeaveTypeId AND [Year]=@Year);
             IF @Available < @Days
-            BEGIN ROLLBACK; SELECT 0 AS RowsAffected,'Insufficient leave balance.' AS [Message]; RETURN; END
+            BEGIN ROLLBACK; SELECT 0 AS RowsAffected,'Insufficient leave balance.' AS [Message], N'LEAVE_BALANCE_INSUFFICIENT' AS [MessageCode]; RETURN; END
         END
 
         -- code
@@ -4193,9 +4301,9 @@ BEGIN
             WHERE EmployeeId=@EmployeeId AND LeaveTypeId=@LeaveTypeId AND [Year]=@Year;
 
         COMMIT;
-        SELECT 1 AS RowsAffected,'Leave applied; pending approval.' AS [Message], @AppId AS ApplicationId, @Code AS ApplicationCode;
+        SELECT 1 AS RowsAffected,'Leave applied; pending approval.' AS [Message], N'LEAVE_APPLIED_PENDING' AS [MessageCode], @AppId AS ApplicationId, @Code AS ApplicationCode;
     END TRY
-    BEGIN CATCH IF @@TRANCOUNT>0 ROLLBACK; SELECT 0 AS RowsAffected, ERROR_MESSAGE() AS [Message]; END CATCH
+    BEGIN CATCH IF @@TRANCOUNT>0 ROLLBACK; SELECT 0 AS RowsAffected, ERROR_MESSAGE() AS [Message], N'SP_ERROR' AS [MessageCode]; END CATCH
 END
 GO
 -- =============================================================================
@@ -4221,9 +4329,9 @@ BEGIN
         FROM dbo.LeaveApplications A INNER JOIN dbo.LeaveTypes LT ON LT.Id=A.LeaveTypeId
         WHERE A.Id=@Id;
 
-        IF @Emp IS NULL BEGIN ROLLBACK; SELECT 0 AS RowsAffected,'Application not found.' AS [Message]; RETURN; END
-        IF @Cur IN (3,4,5) BEGIN ROLLBACK; SELECT 0 AS RowsAffected,'Application is already finalised.' AS [Message]; RETURN; END
-        IF @Cur=2 AND @StatusId=2 BEGIN ROLLBACK; SELECT 0 AS RowsAffected,'Application is already approved.' AS [Message]; RETURN; END
+        IF @Emp IS NULL BEGIN ROLLBACK; SELECT 0 AS RowsAffected,'Application not found.' AS [Message], N'LEAVE_APP_NOT_FOUND' AS [MessageCode]; RETURN; END
+        IF @Cur IN (3,4,5) BEGIN ROLLBACK; SELECT 0 AS RowsAffected,'Application is already finalised.' AS [Message], N'LEAVE_APP_FINALISED' AS [MessageCode]; RETURN; END
+        IF @Cur=2 AND @StatusId=2 BEGIN ROLLBACK; SELECT 0 AS RowsAffected,'Application is already approved.' AS [Message], N'LEAVE_APP_ALREADY_APPROVED' AS [MessageCode]; RETURN; END
 
         UPDATE dbo.LeaveApplications
         SET StatusId=@StatusId, ApproverId=@ApproverId, ApproverRemarks=@ApproverRemarks,
@@ -4255,9 +4363,9 @@ BEGIN
         END
 
         COMMIT;
-        SELECT 1 AS RowsAffected,'Leave application updated.' AS [Message];
+        SELECT 1 AS RowsAffected,'Leave application updated.' AS [Message], N'LEAVE_STATUS_SUCCESS' AS [MessageCode];
     END TRY
-    BEGIN CATCH IF @@TRANCOUNT>0 ROLLBACK; SELECT 0 AS RowsAffected, ERROR_MESSAGE() AS [Message]; END CATCH
+    BEGIN CATCH IF @@TRANCOUNT>0 ROLLBACK; SELECT 0 AS RowsAffected, ERROR_MESSAGE() AS [Message], N'SP_ERROR' AS [MessageCode]; END CATCH
 END
 GO
 -- =============================================================================
@@ -4316,9 +4424,9 @@ BEGIN
         CLOSE cur; DEALLOCATE cur;
 
         COMMIT;
-        SELECT 1 AS RowsAffected, CONCAT('Entitlements granted for ',@count,' policy(ies).') AS [Message];
+        SELECT 1 AS RowsAffected, CONCAT('Entitlements granted for ',@count,' policy(ies).') AS [Message], N'LEAVE_ENTITLEMENTS_GRANTED' AS [MessageCode], CAST(@count AS NVARCHAR(20)) AS [MessageArgs];
     END TRY
-    BEGIN CATCH IF @@TRANCOUNT>0 ROLLBACK; SELECT 0 AS RowsAffected, ERROR_MESSAGE() AS [Message]; END CATCH
+    BEGIN CATCH IF @@TRANCOUNT>0 ROLLBACK; SELECT 0 AS RowsAffected, ERROR_MESSAGE() AS [Message], N'SP_ERROR' AS [MessageCode]; END CATCH
 END
 GO
 GO
@@ -4503,17 +4611,17 @@ DROP PROCEDURE IF EXISTS dbo.SP_GetAllPayComponentsPagingWithSearch;
 GO
 CREATE PROCEDURE dbo.SP_GetAllPayComponentsPagingWithSearch
     @SearchTerm NVARCHAR(200)='', @SortColumnName NVARCHAR(50)='', @SortColumnDirection NVARCHAR(5)='ASC',
-    @PageNumber INT=1, @PageSize INT=10
+    @PageNumber INT=1, @PageSize INT=10, @Lang NVARCHAR(10)=N'en'
 AS
 BEGIN
     SET NOCOUNT ON;
     CREATE TABLE #T ([RowCount] INT,[CurrentPage] INT,[PageSize] INT,[PageCount] INT,[Items] NVARCHAR(MAX));
     DECLARE @Total INT,@Pages INT,@Items NVARCHAR(MAX),@Result NVARCHAR(MAX);
     SELECT @Total=COUNT(1) FROM dbo.PayComponents C
-    WHERE (@SearchTerm='' OR C.ComponentCode LIKE '%'+@SearchTerm+'%' OR C.[Name] LIKE '%'+@SearchTerm+'%');
+    WHERE (@SearchTerm='' OR C.ComponentCode LIKE '%'+@SearchTerm+'%' OR C.[Name] LIKE '%'+@SearchTerm+'%' OR C.NameAr LIKE N'%'+@SearchTerm+N'%');
     SET @Pages=CEILING(@Total*1.0/@PageSize);
     ;WITH Sorted AS (
-        SELECT C.Id,C.ComponentCode,C.[Name],C.ComponentTypeId,CT.[Name] AS ComponentTypeName,
+        SELECT C.Id,C.ComponentCode,C.[Name],C.NameAr,C.ComponentTypeId,CT.[Name] AS ComponentTypeName,CT.NameAr AS ComponentTypeNameAr,
                C.CalcMethod,C.DefaultValue,C.IsTaxable,C.IsProrated,C.SortOrder,C.IsActive,
                ROW_NUMBER() OVER (ORDER BY
                  CASE WHEN @SortColumnName='ComponentCode' AND @SortColumnDirection='ASC'  THEN C.ComponentCode END ASC,
@@ -4523,9 +4631,9 @@ BEGIN
                ) AS RowNum
         FROM dbo.PayComponents C
         INNER JOIN dbo.PayComponentTypes CT ON CT.Id=C.ComponentTypeId
-        WHERE (@SearchTerm='' OR C.ComponentCode LIKE '%'+@SearchTerm+'%' OR C.[Name] LIKE '%'+@SearchTerm+'%')
+        WHERE (@SearchTerm='' OR C.ComponentCode LIKE '%'+@SearchTerm+'%' OR C.[Name] LIKE '%'+@SearchTerm+'%' OR C.NameAr LIKE N'%'+@SearchTerm+N'%')
     )
-    SELECT @Items=(SELECT Id,ComponentCode,[Name],ComponentTypeId,ComponentTypeName,CalcMethod,DefaultValue,IsTaxable,IsProrated,SortOrder,IsActive
+    SELECT @Items=(SELECT Id,ComponentCode,[Name],NameAr,ComponentTypeId,ComponentTypeName,ComponentTypeNameAr,CalcMethod,DefaultValue,IsTaxable,IsProrated,SortOrder,IsActive
                    FROM Sorted WHERE RowNum BETWEEN (@PageNumber-1)*@PageSize+1 AND @PageNumber*@PageSize FOR JSON AUTO);
     INSERT INTO #T VALUES (@Total,@PageNumber,@PageSize,@Pages,@Items);
     SET @Result=(SELECT * FROM #T FOR JSON PATH, WITHOUT_ARRAY_WRAPPER);
@@ -4542,7 +4650,7 @@ DROP PROCEDURE IF EXISTS dbo.SP_GetAllSalaryStructuresPagingWithSearch;
 GO
 CREATE PROCEDURE dbo.SP_GetAllSalaryStructuresPagingWithSearch
     @SearchTerm NVARCHAR(200)='', @SortColumnName NVARCHAR(50)='', @SortColumnDirection NVARCHAR(5)='ASC',
-    @PageNumber INT=1, @PageSize INT=10
+    @PageNumber INT=1, @PageSize INT=10, @Lang NVARCHAR(10)=N'en'
 AS
 BEGIN
     SET NOCOUNT ON;
@@ -4550,10 +4658,10 @@ BEGIN
     DECLARE @Total INT,@Pages INT,@Items NVARCHAR(MAX),@Result NVARCHAR(MAX);
     SELECT @Total=COUNT(1)
     FROM dbo.SalaryStructures S INNER JOIN dbo.Employees E ON E.Id=S.EmployeeId
-    WHERE (@SearchTerm='' OR S.StructureCode LIKE '%'+@SearchTerm+'%' OR E.FullName LIKE '%'+@SearchTerm+'%');
+    WHERE (@SearchTerm='' OR S.StructureCode LIKE '%'+@SearchTerm+'%' OR E.FullName LIKE '%'+@SearchTerm+'%' OR E.FullNameAr LIKE N'%'+@SearchTerm+N'%');
     SET @Pages=CEILING(@Total*1.0/@PageSize);
     ;WITH Sorted AS (
-        SELECT S.Id,S.StructureCode,S.EmployeeId,E.FullName AS EmployeeName,E.EmployeeCode,
+        SELECT S.Id,S.StructureCode,S.EmployeeId,E.FullName AS EmployeeName,E.FullNameAr AS EmployeeNameAr,E.EmployeeCode,
                S.BasicSalary,S.Currency,S.EffectiveFrom,S.EffectiveTo,S.IsActive,
                (SELECT COUNT(1) FROM dbo.SalaryStructureLines L WHERE L.SalaryStructureId=S.Id) AS LineCount,
                ROW_NUMBER() OVER (ORDER BY
@@ -4564,9 +4672,9 @@ BEGIN
                ) AS RowNum
         FROM dbo.SalaryStructures S
         INNER JOIN dbo.Employees E ON E.Id=S.EmployeeId
-        WHERE (@SearchTerm='' OR S.StructureCode LIKE '%'+@SearchTerm+'%' OR E.FullName LIKE '%'+@SearchTerm+'%')
+        WHERE (@SearchTerm='' OR S.StructureCode LIKE '%'+@SearchTerm+'%' OR E.FullName LIKE '%'+@SearchTerm+'%' OR E.FullNameAr LIKE N'%'+@SearchTerm+N'%')
     )
-    SELECT @Items=(SELECT Id,StructureCode,EmployeeId,EmployeeName,EmployeeCode,BasicSalary,Currency,EffectiveFrom,EffectiveTo,LineCount,IsActive
+    SELECT @Items=(SELECT Id,StructureCode,EmployeeId,EmployeeName,EmployeeNameAr,EmployeeCode,BasicSalary,Currency,EffectiveFrom,EffectiveTo,LineCount,IsActive
                    FROM Sorted WHERE RowNum BETWEEN (@PageNumber-1)*@PageSize+1 AND @PageNumber*@PageSize FOR JSON AUTO);
     INSERT INTO #T VALUES (@Total,@PageNumber,@PageSize,@Pages,@Items);
     SET @Result=(SELECT * FROM #T FOR JSON PATH, WITHOUT_ARRAY_WRAPPER);
@@ -4586,9 +4694,9 @@ AS
 BEGIN
     SET NOCOUNT ON;
     SELECT (
-        SELECT S.Id,S.StructureCode,S.EmployeeId,E.FullName AS EmployeeName,E.EmployeeCode,
+        SELECT S.Id,S.StructureCode,S.EmployeeId,E.FullName AS EmployeeName,E.FullNameAr AS EmployeeNameAr,E.EmployeeCode,
                S.BasicSalary,S.Currency,S.EffectiveFrom,S.EffectiveTo,S.Remarks,
-               (SELECT L.Id,L.PayComponentId,PC.ComponentCode,PC.[Name] AS ComponentName,
+               (SELECT L.Id,L.PayComponentId,PC.ComponentCode,PC.[Name] AS ComponentName,PC.NameAr AS ComponentNameAr,
                        PC.ComponentTypeId,L.CalcMethod,L.[Value]
                 FROM dbo.SalaryStructureLines L
                 INNER JOIN dbo.PayComponents PC ON PC.Id=L.PayComponentId
@@ -4623,14 +4731,14 @@ BEGIN
         BEGIN TRAN;
 
         IF @WorkingDays IS NULL OR @WorkingDays <= 0
-        BEGIN ROLLBACK; SELECT 0 AS RowsAffected,'Working days must be greater than zero.' AS [Message]; RETURN; END
+        BEGIN ROLLBACK; SELECT 0 AS RowsAffected,'Working days must be greater than zero.' AS [Message], N'PAYROLL_WORKING_DAYS_INVALID' AS [MessageCode]; RETURN; END
 
         -- find or create the run; block if already approved/paid
         DECLARE @RunId UNIQUEIDENTIFIER, @Status INT;
         SELECT @RunId=Id,@Status=StatusId FROM dbo.PayrollRuns WHERE PayMonth=@PayMonth AND PayYear=@PayYear AND IsActive=1;
 
         IF @RunId IS NOT NULL AND @Status >= 3
-        BEGIN ROLLBACK; SELECT 0 AS RowsAffected,'Payroll for this period is already approved or paid.' AS [Message]; RETURN; END
+        BEGIN ROLLBACK; SELECT 0 AS RowsAffected,'Payroll for this period is already approved or paid.' AS [Message], N'PAYROLL_PERIOD_LOCKED' AS [MessageCode]; RETURN; END
 
         IF @RunId IS NULL
         BEGIN
@@ -4758,11 +4866,11 @@ BEGIN
 
         COMMIT;
         DECLARE @cnt INT = (SELECT EmployeeCount FROM dbo.PayrollRuns WHERE Id=@RunId);
-        SELECT 1 AS RowsAffected, CONCAT('Payroll processed for ',@cnt,' employee(s).') AS [Message], @RunId AS RunId;
+        SELECT 1 AS RowsAffected, CONCAT('Payroll processed for ',@cnt,' employee(s).') AS [Message], N'PAYROLL_PROCESSED' AS [MessageCode], CAST(@cnt AS NVARCHAR(20)) AS [MessageArgs], @RunId AS RunId;
     END TRY
     BEGIN CATCH
         IF @@TRANCOUNT>0 ROLLBACK;
-        SELECT 0 AS RowsAffected, ERROR_MESSAGE() AS [Message];
+        SELECT 0 AS RowsAffected, ERROR_MESSAGE() AS [Message], N'SP_ERROR' AS [MessageCode];
     END CATCH
 END
 GO
@@ -4782,9 +4890,9 @@ BEGIN
     BEGIN TRY
         BEGIN TRAN;
         DECLARE @Cur INT = (SELECT StatusId FROM dbo.PayrollRuns WHERE Id=@Id);
-        IF @Cur IS NULL BEGIN ROLLBACK; SELECT 0 AS RowsAffected,'Run not found.' AS [Message]; RETURN; END
-        IF @Cur=5 BEGIN ROLLBACK; SELECT 0 AS RowsAffected,'Run is cancelled.' AS [Message]; RETURN; END
-        IF @Cur=4 BEGIN ROLLBACK; SELECT 0 AS RowsAffected,'Run is already paid.' AS [Message]; RETURN; END
+        IF @Cur IS NULL BEGIN ROLLBACK; SELECT 0 AS RowsAffected,'Run not found.' AS [Message], N'PAYROLL_RUN_NOT_FOUND' AS [MessageCode]; RETURN; END
+        IF @Cur=5 BEGIN ROLLBACK; SELECT 0 AS RowsAffected,'Run is cancelled.' AS [Message], N'PAYROLL_RUN_CANCELLED' AS [MessageCode]; RETURN; END
+        IF @Cur=4 BEGIN ROLLBACK; SELECT 0 AS RowsAffected,'Run is already paid.' AS [Message], N'PAYROLL_RUN_PAID' AS [MessageCode]; RETURN; END
 
         IF @StatusId=5   -- cancel: reverse loan installments tied to this run
         BEGIN
@@ -4807,9 +4915,9 @@ BEGIN
         WHERE Id=@Id;
 
         COMMIT;
-        SELECT 1 AS RowsAffected,'Payroll run updated.' AS [Message];
+        SELECT 1 AS RowsAffected,'Payroll run updated.' AS [Message], N'PAYROLL_RUN_UPDATED' AS [MessageCode];
     END TRY
-    BEGIN CATCH IF @@TRANCOUNT>0 ROLLBACK; SELECT 0 AS RowsAffected, ERROR_MESSAGE() AS [Message]; END CATCH
+    BEGIN CATCH IF @@TRANCOUNT>0 ROLLBACK; SELECT 0 AS RowsAffected, ERROR_MESSAGE() AS [Message], N'SP_ERROR' AS [MessageCode]; END CATCH
 END
 GO
 -- =============================================================================
@@ -4819,17 +4927,17 @@ IF OBJECT_ID('dbo.SP_GetPayslipsByRun','P') IS NOT NULL DROP PROCEDURE dbo.SP_Ge
 GO
 DROP PROCEDURE IF EXISTS dbo.SP_GetPayslipsByRun;
 GO
-CREATE PROCEDURE dbo.SP_GetPayslipsByRun @RunId UNIQUEIDENTIFIER
+CREATE PROCEDURE dbo.SP_GetPayslipsByRun @RunId UNIQUEIDENTIFIER, @Lang NVARCHAR(10) = N'en'
 AS
 BEGIN
     SET NOCOUNT ON;
     SELECT (
-        SELECT P.Id,P.PayslipCode,P.EmployeeId,E.FullName AS EmployeeName,E.EmployeeCode,
+        SELECT P.Id,P.PayslipCode,P.EmployeeId,E.FullName AS EmployeeName,E.FullNameAr AS EmployeeNameAr,E.EmployeeCode,
                P.PaidDays,P.LopDays,P.BasicEarned,P.GrossEarnings,P.TotalDeductions,P.LoanDeduction,P.NetPay,P.Currency
         FROM dbo.Payslips P
         INNER JOIN dbo.Employees E ON E.Id=P.EmployeeId
         WHERE P.PayrollRunId=@RunId
-        ORDER BY E.FullName
+        ORDER BY CASE WHEN @Lang = N'ar' THEN COALESCE(NULLIF(E.FullNameAr, N''), E.FullName) ELSE E.FullName END
         FOR JSON PATH
     ) AS result;
 END
@@ -4847,7 +4955,7 @@ BEGIN
     SET NOCOUNT ON;
     SELECT (
         SELECT P.Id,P.PayslipCode,P.PayrollRunId,R.RunCode,R.PayMonth,R.PayYear,
-               P.EmployeeId,E.FullName AS EmployeeName,E.EmployeeCode,
+               P.EmployeeId,E.FullName AS EmployeeName,E.FullNameAr AS EmployeeNameAr,E.EmployeeCode,
                P.PaidDays,P.LopDays,P.BasicEarned,P.GrossEarnings,P.TotalDeductions,P.LoanDeduction,P.NetPay,P.Currency,
                (SELECT ComponentName,ComponentTypeId,Amount FROM dbo.PayslipLines WHERE PayslipId=P.Id ORDER BY ComponentTypeId, Amount DESC FOR JSON PATH) AS Lines
         FROM dbo.Payslips P
@@ -4867,7 +4975,7 @@ DROP PROCEDURE IF EXISTS dbo.SP_GetAllPayrollRunsPagingWithSearch;
 GO
 CREATE PROCEDURE dbo.SP_GetAllPayrollRunsPagingWithSearch
     @SearchTerm NVARCHAR(200)='', @SortColumnName NVARCHAR(50)='', @SortColumnDirection NVARCHAR(5)='ASC',
-    @PageNumber INT=1, @PageSize INT=10
+    @PageNumber INT=1, @PageSize INT=10, @Lang NVARCHAR(10)=N'en'
 AS
 BEGIN
     SET NOCOUNT ON;
@@ -4878,7 +4986,7 @@ BEGIN
     SET @Pages=CEILING(@Total*1.0/@PageSize);
     ;WITH Sorted AS (
         SELECT R.Id,R.RunCode,R.PayMonth,R.PayYear,R.PeriodStart,R.PeriodEnd,R.WorkingDays,
-               R.StatusId,RS.[Name] AS StatusName,R.TotalGross,R.TotalDeductions,R.TotalNet,R.EmployeeCount,
+               R.StatusId,RS.[Name] AS StatusName,RS.NameAr AS StatusNameAr,R.TotalGross,R.TotalDeductions,R.TotalNet,R.EmployeeCount,
                ROW_NUMBER() OVER (ORDER BY
                  CASE WHEN @SortColumnName='' AND @SortColumnDirection='ASC'  THEN R.PayYear END ASC,
                  CASE WHEN @SortColumnName='' AND @SortColumnDirection='DESC' THEN R.PayYear END DESC,
@@ -4889,7 +4997,7 @@ BEGIN
         INNER JOIN dbo.PayrollRunStatuses RS ON RS.Id=R.StatusId
         WHERE (@SearchTerm='' OR R.RunCode LIKE '%'+@SearchTerm+'%')
     )
-    SELECT @Items=(SELECT Id,RunCode,PayMonth,PayYear,PeriodStart,PeriodEnd,WorkingDays,StatusId,StatusName,TotalGross,TotalDeductions,TotalNet,EmployeeCount
+    SELECT @Items=(SELECT Id,RunCode,PayMonth,PayYear,PeriodStart,PeriodEnd,WorkingDays,StatusId,StatusName,StatusNameAr,TotalGross,TotalDeductions,TotalNet,EmployeeCount
                    FROM Sorted WHERE RowNum BETWEEN (@PageNumber-1)*@PageSize+1 AND @PageNumber*@PageSize FOR JSON AUTO);
     INSERT INTO #T VALUES (@Total,@PageNumber,@PageSize,@Pages,@Items);
     SET @Result=(SELECT * FROM #T FOR JSON PATH, WITHOUT_ARRAY_WRAPPER);
@@ -4906,7 +5014,7 @@ DROP PROCEDURE IF EXISTS dbo.SP_GetAllLoansPagingWithSearch;
 GO
 CREATE PROCEDURE dbo.SP_GetAllLoansPagingWithSearch
     @SearchTerm NVARCHAR(200)='', @SortColumnName NVARCHAR(50)='', @SortColumnDirection NVARCHAR(5)='ASC',
-    @PageNumber INT=1, @PageSize INT=10
+    @PageNumber INT=1, @PageSize INT=10, @Lang NVARCHAR(10)=N'en'
 AS
 BEGIN
     SET NOCOUNT ON;
@@ -4914,12 +5022,12 @@ BEGIN
     DECLARE @Total INT,@Pages INT,@Items NVARCHAR(MAX),@Result NVARCHAR(MAX);
     SELECT @Total=COUNT(1)
     FROM dbo.Loans Ln INNER JOIN dbo.Employees E ON E.Id=Ln.EmployeeId
-    WHERE (@SearchTerm='' OR Ln.LoanCode LIKE '%'+@SearchTerm+'%' OR E.FullName LIKE '%'+@SearchTerm+'%');
+    WHERE (@SearchTerm='' OR Ln.LoanCode LIKE '%'+@SearchTerm+'%' OR E.FullName LIKE '%'+@SearchTerm+'%' OR E.FullNameAr LIKE N'%'+@SearchTerm+N'%');
     SET @Pages=CEILING(@Total*1.0/@PageSize);
     ;WITH Sorted AS (
-        SELECT Ln.Id,Ln.LoanCode,Ln.EmployeeId,E.FullName AS EmployeeName,E.EmployeeCode,
+        SELECT Ln.Id,Ln.LoanCode,Ln.EmployeeId,E.FullName AS EmployeeName,E.FullNameAr AS EmployeeNameAr,E.EmployeeCode,
                Ln.PrincipalAmount,Ln.InstallmentAmount,Ln.TotalInstallments,Ln.PaidInstallments,
-               Ln.OutstandingAmount,Ln.StartMonth,Ln.StartYear,Ln.StatusId,LS.[Name] AS StatusName,
+               Ln.OutstandingAmount,Ln.StartMonth,Ln.StartYear,Ln.StatusId,LS.[Name] AS StatusName,LS.NameAr AS StatusNameAr,
                ROW_NUMBER() OVER (ORDER BY
                  CASE WHEN @SortColumnName='LoanCode' AND @SortColumnDirection='ASC'  THEN Ln.LoanCode END ASC,
                  CASE WHEN @SortColumnName='LoanCode' AND @SortColumnDirection='DESC' THEN Ln.LoanCode END DESC,
@@ -4929,10 +5037,10 @@ BEGIN
         FROM dbo.Loans Ln
         INNER JOIN dbo.Employees E ON E.Id=Ln.EmployeeId
         INNER JOIN dbo.LoanStatuses LS ON LS.Id=Ln.StatusId
-        WHERE (@SearchTerm='' OR Ln.LoanCode LIKE '%'+@SearchTerm+'%' OR E.FullName LIKE '%'+@SearchTerm+'%')
+        WHERE (@SearchTerm='' OR Ln.LoanCode LIKE '%'+@SearchTerm+'%' OR E.FullName LIKE '%'+@SearchTerm+'%' OR E.FullNameAr LIKE N'%'+@SearchTerm+N'%')
     )
-    SELECT @Items=(SELECT Id,LoanCode,EmployeeId,EmployeeName,EmployeeCode,PrincipalAmount,InstallmentAmount,
-                          TotalInstallments,PaidInstallments,OutstandingAmount,StartMonth,StartYear,StatusId,StatusName
+    SELECT @Items=(SELECT Id,LoanCode,EmployeeId,EmployeeName,EmployeeNameAr,EmployeeCode,PrincipalAmount,InstallmentAmount,
+                          TotalInstallments,PaidInstallments,OutstandingAmount,StartMonth,StartYear,StatusId,StatusName,StatusNameAr
                    FROM Sorted WHERE RowNum BETWEEN (@PageNumber-1)*@PageSize+1 AND @PageNumber*@PageSize FOR JSON AUTO);
     INSERT INTO #T VALUES (@Total,@PageNumber,@PageSize,@Pages,@Items);
     SET @Result=(SELECT * FROM #T FOR JSON PATH, WITHOUT_ARRAY_WRAPPER);
@@ -5153,7 +5261,7 @@ DROP PROCEDURE IF EXISTS dbo.SP_GetAllAppraisalCyclesPagingWithSearch;
 GO
 CREATE PROCEDURE dbo.SP_GetAllAppraisalCyclesPagingWithSearch
     @SearchTerm NVARCHAR(200)='', @SortColumnName NVARCHAR(50)='', @SortColumnDirection NVARCHAR(5)='ASC',
-    @PageNumber INT=1, @PageSize INT=10
+    @PageNumber INT=1, @PageSize INT=10, @Lang NVARCHAR(10)=N'en'
 AS
 BEGIN
     SET NOCOUNT ON;
@@ -5164,7 +5272,7 @@ BEGIN
     SET @Pages=CEILING(@Total*1.0/@PageSize);
     ;WITH Sorted AS (
         SELECT C.Id,C.CycleCode,C.[Name],C.PeriodStart,C.PeriodEnd,C.GoalDueDate,C.ReviewDueDate,
-               C.RatingScaleMax,C.StatusId,S.[Name] AS StatusName,C.IsActive,
+               C.RatingScaleMax,C.StatusId,S.[Name] AS StatusName,S.NameAr AS StatusNameAr,C.IsActive,
                (SELECT COUNT(1) FROM dbo.Reviews R WHERE R.AppraisalCycleId=C.Id AND R.IsActive=1) AS ReviewCount,
                ROW_NUMBER() OVER (ORDER BY
                  CASE WHEN @SortColumnName='CycleCode' AND @SortColumnDirection='ASC'  THEN C.CycleCode END ASC,
@@ -5176,7 +5284,7 @@ BEGIN
         INNER JOIN dbo.AppraisalCycleStatuses S ON S.Id=C.StatusId
         WHERE (@SearchTerm='' OR C.CycleCode LIKE '%'+@SearchTerm+'%' OR C.[Name] LIKE '%'+@SearchTerm+'%')
     )
-    SELECT @Items=(SELECT Id,CycleCode,[Name],PeriodStart,PeriodEnd,GoalDueDate,ReviewDueDate,RatingScaleMax,StatusId,StatusName,ReviewCount,IsActive
+    SELECT @Items=(SELECT Id,CycleCode,[Name],PeriodStart,PeriodEnd,GoalDueDate,ReviewDueDate,RatingScaleMax,StatusId,StatusName,StatusNameAr,ReviewCount,IsActive
                    FROM Sorted WHERE RowNum BETWEEN (@PageNumber-1)*@PageSize+1 AND @PageNumber*@PageSize FOR JSON AUTO);
     INSERT INTO #T VALUES (@Total,@PageNumber,@PageSize,@Pages,@Items);
     SET @Result=(SELECT * FROM #T FOR JSON PATH, WITHOUT_ARRAY_WRAPPER);
@@ -5193,7 +5301,7 @@ DROP PROCEDURE IF EXISTS dbo.SP_GetAllGoalsPagingWithSearch;
 GO
 CREATE PROCEDURE dbo.SP_GetAllGoalsPagingWithSearch
     @SearchTerm NVARCHAR(200)='', @SortColumnName NVARCHAR(50)='', @SortColumnDirection NVARCHAR(5)='ASC',
-    @PageNumber INT=1, @PageSize INT=10
+    @PageNumber INT=1, @PageSize INT=10, @Lang NVARCHAR(10)=N'en'
 AS
 BEGIN
     SET NOCOUNT ON;
@@ -5201,11 +5309,11 @@ BEGIN
     DECLARE @Total INT,@Pages INT,@Items NVARCHAR(MAX),@Result NVARCHAR(MAX);
     SELECT @Total=COUNT(1)
     FROM dbo.Goals G INNER JOIN dbo.Employees E ON E.Id=G.EmployeeId
-    WHERE (@SearchTerm='' OR G.GoalCode LIKE '%'+@SearchTerm+'%' OR G.Title LIKE '%'+@SearchTerm+'%' OR E.FullName LIKE '%'+@SearchTerm+'%');
+    WHERE (@SearchTerm='' OR G.GoalCode LIKE '%'+@SearchTerm+'%' OR G.Title LIKE '%'+@SearchTerm+'%' OR E.FullName LIKE '%'+@SearchTerm+'%' OR E.FullNameAr LIKE N'%'+@SearchTerm+N'%');
     SET @Pages=CEILING(@Total*1.0/@PageSize);
     ;WITH Sorted AS (
-        SELECT G.Id,G.GoalCode,G.AppraisalCycleId,C.[Name] AS CycleName,G.EmployeeId,E.FullName AS EmployeeName,E.EmployeeCode,
-               G.Title,G.Weight,G.ProgressPercent,G.StatusId,GS.[Name] AS StatusName,G.StartDate,G.DueDate,
+        SELECT G.Id,G.GoalCode,G.AppraisalCycleId,C.[Name] AS CycleName,G.EmployeeId,E.FullName AS EmployeeName,E.FullNameAr AS EmployeeNameAr,E.EmployeeCode,
+               G.Title,G.Weight,G.ProgressPercent,G.StatusId,GS.[Name] AS StatusName,GS.NameAr AS StatusNameAr,G.StartDate,G.DueDate,
                ROW_NUMBER() OVER (ORDER BY
                  CASE WHEN @SortColumnName='GoalCode' AND @SortColumnDirection='ASC'  THEN G.GoalCode END ASC,
                  CASE WHEN @SortColumnName='GoalCode' AND @SortColumnDirection='DESC' THEN G.GoalCode END DESC,
@@ -5216,9 +5324,9 @@ BEGIN
         INNER JOIN dbo.Employees E ON E.Id=G.EmployeeId
         INNER JOIN dbo.AppraisalCycles C ON C.Id=G.AppraisalCycleId
         INNER JOIN dbo.GoalStatuses GS ON GS.Id=G.StatusId
-        WHERE (@SearchTerm='' OR G.GoalCode LIKE '%'+@SearchTerm+'%' OR G.Title LIKE '%'+@SearchTerm+'%' OR E.FullName LIKE '%'+@SearchTerm+'%')
+        WHERE (@SearchTerm='' OR G.GoalCode LIKE '%'+@SearchTerm+'%' OR G.Title LIKE '%'+@SearchTerm+'%' OR E.FullName LIKE '%'+@SearchTerm+'%' OR E.FullNameAr LIKE N'%'+@SearchTerm+N'%')
     )
-    SELECT @Items=(SELECT Id,GoalCode,AppraisalCycleId,CycleName,EmployeeId,EmployeeName,EmployeeCode,Title,Weight,ProgressPercent,StatusId,StatusName,StartDate,DueDate
+    SELECT @Items=(SELECT Id,GoalCode,AppraisalCycleId,CycleName,EmployeeId,EmployeeName,EmployeeNameAr,EmployeeCode,Title,Weight,ProgressPercent,StatusId,StatusName,StatusNameAr,StartDate,DueDate
                    FROM Sorted WHERE RowNum BETWEEN (@PageNumber-1)*@PageSize+1 AND @PageNumber*@PageSize FOR JSON AUTO);
     INSERT INTO #T VALUES (@Total,@PageNumber,@PageSize,@Pages,@Items);
     SET @Result=(SELECT * FROM #T FOR JSON PATH, WITHOUT_ARRAY_WRAPPER);
@@ -5235,7 +5343,7 @@ DROP PROCEDURE IF EXISTS dbo.SP_GetAllReviewsPagingWithSearch;
 GO
 CREATE PROCEDURE dbo.SP_GetAllReviewsPagingWithSearch
     @SearchTerm NVARCHAR(200)='', @SortColumnName NVARCHAR(50)='', @SortColumnDirection NVARCHAR(5)='ASC',
-    @PageNumber INT=1, @PageSize INT=10
+    @PageNumber INT=1, @PageSize INT=10, @Lang NVARCHAR(10)=N'en'
 AS
 BEGIN
     SET NOCOUNT ON;
@@ -5243,26 +5351,26 @@ BEGIN
     DECLARE @Total INT,@Pages INT,@Items NVARCHAR(MAX),@Result NVARCHAR(MAX);
     SELECT @Total=COUNT(1)
     FROM dbo.Reviews R INNER JOIN dbo.Employees E ON E.Id=R.EmployeeId
-    WHERE (@SearchTerm='' OR R.ReviewCode LIKE '%'+@SearchTerm+'%' OR E.FullName LIKE '%'+@SearchTerm+'%');
+    WHERE (@SearchTerm='' OR R.ReviewCode LIKE '%'+@SearchTerm+'%' OR E.FullName LIKE '%'+@SearchTerm+'%' OR E.FullNameAr LIKE N'%'+@SearchTerm+N'%');
     SET @Pages=CEILING(@Total*1.0/@PageSize);
     ;WITH Sorted AS (
-        SELECT R.Id,R.ReviewCode,R.AppraisalCycleId,C.[Name] AS CycleName,R.EmployeeId,E.FullName AS EmployeeName,E.EmployeeCode,
-               R.ReviewerId,Rev.FullName AS ReviewerName,R.StatusId,RS.[Name] AS StatusName,
+        SELECT R.Id,R.ReviewCode,R.AppraisalCycleId,C.[Name] AS CycleName,R.EmployeeId,E.FullName AS EmployeeName,E.FullNameAr AS EmployeeNameAr,E.EmployeeCode,
+               R.ReviewerId,Rev.FullName AS ReviewerName,Rev.FullNameAr AS ReviewerNameAr,R.StatusId,RS.[Name] AS StatusName,RS.NameAr AS StatusNameAr,
                R.SelfRating,R.ManagerRating,R.OverallRating,C.RatingScaleMax,
                ROW_NUMBER() OVER (ORDER BY
                  CASE WHEN @SortColumnName='ReviewCode' AND @SortColumnDirection='ASC'  THEN R.ReviewCode END ASC,
                  CASE WHEN @SortColumnName='ReviewCode' AND @SortColumnDirection='DESC' THEN R.ReviewCode END DESC,
-                 CASE WHEN @SortColumnName=''           AND @SortColumnDirection='ASC'  THEN E.FullName END ASC,
-                 CASE WHEN @SortColumnName=''           AND @SortColumnDirection='DESC' THEN E.FullName END DESC
+                 CASE WHEN @SortColumnName=''           AND @SortColumnDirection='ASC'  THEN CASE WHEN @Lang = N'ar' THEN COALESCE(NULLIF(E.FullNameAr, N''), E.FullName) ELSE E.FullName END END ASC,
+                 CASE WHEN @SortColumnName=''           AND @SortColumnDirection='DESC' THEN CASE WHEN @Lang = N'ar' THEN COALESCE(NULLIF(E.FullNameAr, N''), E.FullName) ELSE E.FullName END END DESC
                ) AS RowNum
         FROM dbo.Reviews R
         INNER JOIN dbo.Employees E ON E.Id=R.EmployeeId
         INNER JOIN dbo.AppraisalCycles C ON C.Id=R.AppraisalCycleId
         INNER JOIN dbo.ReviewStatuses RS ON RS.Id=R.StatusId
         LEFT JOIN dbo.Employees Rev ON Rev.Id=R.ReviewerId
-        WHERE (@SearchTerm='' OR R.ReviewCode LIKE '%'+@SearchTerm+'%' OR E.FullName LIKE '%'+@SearchTerm+'%')
+        WHERE (@SearchTerm='' OR R.ReviewCode LIKE '%'+@SearchTerm+'%' OR E.FullName LIKE '%'+@SearchTerm+'%' OR E.FullNameAr LIKE N'%'+@SearchTerm+N'%')
     )
-    SELECT @Items=(SELECT Id,ReviewCode,AppraisalCycleId,CycleName,EmployeeId,EmployeeName,EmployeeCode,ReviewerId,ReviewerName,StatusId,StatusName,SelfRating,ManagerRating,OverallRating,RatingScaleMax
+    SELECT @Items=(SELECT Id,ReviewCode,AppraisalCycleId,CycleName,EmployeeId,EmployeeName,EmployeeNameAr,EmployeeCode,ReviewerId,ReviewerName,ReviewerNameAr,StatusId,StatusName,StatusNameAr,SelfRating,ManagerRating,OverallRating,RatingScaleMax
                    FROM Sorted WHERE RowNum BETWEEN (@PageNumber-1)*@PageSize+1 AND @PageNumber*@PageSize FOR JSON AUTO);
     INSERT INTO #T VALUES (@Total,@PageNumber,@PageSize,@Pages,@Items);
     SET @Result=(SELECT * FROM #T FOR JSON PATH, WITHOUT_ARRAY_WRAPPER);
@@ -5283,9 +5391,9 @@ BEGIN
     SET NOCOUNT ON;
     SELECT (
         SELECT R.Id,R.ReviewCode,R.AppraisalCycleId,C.[Name] AS CycleName,C.RatingScaleMax,
-               R.EmployeeId,E.FullName AS EmployeeName,E.EmployeeCode,
-               R.ReviewerId,Rev.FullName AS ReviewerName,
-               R.StatusId,RS.[Name] AS StatusName,R.SelfRating,R.ManagerRating,R.OverallRating,
+               R.EmployeeId,E.FullName AS EmployeeName,E.FullNameAr AS EmployeeNameAr,E.EmployeeCode,
+               R.ReviewerId,Rev.FullName AS ReviewerName,Rev.FullNameAr AS ReviewerNameAr,
+               R.StatusId,RS.[Name] AS StatusName,RS.NameAr AS StatusNameAr,R.SelfRating,R.ManagerRating,R.OverallRating,
                R.SelfComments,R.ManagerComments,R.EmployeeAcknowledgement,
                (SELECT RR.Id,RR.ItemTypeId,RR.ItemId,RR.ItemName,RR.Weight,RR.SelfScore,RR.ManagerScore,RR.Comments
                 FROM dbo.ReviewRatings RR WHERE RR.ReviewId=R.Id
@@ -5318,7 +5426,7 @@ BEGIN
         BEGIN TRAN;
 
         IF NOT EXISTS (SELECT 1 FROM dbo.AppraisalCycles WHERE Id=@CycleId)
-        BEGIN ROLLBACK; SELECT 0 AS RowsAffected,'Cycle not found.' AS [Message]; RETURN; END
+        BEGIN ROLLBACK; SELECT 0 AS RowsAffected,'Cycle not found.' AS [Message], N'CYCLE_NOT_FOUND' AS [MessageCode]; RETURN; END
 
         DECLARE @rvMax INT = (SELECT MAX(TRY_CAST(SUBSTRING(ReviewCode,4,50) AS INT)) FROM dbo.Reviews WHERE ReviewCode LIKE 'RV-%');
         SET @rvMax = ISNULL(@rvMax,0);
@@ -5361,9 +5469,9 @@ BEGIN
         CLOSE cur; DEALLOCATE cur;
 
         COMMIT;
-        SELECT 1 AS RowsAffected, CONCAT('Initiated ',@count,' review(s).') AS [Message];
+        SELECT 1 AS RowsAffected, CONCAT('Initiated ',@count,' review(s).') AS [Message], N'REVIEWS_INITIATED' AS [MessageCode], CAST(@count AS NVARCHAR(20)) AS [MessageArgs];
     END TRY
-    BEGIN CATCH IF @@TRANCOUNT>0 ROLLBACK; SELECT 0 AS RowsAffected, ERROR_MESSAGE() AS [Message]; END CATCH
+    BEGIN CATCH IF @@TRANCOUNT>0 ROLLBACK; SELECT 0 AS RowsAffected, ERROR_MESSAGE() AS [Message], N'SP_ERROR' AS [MessageCode]; END CATCH
 END
 GO
 -- =============================================================================
@@ -5386,7 +5494,7 @@ BEGIN
         BEGIN TRAN;
 
         IF NOT EXISTS (SELECT 1 FROM dbo.Reviews WHERE Id=@ReviewId)
-        BEGIN ROLLBACK; SELECT 0 AS RowsAffected,'Review not found.' AS [Message]; RETURN; END
+        BEGIN ROLLBACK; SELECT 0 AS RowsAffected,'Review not found.' AS [Message], N'REVIEW_NOT_FOUND' AS [MessageCode]; RETURN; END
 
         ;WITH J AS (
             SELECT * FROM OPENJSON(@Ratings)
@@ -5423,9 +5531,9 @@ BEGIN
         WHERE Id=@ReviewId;
 
         COMMIT;
-        SELECT 1 AS RowsAffected,'Ratings saved.' AS [Message];
+        SELECT 1 AS RowsAffected,'Ratings saved.' AS [Message], N'REVIEW_RATINGS_SAVED' AS [MessageCode];
     END TRY
-    BEGIN CATCH IF @@TRANCOUNT>0 ROLLBACK; SELECT 0 AS RowsAffected, ERROR_MESSAGE() AS [Message]; END CATCH
+    BEGIN CATCH IF @@TRANCOUNT>0 ROLLBACK; SELECT 0 AS RowsAffected, ERROR_MESSAGE() AS [Message], N'SP_ERROR' AS [MessageCode]; END CATCH
 END
 GO
 -- =============================================================================
@@ -5442,7 +5550,7 @@ BEGIN
     SET NOCOUNT ON;
     BEGIN TRY
         DECLARE @Cur INT = (SELECT StatusId FROM dbo.Reviews WHERE Id=@Id);
-        IF @Cur IS NULL BEGIN SELECT 0 AS RowsAffected,'Review not found.' AS [Message]; RETURN; END
+        IF @Cur IS NULL BEGIN SELECT 0 AS RowsAffected,'Review not found.' AS [Message], N'REVIEW_NOT_FOUND' AS [MessageCode]; RETURN; END
 
         UPDATE dbo.Reviews
         SET StatusId=@StatusId,
@@ -5453,9 +5561,9 @@ BEGIN
             UpdatedBy=@UpdatedBy, UpdatedDate=GETUTCDATE()
         WHERE Id=@Id;
 
-        SELECT 1 AS RowsAffected,'Review updated.' AS [Message];
+        SELECT 1 AS RowsAffected,'Review updated.' AS [Message], N'REVIEW_UPDATED' AS [MessageCode];
     END TRY
-    BEGIN CATCH SELECT 0 AS RowsAffected, ERROR_MESSAGE() AS [Message]; END CATCH
+    BEGIN CATCH SELECT 0 AS RowsAffected, ERROR_MESSAGE() AS [Message], N'SP_ERROR' AS [MessageCode]; END CATCH
 END
 GO
 -- =============================================================================
@@ -5471,11 +5579,11 @@ BEGIN
     SET NOCOUNT ON;
     BEGIN TRY
         IF NOT EXISTS (SELECT 1 FROM dbo.AppraisalCycles WHERE Id=@Id)
-        BEGIN SELECT 0 AS RowsAffected,'Cycle not found.' AS [Message]; RETURN; END
+        BEGIN SELECT 0 AS RowsAffected,'Cycle not found.' AS [Message], N'CYCLE_NOT_FOUND' AS [MessageCode]; RETURN; END
         UPDATE dbo.AppraisalCycles SET StatusId=@StatusId, UpdatedBy=@UpdatedBy, UpdatedDate=GETUTCDATE() WHERE Id=@Id;
-        SELECT 1 AS RowsAffected,'Cycle updated.' AS [Message];
+        SELECT 1 AS RowsAffected,'Cycle updated.' AS [Message], N'CYCLE_UPDATED' AS [MessageCode];
     END TRY
-    BEGIN CATCH SELECT 0 AS RowsAffected, ERROR_MESSAGE() AS [Message]; END CATCH
+    BEGIN CATCH SELECT 0 AS RowsAffected, ERROR_MESSAGE() AS [Message], N'SP_ERROR' AS [MessageCode]; END CATCH
 END
 GO
 -- =============================================================================
@@ -5487,17 +5595,17 @@ DROP PROCEDURE IF EXISTS dbo.SP_GetAllCompetenciesPagingWithSearch;
 GO
 CREATE PROCEDURE dbo.SP_GetAllCompetenciesPagingWithSearch
     @SearchTerm NVARCHAR(200)='', @SortColumnName NVARCHAR(50)='', @SortColumnDirection NVARCHAR(5)='ASC',
-    @PageNumber INT=1, @PageSize INT=10
+    @PageNumber INT=1, @PageSize INT=10, @Lang NVARCHAR(10)=N'en'
 AS
 BEGIN
     SET NOCOUNT ON;
     CREATE TABLE #T ([RowCount] INT,[CurrentPage] INT,[PageSize] INT,[PageCount] INT,[Items] NVARCHAR(MAX));
     DECLARE @Total INT,@Pages INT,@Items NVARCHAR(MAX),@Result NVARCHAR(MAX);
     SELECT @Total=COUNT(1) FROM dbo.Competencies C
-    WHERE (@SearchTerm='' OR C.CompetencyCode LIKE '%'+@SearchTerm+'%' OR C.[Name] LIKE '%'+@SearchTerm+'%');
+    WHERE (@SearchTerm='' OR C.CompetencyCode LIKE '%'+@SearchTerm+'%' OR C.[Name] LIKE '%'+@SearchTerm+'%' OR C.NameAr LIKE N'%'+@SearchTerm+N'%');
     SET @Pages=CEILING(@Total*1.0/@PageSize);
     ;WITH Sorted AS (
-        SELECT C.Id,C.CompetencyCode,C.[Name],C.[Description],C.SortOrder,C.IsActive,
+        SELECT C.Id,C.CompetencyCode,C.[Name],C.NameAr,C.[Description],C.SortOrder,C.IsActive,
                ROW_NUMBER() OVER (ORDER BY
                  CASE WHEN @SortColumnName='CompetencyCode' AND @SortColumnDirection='ASC'  THEN C.CompetencyCode END ASC,
                  CASE WHEN @SortColumnName='CompetencyCode' AND @SortColumnDirection='DESC' THEN C.CompetencyCode END DESC,
@@ -5505,9 +5613,9 @@ BEGIN
                  CASE WHEN @SortColumnName=''               AND @SortColumnDirection='DESC' THEN C.SortOrder END DESC
                ) AS RowNum
         FROM dbo.Competencies C
-        WHERE (@SearchTerm='' OR C.CompetencyCode LIKE '%'+@SearchTerm+'%' OR C.[Name] LIKE '%'+@SearchTerm+'%')
+        WHERE (@SearchTerm='' OR C.CompetencyCode LIKE '%'+@SearchTerm+'%' OR C.[Name] LIKE '%'+@SearchTerm+'%' OR C.NameAr LIKE N'%'+@SearchTerm+N'%')
     )
-    SELECT @Items=(SELECT Id,CompetencyCode,[Name],[Description],SortOrder,IsActive
+    SELECT @Items=(SELECT Id,CompetencyCode,[Name],NameAr,[Description],SortOrder,IsActive
                    FROM Sorted WHERE RowNum BETWEEN (@PageNumber-1)*@PageSize+1 AND @PageNumber*@PageSize FOR JSON AUTO);
     INSERT INTO #T VALUES (@Total,@PageNumber,@PageSize,@Pages,@Items);
     SET @Result=(SELECT * FROM #T FOR JSON PATH, WITHOUT_ARRAY_WRAPPER);
@@ -5706,7 +5814,7 @@ DROP PROCEDURE IF EXISTS dbo.SP_GetAllSeparationsPagingWithSearch;
 GO
 CREATE PROCEDURE dbo.SP_GetAllSeparationsPagingWithSearch
     @SearchTerm NVARCHAR(200)='', @SortColumnName NVARCHAR(50)='', @SortColumnDirection NVARCHAR(5)='ASC',
-    @PageNumber INT=1, @PageSize INT=10
+    @PageNumber INT=1, @PageSize INT=10, @Lang NVARCHAR(10)=N'en'
 AS
 BEGIN
     SET NOCOUNT ON;
@@ -5714,11 +5822,11 @@ BEGIN
     DECLARE @Total INT,@Pages INT,@Items NVARCHAR(MAX),@Result NVARCHAR(MAX);
     SELECT @Total=COUNT(1)
     FROM dbo.Separations S INNER JOIN dbo.Employees E ON E.Id=S.EmployeeId
-    WHERE (@SearchTerm='' OR S.SeparationCode LIKE '%'+@SearchTerm+'%' OR E.FullName LIKE '%'+@SearchTerm+'%' OR E.EmployeeCode LIKE '%'+@SearchTerm+'%');
+    WHERE (@SearchTerm='' OR S.SeparationCode LIKE '%'+@SearchTerm+'%' OR E.FullName LIKE '%'+@SearchTerm+'%' OR E.FullNameAr LIKE N'%'+@SearchTerm+N'%' OR E.EmployeeCode LIKE '%'+@SearchTerm+'%');
     SET @Pages=CEILING(@Total*1.0/@PageSize);
     ;WITH Sorted AS (
-        SELECT S.Id,S.SeparationCode,S.EmployeeId,E.FullName AS EmployeeName,E.EmployeeCode,
-               S.SeparationTypeId,ST.[Name] AS SeparationTypeName,S.StatusId,SS.[Name] AS StatusName,
+        SELECT S.Id,S.SeparationCode,S.EmployeeId,E.FullName AS EmployeeName,E.FullNameAr AS EmployeeNameAr,E.EmployeeCode,
+               S.SeparationTypeId,ST.[Name] AS SeparationTypeName,ST.NameAr AS SeparationTypeNameAr,S.StatusId,SS.[Name] AS StatusName,SS.NameAr AS StatusNameAr,
                S.NoticeDate,S.LastWorkingDate,S.ExitInterviewDone,S.SettlementDate,S.IsActive,
                (SELECT COUNT(1) FROM dbo.SeparationClearances C WHERE C.SeparationId=S.Id) AS ClearanceTotal,
                (SELECT COUNT(1) FROM dbo.SeparationClearances C WHERE C.SeparationId=S.Id AND C.ClearanceStatusId=2) AS ClearanceCleared,
@@ -5732,9 +5840,9 @@ BEGIN
         INNER JOIN dbo.Employees E ON E.Id=S.EmployeeId
         INNER JOIN dbo.SeparationTypes ST ON ST.Id=S.SeparationTypeId
         INNER JOIN dbo.SeparationStatuses SS ON SS.Id=S.StatusId
-        WHERE (@SearchTerm='' OR S.SeparationCode LIKE '%'+@SearchTerm+'%' OR E.FullName LIKE '%'+@SearchTerm+'%' OR E.EmployeeCode LIKE '%'+@SearchTerm+'%')
+        WHERE (@SearchTerm='' OR S.SeparationCode LIKE '%'+@SearchTerm+'%' OR E.FullName LIKE '%'+@SearchTerm+'%' OR E.FullNameAr LIKE N'%'+@SearchTerm+N'%' OR E.EmployeeCode LIKE '%'+@SearchTerm+'%')
     )
-    SELECT @Items=(SELECT Id,SeparationCode,EmployeeId,EmployeeName,EmployeeCode,SeparationTypeId,SeparationTypeName,StatusId,StatusName,NoticeDate,LastWorkingDate,ExitInterviewDone,SettlementDate,ClearanceTotal,ClearanceCleared,IsActive
+    SELECT @Items=(SELECT Id,SeparationCode,EmployeeId,EmployeeName,EmployeeNameAr,EmployeeCode,SeparationTypeId,SeparationTypeName,SeparationTypeNameAr,StatusId,StatusName,StatusNameAr,NoticeDate,LastWorkingDate,ExitInterviewDone,SettlementDate,ClearanceTotal,ClearanceCleared,IsActive
                    FROM Sorted WHERE RowNum BETWEEN (@PageNumber-1)*@PageSize+1 AND @PageNumber*@PageSize FOR JSON AUTO);
     INSERT INTO #T VALUES (@Total,@PageNumber,@PageSize,@Pages,@Items);
     SET @Result=(SELECT * FROM #T FOR JSON PATH, WITHOUT_ARRAY_WRAPPER);
@@ -5754,13 +5862,13 @@ AS
 BEGIN
     SET NOCOUNT ON;
     SELECT (
-        SELECT S.Id,S.SeparationCode,S.EmployeeId,E.FullName AS EmployeeName,E.EmployeeCode,
+        SELECT S.Id,S.SeparationCode,S.EmployeeId,E.FullName AS EmployeeName,E.FullNameAr AS EmployeeNameAr,E.EmployeeCode,
                E.DepartmentId,E.DesignationId,
-               S.SeparationTypeId,ST.[Name] AS SeparationTypeName,S.StatusId,SS.[Name] AS StatusName,
+               S.SeparationTypeId,ST.[Name] AS SeparationTypeName,ST.NameAr AS SeparationTypeNameAr,S.StatusId,SS.[Name] AS StatusName,SS.NameAr AS StatusNameAr,
                S.Reason,S.NoticeDate,S.RequestedLastWorkingDate,S.LastWorkingDate,S.NoticePeriodDays,
                S.IsNoticeWaived,S.ApprovedBy,S.ApprovedDate,S.ExitInterviewDone,S.SettlementDate,
                S.SettlementRemarks,S.IsRehireEligible,
-               (SELECT C.Id,C.DepartmentId,CD.[Name] AS DepartmentName,C.ClearanceStatusId,CS.[Name] AS ClearanceStatusName,
+               (SELECT C.Id,C.DepartmentId,CD.[Name] AS DepartmentName,CD.NameAr AS DepartmentNameAr,C.ClearanceStatusId,CS.[Name] AS ClearanceStatusName,CS.NameAr AS ClearanceStatusNameAr,
                        C.Remarks,C.DuesAmount,C.ClearedBy,C.ClearedDate
                 FROM dbo.SeparationClearances C
                 INNER JOIN dbo.ClearanceDepartments CD ON CD.Id=C.DepartmentId
@@ -5796,8 +5904,8 @@ BEGIN
     BEGIN TRY
         BEGIN TRAN;
         DECLARE @Status INT = (SELECT StatusId FROM dbo.Separations WHERE Id=@Id);
-        IF @Status IS NULL BEGIN ROLLBACK; SELECT 0 AS RowsAffected,'Separation not found.' AS [Message]; RETURN; END
-        IF @Status NOT IN (1,2) BEGIN ROLLBACK; SELECT 0 AS RowsAffected,'Only a Draft or Pending separation can be approved.' AS [Message]; RETURN; END
+        IF @Status IS NULL BEGIN ROLLBACK; SELECT 0 AS RowsAffected,'Separation not found.' AS [Message], N'SEPARATION_NOT_FOUND' AS [MessageCode]; RETURN; END
+        IF @Status NOT IN (1,2) BEGIN ROLLBACK; SELECT 0 AS RowsAffected,'Only a Draft or Pending separation can be approved.' AS [Message], N'SEPARATION_APPROVE_BAD_STATE' AS [MessageCode]; RETURN; END
 
         UPDATE dbo.Separations
         SET StatusId=4,                                    -- InClearance
@@ -5814,9 +5922,9 @@ BEGIN
           AND NOT EXISTS (SELECT 1 FROM dbo.SeparationClearances C WHERE C.SeparationId=@Id AND C.DepartmentId=CD.Id);
 
         COMMIT;
-        SELECT 1 AS RowsAffected,'Separation approved; clearance checklist created.' AS [Message];
+        SELECT 1 AS RowsAffected,'Separation approved; clearance checklist created.' AS [Message], N'SEPARATION_APPROVED' AS [MessageCode];
     END TRY
-    BEGIN CATCH IF @@TRANCOUNT>0 ROLLBACK; SELECT 0 AS RowsAffected, ERROR_MESSAGE() AS [Message]; END CATCH
+    BEGIN CATCH IF @@TRANCOUNT>0 ROLLBACK; SELECT 0 AS RowsAffected, ERROR_MESSAGE() AS [Message], N'SP_ERROR' AS [MessageCode]; END CATCH
 END
 GO
 -- =============================================================================
@@ -5834,7 +5942,7 @@ BEGIN
     SET NOCOUNT ON;
     BEGIN TRY
         IF NOT EXISTS (SELECT 1 FROM dbo.SeparationClearances WHERE Id=@Id)
-        BEGIN SELECT 0 AS RowsAffected,'Clearance line not found.' AS [Message]; RETURN; END
+        BEGIN SELECT 0 AS RowsAffected,'Clearance line not found.' AS [Message], N'CLEARANCE_NOT_FOUND' AS [MessageCode]; RETURN; END
 
         UPDATE dbo.SeparationClearances
         SET ClearanceStatusId=@ClearanceStatusId,
@@ -5844,9 +5952,9 @@ BEGIN
             UpdatedBy=@ClearedBy, UpdatedDate=GETUTCDATE()
         WHERE Id=@Id;
 
-        SELECT 1 AS RowsAffected,'Clearance updated.' AS [Message];
+        SELECT 1 AS RowsAffected,'Clearance updated.' AS [Message], N'CLEARANCE_UPDATED' AS [MessageCode];
     END TRY
-    BEGIN CATCH SELECT 0 AS RowsAffected, ERROR_MESSAGE() AS [Message]; END CATCH
+    BEGIN CATCH SELECT 0 AS RowsAffected, ERROR_MESSAGE() AS [Message], N'SP_ERROR' AS [MessageCode]; END CATCH
 END
 GO
 -- =============================================================================
@@ -5871,13 +5979,13 @@ BEGIN
         SELECT @Status=StatusId, @EmpId=EmployeeId, @SepCode=SeparationCode, @TypeId=SeparationTypeId, @LWD=LastWorkingDate
         FROM dbo.Separations WHERE Id=@Id;
 
-        IF @Status IS NULL BEGIN ROLLBACK; SELECT 0 AS RowsAffected,'Separation not found.' AS [Message]; RETURN; END
-        IF @Status <> 4 BEGIN ROLLBACK; SELECT 0 AS RowsAffected,'Separation must be In Clearance to settle.' AS [Message]; RETURN; END
+        IF @Status IS NULL BEGIN ROLLBACK; SELECT 0 AS RowsAffected,'Separation not found.' AS [Message], N'SEPARATION_NOT_FOUND' AS [MessageCode]; RETURN; END
+        IF @Status <> 4 BEGIN ROLLBACK; SELECT 0 AS RowsAffected,'Separation must be In Clearance to settle.' AS [Message], N'SEPARATION_SETTLE_BAD_STATE' AS [MessageCode]; RETURN; END
 
         IF EXISTS (SELECT 1 FROM dbo.SeparationClearances WHERE SeparationId=@Id AND ClearanceStatusId=3)
-        BEGIN ROLLBACK; SELECT 0 AS RowsAffected,'A clearance line is Blocked — resolve it before settling.' AS [Message]; RETURN; END
+        BEGIN ROLLBACK; SELECT 0 AS RowsAffected,'A clearance line is Blocked — resolve it before settling.' AS [Message], N'CLEARANCE_BLOCKED' AS [MessageCode]; RETURN; END
         IF EXISTS (SELECT 1 FROM dbo.SeparationClearances WHERE SeparationId=@Id AND ClearanceStatusId <> 2)
-        BEGIN ROLLBACK; SELECT 0 AS RowsAffected,'All clearance lines must be Cleared before settling.' AS [Message]; RETURN; END
+        BEGIN ROLLBACK; SELECT 0 AS RowsAffected,'All clearance lines must be Cleared before settling.' AS [Message], N'CLEARANCE_INCOMPLETE' AS [MessageCode]; RETURN; END
 
         UPDATE dbo.Separations
         SET StatusId=5,                                    -- Settled
@@ -5906,11 +6014,12 @@ BEGIN
         DECLARE @AppUserId UNIQUEIDENTIFIER = (SELECT AppUserId FROM dbo.Employees WHERE Id=@EmpId);
         DECLARE @Email NVARCHAR(256) = (SELECT OfficialEmail FROM dbo.Employees WHERE Id=@EmpId);
         DECLARE @FullName NVARCHAR(300) = (SELECT FullName FROM dbo.Employees WHERE Id=@EmpId);
+        DECLARE @FullNameAr NVARCHAR(300) = (SELECT FullNameAr FROM dbo.Employees WHERE Id=@EmpId);
         DECLARE @EmpCode NVARCHAR(50) = (SELECT EmployeeCode FROM dbo.Employees WHERE Id=@EmpId);
 
         DECLARE @Payload NVARCHAR(MAX) = (
             SELECT @EmpId AS EmployeeId, @AppUserId AS AppUserId, @EmpCode AS EmployeeCode,
-                   @FullName AS FullName, @Email AS OfficialEmail, @Id AS SeparationId,
+                   @FullName AS FullName, @FullNameAr AS FullNameAr, @Email AS OfficialEmail, @Id AS SeparationId,
                    @SepCode AS SeparationCode, @TypeId AS SeparationTypeId, @LWD AS LastWorkingDate
             FOR JSON PATH, WITHOUT_ARRAY_WRAPPER
         );
@@ -5921,9 +6030,9 @@ BEGIN
             (NEWID(), 'EmployeeOffboardedEvent', 'hr.employee.offboarded', 'Employee', @EmpId, @Payload, GETUTCDATE());
 
         COMMIT;
-        SELECT 1 AS RowsAffected,'Separation settled; offboarded event queued.' AS [Message];
+        SELECT 1 AS RowsAffected,'Separation settled; offboarded event queued.' AS [Message], N'SEPARATION_SETTLED' AS [MessageCode];
     END TRY
-    BEGIN CATCH IF @@TRANCOUNT>0 ROLLBACK; SELECT 0 AS RowsAffected, ERROR_MESSAGE() AS [Message]; END CATCH
+    BEGIN CATCH IF @@TRANCOUNT>0 ROLLBACK; SELECT 0 AS RowsAffected, ERROR_MESSAGE() AS [Message], N'SP_ERROR' AS [MessageCode]; END CATCH
 END
 GO
 -- =============================================================================
@@ -5941,21 +6050,21 @@ BEGIN
     SET NOCOUNT ON;
     BEGIN TRY
         DECLARE @Cur INT = (SELECT StatusId FROM dbo.Separations WHERE Id=@Id);
-        IF @Cur IS NULL BEGIN SELECT 0 AS RowsAffected,'Separation not found.' AS [Message]; RETURN; END
+        IF @Cur IS NULL BEGIN SELECT 0 AS RowsAffected,'Separation not found.' AS [Message], N'SEPARATION_NOT_FOUND' AS [MessageCode]; RETURN; END
 
         IF @StatusId=7 AND @Cur>=5
-        BEGIN SELECT 0 AS RowsAffected,'A settled separation can no longer be cancelled.' AS [Message]; RETURN; END
+        BEGIN SELECT 0 AS RowsAffected,'A settled separation can no longer be cancelled.' AS [Message], N'SEPARATION_CANCEL_SETTLED' AS [MessageCode]; RETURN; END
         IF @StatusId=6 AND @Cur<>5
-        BEGIN SELECT 0 AS RowsAffected,'Only a settled separation can be completed.' AS [Message]; RETURN; END
+        BEGIN SELECT 0 AS RowsAffected,'Only a settled separation can be completed.' AS [Message], N'SEPARATION_COMPLETE_BAD_STATE' AS [MessageCode]; RETURN; END
 
         UPDATE dbo.Separations SET StatusId=@StatusId,
             IsActive = CASE WHEN @StatusId=7 THEN 0 ELSE IsActive END,
             UpdatedBy=@UpdatedBy, UpdatedDate=GETUTCDATE()
         WHERE Id=@Id;
 
-        SELECT 1 AS RowsAffected,'Separation updated.' AS [Message];
+        SELECT 1 AS RowsAffected,'Separation updated.' AS [Message], N'SEPARATION_UPDATED' AS [MessageCode];
     END TRY
-    BEGIN CATCH SELECT 0 AS RowsAffected, ERROR_MESSAGE() AS [Message]; END CATCH
+    BEGIN CATCH SELECT 0 AS RowsAffected, ERROR_MESSAGE() AS [Message], N'SP_ERROR' AS [MessageCode]; END CATCH
 END
 GO
 GO
@@ -6117,12 +6226,12 @@ DROP VIEW IF EXISTS dbo.VW_AttendancePunchDetails;
 GO
 CREATE VIEW dbo.VW_AttendancePunchDetails
 AS
-SELECT P.Id, P.EmployeeId, E.EmployeeCode, E.FullName AS EmployeeName, E.DepartmentId,
+SELECT P.Id, P.EmployeeId, E.EmployeeCode, E.FullName AS EmployeeName, E.FullNameAr AS EmployeeNameAr, E.DepartmentId,
        P.PunchTimeUtc, P.PunchLocalTime, P.AttendanceDate, P.PunchTypeId,
        CASE P.PunchTypeId WHEN 1 THEN 'Check-In' WHEN 2 THEN 'Check-Out' ELSE 'Auto' END AS PunchTypeName,
-       P.SourceId, PS.[Name] AS SourceName, P.StatusId, PT.[Name] AS StatusName, P.RejectReason,
-       P.BiometricTypeId, BT.[Name] AS BiometricTypeName, P.BiometricRegistrationId,
-       P.AttendanceDeviceId, D.[Name] AS DeviceName, P.DeviceUserPin,
+       P.SourceId, PS.[Name] AS SourceName, PS.NameAr AS SourceNameAr, P.StatusId, PT.[Name] AS StatusName, PT.NameAr AS StatusNameAr, P.RejectReason,
+       P.BiometricTypeId, BT.[Name] AS BiometricTypeName, BT.NameAr AS BiometricTypeNameAr, P.BiometricRegistrationId,
+       P.AttendanceDeviceId, D.[Name] AS DeviceName, D.NameAr AS DeviceNameAr, P.DeviceUserPin,
        P.ClientIp, P.IsWithinOffice, P.LocationCheck, P.Latitude, P.Longitude, P.WifiBssid, P.CreatedDate
 FROM dbo.AttendancePunches P
 LEFT JOIN dbo.Employees E          ON E.Id = P.EmployeeId
@@ -6140,7 +6249,7 @@ DROP VIEW IF EXISTS dbo.VW_DailyAttendanceFromPunches;
 GO
 CREATE VIEW dbo.VW_DailyAttendanceFromPunches
 AS
-SELECT P.EmployeeId, E.EmployeeCode, E.FullName AS EmployeeName, E.DepartmentId, P.AttendanceDate,
+SELECT P.EmployeeId, E.EmployeeCode, E.FullName AS EmployeeName, E.FullNameAr AS EmployeeNameAr, E.DepartmentId, P.AttendanceDate,
        MIN(P.PunchLocalTime) AS FirstPunch,
        MAX(P.PunchLocalTime) AS LastPunch,
        COUNT(1) AS AcceptedPunches,
@@ -6148,7 +6257,7 @@ SELECT P.EmployeeId, E.EmployeeCode, E.FullName AS EmployeeName, E.DepartmentId,
 FROM dbo.AttendancePunches P
 JOIN dbo.Employees E ON E.Id = P.EmployeeId
 WHERE P.StatusId = 1
-GROUP BY P.EmployeeId, E.EmployeeCode, E.FullName, E.DepartmentId, P.AttendanceDate;
+GROUP BY P.EmployeeId, E.EmployeeCode, E.FullName, E.FullNameAr, E.DepartmentId, P.AttendanceDate;
 GO
 
 -- =============================================================================
@@ -6158,34 +6267,34 @@ DROP PROCEDURE IF EXISTS dbo.SP_GetAllAttendanceDevicesPagingWithSearch;
 GO
 CREATE PROCEDURE dbo.SP_GetAllAttendanceDevicesPagingWithSearch
     @SearchTerm NVARCHAR(200)='', @SortColumnName NVARCHAR(50)='', @SortColumnDirection NVARCHAR(5)='ASC',
-    @PageNumber INT=1, @PageSize INT=10
+    @PageNumber INT=1, @PageSize INT=10, @Lang NVARCHAR(10)=N'en'
 AS
 BEGIN
     SET NOCOUNT ON;
     CREATE TABLE #T ([RowCount] INT,[CurrentPage] INT,[PageSize] INT,[PageCount] INT,[Items] NVARCHAR(MAX));
     DECLARE @Total INT,@Pages INT,@Items NVARCHAR(MAX),@Result NVARCHAR(MAX);
     SELECT @Total=COUNT(1) FROM dbo.AttendanceDevices D
-    WHERE (@SearchTerm='' OR D.DeviceCode LIKE '%'+@SearchTerm+'%' OR D.[Name] LIKE '%'+@SearchTerm+'%'
+    WHERE (@SearchTerm='' OR D.DeviceCode LIKE '%'+@SearchTerm+'%' OR D.[Name] LIKE '%'+@SearchTerm+'%' OR D.NameAr LIKE N'%'+@SearchTerm+N'%'
            OR D.SerialNumber LIKE '%'+@SearchTerm+'%' OR D.[Location] LIKE '%'+@SearchTerm+'%');
     SET @Pages=CEILING(@Total*1.0/@PageSize);
     ;WITH Sorted AS (
-        SELECT D.Id,D.DeviceCode,D.[Name],D.Vendor,D.Model,D.SerialNumber,D.Protocol,
+        SELECT D.Id,D.DeviceCode,D.[Name],D.NameAr,D.Vendor,D.Model,D.SerialNumber,D.Protocol,
                CASE D.Protocol WHEN 1 THEN 'ZKTeco ADMS (Push)' WHEN 2 THEN 'Generic JSON API' ELSE '' END AS ProtocolName,
-               D.BranchId,B.[Name] AS BranchName,D.[Location],D.IpAddress,
+               D.BranchId,B.[Name] AS BranchName,B.NameAr AS BranchNameAr,D.[Location],D.IpAddress,
                CAST(CASE WHEN D.ApiKeyHash IS NULL THEN 0 ELSE 1 END AS BIT) AS HasApiKey,
                D.LastSeenDate,D.LastPunchDate,D.Remarks,D.IsActive,
                ROW_NUMBER() OVER (ORDER BY
-                 CASE WHEN @SortColumnName='Name' AND @SortColumnDirection='ASC'  THEN D.[Name] END ASC,
-                 CASE WHEN @SortColumnName='Name' AND @SortColumnDirection='DESC' THEN D.[Name] END DESC,
+                 CASE WHEN @SortColumnName='Name' AND @SortColumnDirection='ASC'  THEN CASE WHEN @Lang = N'ar' THEN COALESCE(NULLIF(D.NameAr, N''), D.[Name]) ELSE D.[Name] END END ASC,
+                 CASE WHEN @SortColumnName='Name' AND @SortColumnDirection='DESC' THEN CASE WHEN @Lang = N'ar' THEN COALESCE(NULLIF(D.NameAr, N''), D.[Name]) ELSE D.[Name] END END DESC,
                  CASE WHEN @SortColumnName IN ('','DeviceCode') AND @SortColumnDirection='ASC'  THEN D.DeviceCode END ASC,
                  CASE WHEN @SortColumnName IN ('','DeviceCode') AND @SortColumnDirection='DESC' THEN D.DeviceCode END DESC
                ) AS RowNum
         FROM dbo.AttendanceDevices D
         LEFT JOIN dbo.Branches B ON B.Id = D.BranchId
-        WHERE (@SearchTerm='' OR D.DeviceCode LIKE '%'+@SearchTerm+'%' OR D.[Name] LIKE '%'+@SearchTerm+'%'
+        WHERE (@SearchTerm='' OR D.DeviceCode LIKE '%'+@SearchTerm+'%' OR D.[Name] LIKE '%'+@SearchTerm+'%' OR D.NameAr LIKE N'%'+@SearchTerm+N'%'
                OR D.SerialNumber LIKE '%'+@SearchTerm+'%' OR D.[Location] LIKE '%'+@SearchTerm+'%')
     )
-    SELECT @Items=(SELECT Id,DeviceCode,[Name],Vendor,Model,SerialNumber,Protocol,ProtocolName,BranchId,BranchName,
+    SELECT @Items=(SELECT Id,DeviceCode,[Name],NameAr,Vendor,Model,SerialNumber,Protocol,ProtocolName,BranchId,BranchName,BranchNameAr,
                           [Location],IpAddress,HasApiKey,LastSeenDate,LastPunchDate,Remarks,IsActive
                    FROM Sorted WHERE RowNum BETWEEN (@PageNumber-1)*@PageSize+1 AND @PageNumber*@PageSize
                    ORDER BY RowNum FOR JSON AUTO);
@@ -6203,29 +6312,29 @@ DROP PROCEDURE IF EXISTS dbo.SP_GetAllAttendanceZonesPagingWithSearch;
 GO
 CREATE PROCEDURE dbo.SP_GetAllAttendanceZonesPagingWithSearch
     @SearchTerm NVARCHAR(200)='', @SortColumnName NVARCHAR(50)='', @SortColumnDirection NVARCHAR(5)='ASC',
-    @PageNumber INT=1, @PageSize INT=10
+    @PageNumber INT=1, @PageSize INT=10, @Lang NVARCHAR(10)=N'en'
 AS
 BEGIN
     SET NOCOUNT ON;
     CREATE TABLE #T ([RowCount] INT,[CurrentPage] INT,[PageSize] INT,[PageCount] INT,[Items] NVARCHAR(MAX));
     DECLARE @Total INT,@Pages INT,@Items NVARCHAR(MAX),@Result NVARCHAR(MAX);
     SELECT @Total=COUNT(1) FROM dbo.AttendanceZones Z
-    WHERE (@SearchTerm='' OR Z.ZoneCode LIKE '%'+@SearchTerm+'%' OR Z.[Name] LIKE '%'+@SearchTerm+'%');
+    WHERE (@SearchTerm='' OR Z.ZoneCode LIKE '%'+@SearchTerm+'%' OR Z.[Name] LIKE '%'+@SearchTerm+'%' OR Z.NameAr LIKE N'%'+@SearchTerm+N'%');
     SET @Pages=CEILING(@Total*1.0/@PageSize);
     ;WITH Sorted AS (
-        SELECT Z.Id,Z.ZoneCode,Z.[Name],Z.BranchId,B.[Name] AS BranchName,Z.AllowedIpRanges,Z.AllowedWifiBssids,
+        SELECT Z.Id,Z.ZoneCode,Z.[Name],Z.NameAr,Z.BranchId,B.[Name] AS BranchName,B.NameAr AS BranchNameAr,Z.AllowedIpRanges,Z.AllowedWifiBssids,
                Z.Latitude,Z.Longitude,Z.RadiusMeters,Z.Remarks,Z.IsActive,
                ROW_NUMBER() OVER (ORDER BY
-                 CASE WHEN @SortColumnName='Name' AND @SortColumnDirection='ASC'  THEN Z.[Name] END ASC,
-                 CASE WHEN @SortColumnName='Name' AND @SortColumnDirection='DESC' THEN Z.[Name] END DESC,
+                 CASE WHEN @SortColumnName='Name' AND @SortColumnDirection='ASC'  THEN CASE WHEN @Lang = N'ar' THEN COALESCE(NULLIF(Z.NameAr, N''), Z.[Name]) ELSE Z.[Name] END END ASC,
+                 CASE WHEN @SortColumnName='Name' AND @SortColumnDirection='DESC' THEN CASE WHEN @Lang = N'ar' THEN COALESCE(NULLIF(Z.NameAr, N''), Z.[Name]) ELSE Z.[Name] END END DESC,
                  CASE WHEN @SortColumnName IN ('','ZoneCode') AND @SortColumnDirection='ASC'  THEN Z.ZoneCode END ASC,
                  CASE WHEN @SortColumnName IN ('','ZoneCode') AND @SortColumnDirection='DESC' THEN Z.ZoneCode END DESC
                ) AS RowNum
         FROM dbo.AttendanceZones Z
         LEFT JOIN dbo.Branches B ON B.Id = Z.BranchId
-        WHERE (@SearchTerm='' OR Z.ZoneCode LIKE '%'+@SearchTerm+'%' OR Z.[Name] LIKE '%'+@SearchTerm+'%')
+        WHERE (@SearchTerm='' OR Z.ZoneCode LIKE '%'+@SearchTerm+'%' OR Z.[Name] LIKE '%'+@SearchTerm+'%' OR Z.NameAr LIKE N'%'+@SearchTerm+N'%')
     )
-    SELECT @Items=(SELECT Id,ZoneCode,[Name],BranchId,BranchName,AllowedIpRanges,AllowedWifiBssids,
+    SELECT @Items=(SELECT Id,ZoneCode,[Name],NameAr,BranchId,BranchName,BranchNameAr,AllowedIpRanges,AllowedWifiBssids,
                           Latitude,Longitude,RadiusMeters,Remarks,IsActive
                    FROM Sorted WHERE RowNum BETWEEN (@PageNumber-1)*@PageSize+1 AND @PageNumber*@PageSize
                    ORDER BY RowNum FOR JSON AUTO);
@@ -6243,17 +6352,17 @@ DROP PROCEDURE IF EXISTS dbo.SP_GetAllBiometricRegistrationsPagingWithSearch;
 GO
 CREATE PROCEDURE dbo.SP_GetAllBiometricRegistrationsPagingWithSearch
     @SearchTerm NVARCHAR(200)='', @SortColumnName NVARCHAR(50)='', @SortColumnDirection NVARCHAR(5)='ASC',
-    @PageNumber INT=1, @PageSize INT=10
+    @PageNumber INT=1, @PageSize INT=10, @Lang NVARCHAR(10)=N'en'
 AS
 BEGIN
     SET NOCOUNT ON;
     CREATE TABLE #T ([RowCount] INT,[CurrentPage] INT,[PageSize] INT,[PageCount] INT,[Items] NVARCHAR(MAX));
     DECLARE @Total INT,@Pages INT,@Items NVARCHAR(MAX),@Result NVARCHAR(MAX);
     ;WITH Src AS (
-        SELECT R.Id,R.RegistrationNo,R.EmployeeId,E.EmployeeCode,E.FullName AS EmployeeName,
-               R.BiometricTypeId,BT.[Name] AS BiometricTypeName,R.MethodId,
+        SELECT R.Id,R.RegistrationNo,R.EmployeeId,E.EmployeeCode,E.FullName AS EmployeeName,E.FullNameAr AS EmployeeNameAr,
+               R.BiometricTypeId,BT.[Name] AS BiometricTypeName,BT.NameAr AS BiometricTypeNameAr,R.MethodId,
                CASE R.MethodId WHEN 1 THEN 'Mobile App' WHEN 2 THEN 'Door Terminal' ELSE '' END AS MethodName,
-               R.StatusId,RS.[Name] AS StatusName,R.DevicePlatform,R.DeviceModel,R.DeviceUserPin,D.[Name] AS DeviceName,
+               R.StatusId,RS.[Name] AS StatusName,RS.NameAr AS StatusNameAr,R.DevicePlatform,R.DeviceModel,R.DeviceUserPin,D.[Name] AS DeviceName,D.NameAr AS DeviceNameAr,
                CAST(CASE WHEN R.TemplateFileName IS NULL THEN 0 ELSE 1 END AS BIT) AS HasTemplate,
                R.ConsentGiven,R.VerifiedDate,R.LastUsedDate,R.RevokedDate,R.RevokedReason,R.CreatedDate
         FROM dbo.EmployeeBiometricRegistrations R
@@ -6262,15 +6371,15 @@ BEGIN
         LEFT JOIN dbo.BiometricRegistrationStatuses RS ON RS.Id = R.StatusId
         LEFT JOIN dbo.AttendanceDevices D ON D.Id = R.AttendanceDeviceId
         WHERE (@SearchTerm='' OR R.RegistrationNo LIKE '%'+@SearchTerm+'%' OR E.EmployeeCode LIKE '%'+@SearchTerm+'%'
-               OR E.FullName LIKE '%'+@SearchTerm+'%' OR R.DeviceUserPin LIKE '%'+@SearchTerm+'%' OR RS.[Name] LIKE '%'+@SearchTerm+'%')
+               OR E.FullName LIKE '%'+@SearchTerm+'%' OR E.FullNameAr LIKE N'%'+@SearchTerm+N'%' OR R.DeviceUserPin LIKE '%'+@SearchTerm+'%' OR RS.[Name] LIKE '%'+@SearchTerm+'%' OR RS.NameAr LIKE N'%'+@SearchTerm+N'%')
     )
     SELECT @Total=COUNT(1) FROM Src;
     SET @Pages=CEILING(@Total*1.0/@PageSize);
     ;WITH Src AS (
-        SELECT R.Id,R.RegistrationNo,R.EmployeeId,E.EmployeeCode,E.FullName AS EmployeeName,
-               R.BiometricTypeId,BT.[Name] AS BiometricTypeName,R.MethodId,
+        SELECT R.Id,R.RegistrationNo,R.EmployeeId,E.EmployeeCode,E.FullName AS EmployeeName,E.FullNameAr AS EmployeeNameAr,
+               R.BiometricTypeId,BT.[Name] AS BiometricTypeName,BT.NameAr AS BiometricTypeNameAr,R.MethodId,
                CASE R.MethodId WHEN 1 THEN 'Mobile App' WHEN 2 THEN 'Door Terminal' ELSE '' END AS MethodName,
-               R.StatusId,RS.[Name] AS StatusName,R.DevicePlatform,R.DeviceModel,R.DeviceUserPin,D.[Name] AS DeviceName,
+               R.StatusId,RS.[Name] AS StatusName,RS.NameAr AS StatusNameAr,R.DevicePlatform,R.DeviceModel,R.DeviceUserPin,D.[Name] AS DeviceName,D.NameAr AS DeviceNameAr,
                CAST(CASE WHEN R.TemplateFileName IS NULL THEN 0 ELSE 1 END AS BIT) AS HasTemplate,
                R.ConsentGiven,R.VerifiedDate,R.LastUsedDate,R.RevokedDate,R.RevokedReason,R.CreatedDate
         FROM dbo.EmployeeBiometricRegistrations R
@@ -6279,19 +6388,19 @@ BEGIN
         LEFT JOIN dbo.BiometricRegistrationStatuses RS ON RS.Id = R.StatusId
         LEFT JOIN dbo.AttendanceDevices D ON D.Id = R.AttendanceDeviceId
         WHERE (@SearchTerm='' OR R.RegistrationNo LIKE '%'+@SearchTerm+'%' OR E.EmployeeCode LIKE '%'+@SearchTerm+'%'
-               OR E.FullName LIKE '%'+@SearchTerm+'%' OR R.DeviceUserPin LIKE '%'+@SearchTerm+'%' OR RS.[Name] LIKE '%'+@SearchTerm+'%')
+               OR E.FullName LIKE '%'+@SearchTerm+'%' OR E.FullNameAr LIKE N'%'+@SearchTerm+N'%' OR R.DeviceUserPin LIKE '%'+@SearchTerm+'%' OR RS.[Name] LIKE '%'+@SearchTerm+'%' OR RS.NameAr LIKE N'%'+@SearchTerm+N'%')
     ), Sorted AS (
         SELECT *, ROW_NUMBER() OVER (ORDER BY
-                 CASE WHEN @SortColumnName='EmployeeName' AND @SortColumnDirection='ASC'  THEN EmployeeName END ASC,
-                 CASE WHEN @SortColumnName='EmployeeName' AND @SortColumnDirection='DESC' THEN EmployeeName END DESC,
+                 CASE WHEN @SortColumnName='EmployeeName' AND @SortColumnDirection='ASC'  THEN CASE WHEN @Lang = N'ar' THEN COALESCE(NULLIF(EmployeeNameAr, N''), EmployeeName) ELSE EmployeeName END END ASC,
+                 CASE WHEN @SortColumnName='EmployeeName' AND @SortColumnDirection='DESC' THEN CASE WHEN @Lang = N'ar' THEN COALESCE(NULLIF(EmployeeNameAr, N''), EmployeeName) ELSE EmployeeName END END DESC,
                  CASE WHEN @SortColumnName='RegistrationNo' AND @SortColumnDirection='ASC'  THEN RegistrationNo END ASC,
                  CASE WHEN @SortColumnName='RegistrationNo' AND @SortColumnDirection='DESC' THEN RegistrationNo END DESC,
                  CreatedDate DESC
                ) AS RowNum
         FROM Src
     )
-    SELECT @Items=(SELECT Id,RegistrationNo,EmployeeId,EmployeeCode,EmployeeName,BiometricTypeId,BiometricTypeName,
-                          MethodId,MethodName,StatusId,StatusName,DevicePlatform,DeviceModel,DeviceUserPin,DeviceName,
+    SELECT @Items=(SELECT Id,RegistrationNo,EmployeeId,EmployeeCode,EmployeeName,EmployeeNameAr,BiometricTypeId,BiometricTypeName,BiometricTypeNameAr,
+                          MethodId,MethodName,StatusId,StatusName,StatusNameAr,DevicePlatform,DeviceModel,DeviceUserPin,DeviceName,DeviceNameAr,
                           HasTemplate,ConsentGiven,VerifiedDate,LastUsedDate,RevokedDate,RevokedReason,CreatedDate
                    FROM Sorted WHERE RowNum BETWEEN (@PageNumber-1)*@PageSize+1 AND @PageNumber*@PageSize
                    ORDER BY RowNum FOR JSON AUTO);
@@ -6309,7 +6418,7 @@ DROP PROCEDURE IF EXISTS dbo.SP_GetAllAttendancePunchesPagingWithSearch;
 GO
 CREATE PROCEDURE dbo.SP_GetAllAttendancePunchesPagingWithSearch
     @SearchTerm NVARCHAR(200)='', @SortColumnName NVARCHAR(50)='', @SortColumnDirection NVARCHAR(5)='DESC',
-    @PageNumber INT=1, @PageSize INT=10
+    @PageNumber INT=1, @PageSize INT=10, @Lang NVARCHAR(10)=N'en'
 AS
 BEGIN
     SET NOCOUNT ON;
@@ -6317,27 +6426,33 @@ BEGIN
     DECLARE @Total INT,@Pages INT,@Items NVARCHAR(MAX),@Result NVARCHAR(MAX);
     SELECT @Total=COUNT(1) FROM dbo.VW_AttendancePunchDetails V
     WHERE (@SearchTerm='' OR V.EmployeeCode LIKE '%'+@SearchTerm+'%' OR V.EmployeeName LIKE '%'+@SearchTerm+'%'
-           OR V.DeviceUserPin LIKE '%'+@SearchTerm+'%' OR V.StatusName LIKE '%'+@SearchTerm+'%'
-           OR V.SourceName LIKE '%'+@SearchTerm+'%' OR CONVERT(VARCHAR(10), V.AttendanceDate, 23) = @SearchTerm);
+           OR V.EmployeeNameAr LIKE N'%'+@SearchTerm+N'%'
+           OR V.DeviceUserPin LIKE '%'+@SearchTerm+'%' OR V.StatusName LIKE '%'+@SearchTerm+'%' OR V.StatusNameAr LIKE N'%'+@SearchTerm+N'%'
+           OR V.SourceName LIKE '%'+@SearchTerm+'%' OR V.SourceNameAr LIKE N'%'+@SearchTerm+N'%'
+           OR CONVERT(VARCHAR(10), V.AttendanceDate, 23) = @SearchTerm);
     SET @Pages=CEILING(@Total*1.0/@PageSize);
     ;WITH Sorted AS (
-        SELECT V.Id,V.EmployeeId,V.EmployeeCode,V.EmployeeName,V.PunchLocalTime,V.AttendanceDate,V.PunchTypeId,
-               V.SourceId,V.SourceName,V.StatusId,V.StatusName,V.RejectReason,V.BiometricTypeName,V.DeviceName,
+        SELECT V.Id,V.EmployeeId,V.EmployeeCode,V.EmployeeName,V.EmployeeNameAr,V.PunchLocalTime,V.AttendanceDate,V.PunchTypeId,
+               V.SourceId,V.SourceName,V.SourceNameAr,V.StatusId,V.StatusName,V.StatusNameAr,V.RejectReason,
+               V.BiometricTypeName,V.BiometricTypeNameAr,V.DeviceName,V.DeviceNameAr,
                V.DeviceUserPin,V.ClientIp,V.IsWithinOffice,V.LocationCheck,
                ROW_NUMBER() OVER (ORDER BY
-                 CASE WHEN @SortColumnName='EmployeeName' AND @SortColumnDirection='ASC'  THEN V.EmployeeName END ASC,
-                 CASE WHEN @SortColumnName='EmployeeName' AND @SortColumnDirection='DESC' THEN V.EmployeeName END DESC,
+                 CASE WHEN @SortColumnName='EmployeeName' AND @SortColumnDirection='ASC'  THEN CASE WHEN @Lang = N'ar' THEN COALESCE(NULLIF(V.EmployeeNameAr, N''), V.EmployeeName) ELSE V.EmployeeName END END ASC,
+                 CASE WHEN @SortColumnName='EmployeeName' AND @SortColumnDirection='DESC' THEN CASE WHEN @Lang = N'ar' THEN COALESCE(NULLIF(V.EmployeeNameAr, N''), V.EmployeeName) ELSE V.EmployeeName END END DESC,
                  CASE WHEN @SortColumnName IN ('','PunchLocalTime') AND @SortColumnDirection='ASC'  THEN V.PunchTimeUtc END ASC,
                  CASE WHEN @SortColumnName IN ('','PunchLocalTime') AND @SortColumnDirection='DESC' THEN V.PunchTimeUtc END DESC,
                  V.PunchTimeUtc DESC
                ) AS RowNum
         FROM dbo.VW_AttendancePunchDetails V
         WHERE (@SearchTerm='' OR V.EmployeeCode LIKE '%'+@SearchTerm+'%' OR V.EmployeeName LIKE '%'+@SearchTerm+'%'
-               OR V.DeviceUserPin LIKE '%'+@SearchTerm+'%' OR V.StatusName LIKE '%'+@SearchTerm+'%'
-               OR V.SourceName LIKE '%'+@SearchTerm+'%' OR CONVERT(VARCHAR(10), V.AttendanceDate, 23) = @SearchTerm)
+               OR V.EmployeeNameAr LIKE N'%'+@SearchTerm+N'%'
+               OR V.DeviceUserPin LIKE '%'+@SearchTerm+'%' OR V.StatusName LIKE '%'+@SearchTerm+'%' OR V.StatusNameAr LIKE N'%'+@SearchTerm+N'%'
+               OR V.SourceName LIKE '%'+@SearchTerm+'%' OR V.SourceNameAr LIKE N'%'+@SearchTerm+N'%'
+               OR CONVERT(VARCHAR(10), V.AttendanceDate, 23) = @SearchTerm)
     )
-    SELECT @Items=(SELECT Id,EmployeeId,EmployeeCode,EmployeeName,PunchLocalTime,AttendanceDate,PunchTypeId,SourceId,
-                          SourceName,StatusId,StatusName,RejectReason,BiometricTypeName,DeviceName,DeviceUserPin,
+    SELECT @Items=(SELECT Id,EmployeeId,EmployeeCode,EmployeeName,EmployeeNameAr,PunchLocalTime,AttendanceDate,PunchTypeId,SourceId,
+                          SourceName,SourceNameAr,StatusId,StatusName,StatusNameAr,RejectReason,BiometricTypeName,BiometricTypeNameAr,
+                          DeviceName,DeviceNameAr,DeviceUserPin,
                           ClientIp,IsWithinOffice,LocationCheck
                    FROM Sorted WHERE RowNum BETWEEN (@PageNumber-1)*@PageSize+1 AND @PageNumber*@PageSize
                    ORDER BY RowNum FOR JSON AUTO);
@@ -6429,5 +6544,31 @@ BEGIN
            (SELECT TOP 1 FullName FROM dbo.Employees WHERE Id = TRY_CAST(I.UpdatedBy AS UNIQUEIDENTIFIER)),
            CASE WHEN I.StatusId = 3 THEN 'Revoked' WHEN I.StatusId = 2 THEN 'Activated' ELSE 'Updated' END
     FROM inserted I;
+END
+GO
+
+-- #####################################################################################################
+-- SECTION 21: Employees.SearchText backfill   (Arabic localization; one-time, re-runnable)
+-- #####################################################################################################
+-- The service fills SearchText on every save with ArabicText.BuildSearchText(400, FullName, FullNameAr,
+-- EmployeeCode, OfficialEmail). Rows saved before that have NULL. Rows without an Arabic name are filled
+-- here the same way (lower-case parts joined by one space); a row with an Arabic name is left for the next
+-- save, because the Arabic normalisation (alef/yeh/teh marbuta folding, vowel marks) lives in C#.
+-- The audit trigger is paused: a derived search column is not an employee change.
+IF EXISTS (SELECT 1 FROM dbo.Employees WHERE SearchText IS NULL AND NULLIF(LTRIM(RTRIM(FullNameAr)), N'') IS NULL)
+BEGIN
+    BEGIN TRY
+        DISABLE TRIGGER dbo.TRG_UpdateEmployees ON dbo.Employees;
+        UPDATE dbo.Employees
+        SET SearchText = LEFT(LOWER(STUFF(CONCAT(N' ' + NULLIF(LTRIM(RTRIM(FullName)), N''),
+                                               N' ' + NULLIF(LTRIM(RTRIM(EmployeeCode)), N''),
+                                               N' ' + NULLIF(LTRIM(RTRIM(OfficialEmail)), N'')), 1, 1, N'')), 400)
+        WHERE SearchText IS NULL AND NULLIF(LTRIM(RTRIM(FullNameAr)), N'') IS NULL;
+        ENABLE TRIGGER dbo.TRG_UpdateEmployees ON dbo.Employees;
+    END TRY
+    BEGIN CATCH
+        ENABLE TRIGGER dbo.TRG_UpdateEmployees ON dbo.Employees;
+        THROW;
+    END CATCH
 END
 GO

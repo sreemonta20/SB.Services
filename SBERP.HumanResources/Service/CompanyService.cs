@@ -45,7 +45,10 @@ namespace SBERP.HumanResources.Service
                         Id = c.Id,
                         CompanyCode = c.CompanyCode,
                         Name = c.Name,
+                        NameAr = c.NameAr,
                         LegalName = c.LegalName,
+                        LegalNameAr = c.LegalNameAr,
+                        DefaultLanguage = c.DefaultLanguage,
                         CurrencyCode = c.CurrencyCode,
                         IsActive = c.IsActive
                     })
@@ -67,11 +70,13 @@ namespace SBERP.HumanResources.Service
 
             using var cmd = conn.CreateCommand();
             cmd.CommandText = sql.Replace("{0}", "@p0").Replace("{1}", "@p1").Replace("{2}", "@p2").Replace("{3}", "@p3").Replace("{4}", "@p4");
+            cmd.CommandText += ", @Lang=@pLang";
             AddParam(cmd, "@p0", filter.SearchTerm);
             AddParam(cmd, "@p1", filter.SortColumnName);
             AddParam(cmd, "@p2", filter.SortColumnDirection);
             AddParam(cmd, "@p3", filter.PageNumber);
             AddParam(cmd, "@p4", filter.PageSize);
+            AddParam(cmd, "@pLang", SBERP.Shared.Localization.SberpLanguage.Current);
 
             var raw = (await cmd.ExecuteScalarAsync()) as string;
             if (string.IsNullOrWhiteSpace(raw)) return null;
@@ -92,10 +97,10 @@ namespace SBERP.HumanResources.Service
 
         public async Task<DataResponse> GetCompanyByIdAsync(string id)
         {
-            if (!Guid.TryParse(id, out var gid)) return Utilities.Warn("Invalid company id.");
+            if (!Guid.TryParse(id, out var gid)) return Utilities.Warn(ConstantSupplier.INVALID_COMPANY_ID);
 
             var c = await _ctx.Companies!.AsNoTracking().FirstOrDefaultAsync(x => x.Id == gid);
-            if (c == null) return Utilities.Warn("Company not found.", code: (int)HttpStatusCode.NotFound);
+            if (c == null) return Utilities.Warn(ConstantSupplier.COMPANY_NOT_FOUND, code: (int)HttpStatusCode.NotFound);
 
             var branchCount = await _ctx.Branches!.CountAsync(b => b.CompanyId == gid && b.IsActive == true);
 
@@ -104,7 +109,10 @@ namespace SBERP.HumanResources.Service
                 Id = c.Id,
                 CompanyCode = c.CompanyCode,
                 Name = c.Name,
+                NameAr = c.NameAr,
                 LegalName = c.LegalName,
+                LegalNameAr = c.LegalNameAr,
+                DefaultLanguage = c.DefaultLanguage,
                 RegistrationNumber = c.RegistrationNumber,
                 TaxNumber = c.TaxNumber,
                 Address = c.Address,
@@ -121,11 +129,20 @@ namespace SBERP.HumanResources.Service
                 CreatedDate = c.CreatedDate,
                 UpdatedDate = c.UpdatedDate
             };
-            return Utilities.Ok("Company fetched successfully.", resp);
+            return Utilities.Ok(ConstantSupplier.COMPANY_FETCH_ONE_SUCCESS, resp);
         }
 
         public async Task<DataResponse> CreateUpdateCompanyAsync(CompanyRequest request)
         {
+            // en | ar only; null keeps the stored value (older clients do not send it)
+            string? language = null;
+            if (!string.IsNullOrWhiteSpace(request.DefaultLanguage))
+            {
+                language = request.DefaultLanguage.Trim().ToLowerInvariant();
+                if (!SBERP.Shared.Localization.SberpLanguage.IsSupported(language))
+                    return Utilities.Warn(ConstantSupplier.DEFAULT_LANGUAGE_INVALID);
+            }
+
             var gid = Guid.Empty;
             var isUpdate = !string.IsNullOrWhiteSpace(request.Id) && Guid.TryParse(request.Id, out gid);
             var now = DateTime.UtcNow;
@@ -133,11 +150,14 @@ namespace SBERP.HumanResources.Service
             if (isUpdate)
             {
                 var entity = await _ctx.Companies!.FirstOrDefaultAsync(x => x.Id == gid);
-                if (entity == null) return Utilities.Warn("Company not found.", code: (int)HttpStatusCode.NotFound);
+                if (entity == null) return Utilities.Warn(ConstantSupplier.COMPANY_NOT_FOUND, code: (int)HttpStatusCode.NotFound);
 
                 entity.CompanyCode = request.CompanyCode;
                 entity.Name = request.Name;
+                entity.NameAr = Utilities.Twin(request.NameAr, entity.NameAr);
                 entity.LegalName = request.LegalName;
+                entity.LegalNameAr = Utilities.Twin(request.LegalNameAr, entity.LegalNameAr);
+                entity.DefaultLanguage = language ?? entity.DefaultLanguage;
                 entity.RegistrationNumber = request.RegistrationNumber;
                 entity.TaxNumber = request.TaxNumber;
                 entity.Address = request.Address;
@@ -154,7 +174,7 @@ namespace SBERP.HumanResources.Service
                 entity.IsActive = request.IsActive ?? entity.IsActive;
 
                 await _ctx.SaveChangesAsync();
-                return Utilities.Ok("Company updated successfully.", entity.Id);
+                return Utilities.Ok(ConstantSupplier.COMPANY_UPDATE_SUCCESS, entity.Id);
             }
             else
             {
@@ -163,7 +183,10 @@ namespace SBERP.HumanResources.Service
                     Id = Guid.NewGuid(),
                     CompanyCode = request.CompanyCode,
                     Name = request.Name,
+                    NameAr = Utilities.Twin(request.NameAr),
                     LegalName = request.LegalName,
+                    LegalNameAr = Utilities.Twin(request.LegalNameAr),
+                    DefaultLanguage = language ?? SBERP.Shared.Localization.SberpLanguage.English,
                     RegistrationNumber = request.RegistrationNumber,
                     TaxNumber = request.TaxNumber,
                     Address = request.Address,
@@ -182,26 +205,26 @@ namespace SBERP.HumanResources.Service
                 };
                 _ctx.Companies!.Add(entity);
                 await _ctx.SaveChangesAsync();
-                return Utilities.Ok("Company created successfully.", entity.Id);
+                return Utilities.Ok(ConstantSupplier.COMPANY_CREATE_SUCCESS, entity.Id);
             }
         }
 
         public async Task<DataResponse> DeleteCompanyAsync(string id)
         {
-            if (!Guid.TryParse(id, out var gid)) return Utilities.Warn("Invalid company id.");
+            if (!Guid.TryParse(id, out var gid)) return Utilities.Warn(ConstantSupplier.INVALID_COMPANY_ID);
 
             var entity = await _ctx.Companies!.FirstOrDefaultAsync(x => x.Id == gid);
-            if (entity == null) return Utilities.Warn("Company not found.", code: (int)HttpStatusCode.NotFound);
+            if (entity == null) return Utilities.Warn(ConstantSupplier.COMPANY_NOT_FOUND, code: (int)HttpStatusCode.NotFound);
 
             var hasDependents = await _ctx.Branches!.AnyAsync(b => b.CompanyId == gid && b.IsActive == true)
                 || await _ctx.Departments!.AnyAsync(d => d.CompanyId == gid && d.IsActive == true)
                 || await _ctx.Employees!.AnyAsync(e => e.CompanyId == gid && e.IsActive == true);
-            if (hasDependents) return Utilities.Warn("Cannot remove a company that still has active branches, departments, or employees.");
+            if (hasDependents) return Utilities.Warn(ConstantSupplier.COMPANY_HAS_DEPENDENTS);
 
             entity.IsActive = false;
             entity.UpdatedDate = DateTime.UtcNow;
             await _ctx.SaveChangesAsync();
-            return Utilities.Ok("Company removed successfully.", entity.Id);
+            return Utilities.Ok(ConstantSupplier.COMPANY_DELETE_SUCCESS, entity.Id);
         }
 
         private static void AddParam(System.Data.Common.DbCommand cmd, string name, object? value)

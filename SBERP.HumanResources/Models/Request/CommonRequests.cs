@@ -1,3 +1,4 @@
+using SBERP.HumanResources.Helper;
 using System.ComponentModel.DataAnnotations;
 
 namespace SBERP.HumanResources.Models.Request
@@ -8,7 +9,9 @@ namespace SBERP.HumanResources.Models.Request
         public string? Id { get; set; }
         [Required] public string? DepartmentCode { get; set; }
         [Required] public string? Name { get; set; }
+        [LocalizedText(150)] public string? NameAr { get; set; }
         public string? Description { get; set; }
+        [LocalizedText(500, MultiLine = true)] public string? DescriptionAr { get; set; }
         public string? ParentDepartmentId { get; set; }
         public string? HeadEmployeeId { get; set; }
         [Required] public string? CompanyId { get; set; }   // Module 0 — required
@@ -22,8 +25,10 @@ namespace SBERP.HumanResources.Models.Request
         public string? ActionName { get; set; }
         public string? Id { get; set; }
         [Required] public string? Name { get; set; }
+        [LocalizedText(150)] public string? NameAr { get; set; }
         public string? Code { get; set; }
         public string? Description { get; set; }
+        [LocalizedText(500, MultiLine = true)] public string? DescriptionAr { get; set; }
         public int? Grade { get; set; }
         public string? CreateUpdateBy { get; set; }
         public bool? IsActive { get; set; }
