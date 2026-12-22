@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.Mvc.Filters;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
+using SBERP.Shared.Localization;
 using System.Security.Claims;
 
 namespace SBERP.Shared.Authorization
@@ -83,7 +84,8 @@ namespace SBERP.Shared.Authorization
         private static ObjectResult Forbidden() => new(new
         {
             Success = false,
-            Message = "You do not have permission to do this.",
+            Message = SharedText.Get(SharedText.PermissionDenied),
+            MessageCode = SharedText.PermissionDenied,
             ResponseCode = StatusCodes.Status403Forbidden
         })
         { StatusCode = StatusCodes.Status403Forbidden };

@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
+using SBERP.Shared.Localization;
 using System.Text.Json;
 
 namespace SBERP.Shared.Middleware
@@ -20,7 +21,8 @@ namespace SBERP.Shared.Middleware
         IHostEnvironment environment,
         JsonNamingPolicy? namingPolicy = null)
     {
-        public const string GenericMessage = "An unexpected error occurred. Please try again or contact the administrator.";
+        /// <summary>English text of the generic message (kept for callers and tests).</summary>
+        public static readonly string GenericMessage = SharedText.Get(SharedText.UnexpectedError, SberpLanguage.English);
 
         public async Task InvokeAsync(HttpContext context)
         {
@@ -40,7 +42,8 @@ namespace SBERP.Shared.Middleware
                 await context.Response.WriteAsync(JsonSerializer.Serialize(new
                 {
                     Success = false,
-                    Message = GenericMessage,
+                    Message = SharedText.Get(SharedText.UnexpectedError, SberpLanguage.For(context)),
+                    MessageCode = SharedText.UnexpectedError,
                     ResponseCode = StatusCodes.Status500InternalServerError,
                     Result = environment.IsDevelopment() ? new { Exception = ex.GetType().FullName, ex.Message, ex.StackTrace } : null
                 }, new JsonSerializerOptions { PropertyNamingPolicy = namingPolicy }));
