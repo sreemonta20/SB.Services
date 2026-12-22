@@ -3609,7 +3609,7 @@ BEGIN
     SET @Pages=CEILING(@Total*1.0/@PageSize);
     ;WITH Sorted AS (
         SELECT S.Id,S.ShiftCode,S.[Name],S.NameAr,S.StartTime,S.EndTime,S.IsNightShift,S.BreakMinutes,
-               S.GraceInMinutes,S.GraceOutMinutes,S.FullDayHours,S.HalfDayHours,S.WeekOffDays,S.IsActive,
+               S.GraceInMinutes,S.GraceOutMinutes,S.FullDayHours,S.HalfDayHours,S.WeekOffDays,S.IsActive,S.[Description],S.DescriptionAr,
                ROW_NUMBER() OVER (ORDER BY
                  CASE WHEN @SortColumnName='ShiftCode' AND @SortColumnDirection='ASC'  THEN S.ShiftCode END ASC,
                  CASE WHEN @SortColumnName='ShiftCode' AND @SortColumnDirection='DESC' THEN S.ShiftCode END DESC,
@@ -3622,7 +3622,7 @@ BEGIN
         WHERE (@SearchTerm='' OR S.ShiftCode LIKE '%'+@SearchTerm+'%' OR S.[Name] LIKE '%'+@SearchTerm+'%' OR S.NameAr LIKE N'%'+@SearchTerm+N'%')
     )
     SELECT @Items=(SELECT Id,ShiftCode,[Name],NameAr,StartTime,EndTime,IsNightShift,BreakMinutes,GraceInMinutes,
-                          GraceOutMinutes,FullDayHours,HalfDayHours,WeekOffDays,IsActive
+                          GraceOutMinutes,FullDayHours,HalfDayHours,WeekOffDays,IsActive,[Description],DescriptionAr
                    FROM Sorted WHERE RowNum BETWEEN (@PageNumber-1)*@PageSize+1 AND @PageNumber*@PageSize FOR JSON AUTO);
     INSERT INTO #T VALUES (@Total,@PageNumber,@PageSize,@Pages,@Items);
     SET @Result=(SELECT * FROM #T FOR JSON PATH, WITHOUT_ARRAY_WRAPPER);
@@ -4957,7 +4957,7 @@ BEGIN
         SELECT P.Id,P.PayslipCode,P.PayrollRunId,R.RunCode,R.PayMonth,R.PayYear,
                P.EmployeeId,E.FullName AS EmployeeName,E.FullNameAr AS EmployeeNameAr,E.EmployeeCode,
                P.PaidDays,P.LopDays,P.BasicEarned,P.GrossEarnings,P.TotalDeductions,P.LoanDeduction,P.NetPay,P.Currency,
-               (SELECT ComponentName,ComponentTypeId,Amount FROM dbo.PayslipLines WHERE PayslipId=P.Id ORDER BY ComponentTypeId, Amount DESC FOR JSON PATH) AS Lines
+               (SELECT L.ComponentName,PC.NameAr AS ComponentNameAr,L.ComponentTypeId,L.Amount FROM dbo.PayslipLines L LEFT JOIN dbo.PayComponents PC ON PC.Id=L.PayComponentId WHERE L.PayslipId=P.Id ORDER BY L.ComponentTypeId, L.Amount DESC FOR JSON PATH) AS Lines
         FROM dbo.Payslips P
         INNER JOIN dbo.PayrollRuns R ON R.Id=P.PayrollRunId
         INNER JOIN dbo.Employees E ON E.Id=P.EmployeeId
@@ -5395,8 +5395,8 @@ BEGIN
                R.ReviewerId,Rev.FullName AS ReviewerName,Rev.FullNameAr AS ReviewerNameAr,
                R.StatusId,RS.[Name] AS StatusName,RS.NameAr AS StatusNameAr,R.SelfRating,R.ManagerRating,R.OverallRating,
                R.SelfComments,R.ManagerComments,R.EmployeeAcknowledgement,
-               (SELECT RR.Id,RR.ItemTypeId,RR.ItemId,RR.ItemName,RR.Weight,RR.SelfScore,RR.ManagerScore,RR.Comments
-                FROM dbo.ReviewRatings RR WHERE RR.ReviewId=R.Id
+               (SELECT RR.Id,RR.ItemTypeId,RR.ItemId,RR.ItemName,CP.NameAr AS ItemNameAr,RR.Weight,RR.SelfScore,RR.ManagerScore,RR.Comments
+                FROM dbo.ReviewRatings RR LEFT JOIN dbo.Competencies CP ON RR.ItemTypeId=2 AND CP.Id=RR.ItemId WHERE RR.ReviewId=R.Id
                 ORDER BY RR.ItemTypeId, RR.ItemName FOR JSON PATH) AS Ratings
         FROM dbo.Reviews R
         INNER JOIN dbo.AppraisalCycles C ON C.Id=R.AppraisalCycleId
@@ -5605,7 +5605,7 @@ BEGIN
     WHERE (@SearchTerm='' OR C.CompetencyCode LIKE '%'+@SearchTerm+'%' OR C.[Name] LIKE '%'+@SearchTerm+'%' OR C.NameAr LIKE N'%'+@SearchTerm+N'%');
     SET @Pages=CEILING(@Total*1.0/@PageSize);
     ;WITH Sorted AS (
-        SELECT C.Id,C.CompetencyCode,C.[Name],C.NameAr,C.[Description],C.SortOrder,C.IsActive,
+        SELECT C.Id,C.CompetencyCode,C.[Name],C.NameAr,C.[Description],C.DescriptionAr,C.SortOrder,C.IsActive,
                ROW_NUMBER() OVER (ORDER BY
                  CASE WHEN @SortColumnName='CompetencyCode' AND @SortColumnDirection='ASC'  THEN C.CompetencyCode END ASC,
                  CASE WHEN @SortColumnName='CompetencyCode' AND @SortColumnDirection='DESC' THEN C.CompetencyCode END DESC,
@@ -5615,7 +5615,7 @@ BEGIN
         FROM dbo.Competencies C
         WHERE (@SearchTerm='' OR C.CompetencyCode LIKE '%'+@SearchTerm+'%' OR C.[Name] LIKE '%'+@SearchTerm+'%' OR C.NameAr LIKE N'%'+@SearchTerm+N'%')
     )
-    SELECT @Items=(SELECT Id,CompetencyCode,[Name],NameAr,[Description],SortOrder,IsActive
+    SELECT @Items=(SELECT Id,CompetencyCode,[Name],NameAr,[Description],DescriptionAr,SortOrder,IsActive
                    FROM Sorted WHERE RowNum BETWEEN (@PageNumber-1)*@PageSize+1 AND @PageNumber*@PageSize FOR JSON AUTO);
     INSERT INTO #T VALUES (@Total,@PageNumber,@PageSize,@Pages,@Items);
     SET @Result=(SELECT * FROM #T FOR JSON PATH, WITHOUT_ARRAY_WRAPPER);

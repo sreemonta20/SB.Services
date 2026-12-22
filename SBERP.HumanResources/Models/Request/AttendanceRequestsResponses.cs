@@ -92,6 +92,8 @@ namespace SBERP.HumanResources.Models.Response
         public decimal? HalfDayHours { get; set; }
         public string? WeekOffDays { get; set; }
         public bool? IsActive { get; set; }
+        public string? Description { get; set; }
+        public string? DescriptionAr { get; set; }
     }
 
     public class RosterResponse
