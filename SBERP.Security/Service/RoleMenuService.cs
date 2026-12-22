@@ -18,6 +18,7 @@ using SBERP.Security.Models.Response;
 using SBERP.Security.Models.ViewModel;
 using SBERP.Security.Persistence;
 using SSBERP.Security.Models.Base;
+using SBERP.Shared.Localization;
 using System;
 using System.Collections.Immutable;
 using System.Data;
@@ -138,12 +139,15 @@ namespace SBERP.Security.Service
                                                                                   {
                                                                                       Id= userRole.Id,
                                                                                       RoleName =userRole.RoleName,
+                                                                                      RoleNameAr = userRole.RoleNameAr,
                                                                                       Description = userRole.Description,
                                                                                       CreatedBy = userRole.CreatedBy,
                                                                                       CreatedByName = createdByUser.FullName,
+                                                                                      CreatedByNameAr = createdByUser.FullNameAr,
                                                                                       CreatedDate = userRole.CreatedDate,
                                                                                       UpdatedBy = userRole.UpdatedBy,
                                                                                       UpdatedByName = updatedByUser.FullName,
+                                                                                      UpdatedByNameAr = updatedByUser.FullNameAr,
                                                                                       UpdatedDate = userRole.UpdatedDate,
                                                                                       IsActive = userRole.IsActive
                                                                                   }).AsQueryable();
@@ -211,6 +215,10 @@ namespace SBERP.Security.Service
             DataResponse? oDataResponse = null;
             AppUserRole? oExistAppUserRole = null;
             _securityLogService.LogInfo(String.Format(ConstantSupplier.SERVICE_SAVEUPDATEROLE_REQ_MSG, LogSafe.Serialize(roleSaveUpdateRequest, Formatting.Indented)));
+            // optional Arabic name: column size, no control characters
+            if (ArabicInput.Validate(roleSaveUpdateRequest?.RoleNameAr, 50) is { } arabicError)
+                return SecurityText.Response(false, arabicError.Code, Enum.EnumResponseType.Warning, (int)HttpStatusCode.BadRequest, roleSaveUpdateRequest, arabicError.Args);
+            string? roleNameAr = ArabicInput.Clean(roleSaveUpdateRequest?.RoleNameAr);
             using IDbContextTransaction oTrasaction = _context.Database.BeginTransaction();
             try
             {
@@ -221,13 +229,16 @@ namespace SBERP.Security.Service
                         {
                             Id = Guid.NewGuid(),
                             RoleName = roleSaveUpdateRequest.RoleName,
+                            RoleNameAr = roleNameAr,
                             Description = roleSaveUpdateRequest.Description,
                             CreatedBy = roleSaveUpdateRequest.CreateUpdateBy,
                             CreatedDate = DateTime.UtcNow,
                             IsActive = roleSaveUpdateRequest.IsActive
                         };
 
-                        oExistAppUserRole = await _context.AppUserRoles.FirstOrDefaultAsync(u => u.RoleName.ToLower() == roleSaveUpdateRequest.RoleName.ToLower());
+                        // unique by English name, and by Arabic name when one is given
+                        oExistAppUserRole = await _context.AppUserRoles.FirstOrDefaultAsync(u => u.RoleName.ToLower() == roleSaveUpdateRequest.RoleName.ToLower()
+                                                                                              || (roleNameAr != null && u.RoleNameAr == roleNameAr));
                         if (Utilities.IsNotNull(oExistAppUserRole) && !String.IsNullOrEmpty(Convert.ToString(oExistAppUserRole.Id)))
                         {
                             oDataResponse = new DataResponse { Success = false, Message = ConstantSupplier.EXIST_ROLE, MessageType = Enum.EnumResponseType.Warning, ResponseCode = (int)HttpStatusCode.BadRequest, Result = roleSaveUpdateRequest };
@@ -247,8 +258,15 @@ namespace SBERP.Security.Service
                         oExistAppUserRole = await _context.AppUserRoles.FirstOrDefaultAsync(u => u.Id == new Guid(roleSaveUpdateRequest.Id));
                         if (oExistAppUserRole != null)
                         {
-                            
+                            if (roleNameAr != null && await _context.AppUserRoles.AnyAsync(u => u.Id != oExistAppUserRole.Id && u.RoleNameAr == roleNameAr))
+                            {
+                                oDataResponse = new DataResponse { Success = false, Message = ConstantSupplier.EXIST_ROLE, MessageType = Enum.EnumResponseType.Warning, ResponseCode = (int)HttpStatusCode.BadRequest, Result = roleSaveUpdateRequest };
+                                _securityLogService.LogWarning(String.Format(ConstantSupplier.SERVICE_SAVEUPDATEROLE_RES_MSG, LogSafe.Serialize(oDataResponse, Formatting.Indented)));
+                                return oDataResponse;
+                            }
+
                             oExistAppUserRole.RoleName = roleSaveUpdateRequest.RoleName;
+                            oExistAppUserRole.RoleNameAr = ArabicInput.Apply(roleSaveUpdateRequest.RoleNameAr, oExistAppUserRole.RoleNameAr);
                             oExistAppUserRole.Description = roleSaveUpdateRequest.Description;
                             oExistAppUserRole.UpdatedBy = roleSaveUpdateRequest.CreateUpdateBy;
                             oExistAppUserRole.UpdatedDate = DateTime.UtcNow;
@@ -257,7 +275,9 @@ namespace SBERP.Security.Service
                             _context.AppUserRoles.Update(oExistAppUserRole);
                             await _context.SaveChangesAsync();
                             await oTrasaction.CommitAsync();
-                            
+                            // the cached login user carries RoleName / RoleNameAr
+                            await MenuCache.InvalidateAllAsync(_distributedCache);
+
                             oDataResponse = new DataResponse { Success = true, Message = ConstantSupplier.USER_ROLE_UPDATE_SUCCESS, MessageType = Enum.EnumResponseType.Success, ResponseCode = (int)HttpStatusCode.OK, Result = roleSaveUpdateRequest };
                         }
                         else
@@ -357,7 +377,8 @@ namespace SBERP.Security.Service
                     _dbmanager.CreateParameter("@PageSize", paramRequest.PageSize, DbType.Int32),
                     _dbmanager.CreateParameter("@SearchTerm", paramRequest.SearchTerm, DbType.String),
                     _dbmanager.CreateParameter("@SortColumnName", paramRequest.SortColumnName, DbType.String),
-                    _dbmanager.CreateParameter("@SortColumnDirection", paramRequest.SortColumnDirection, DbType.String)
+                    _dbmanager.CreateParameter("@SortColumnDirection", paramRequest.SortColumnDirection, DbType.String),
+                    _dbmanager.CreateParameter("@Lang", SberpLanguage.Current, DbType.String)
                 };
 
                 object dbResult = await _dbmanager.GetScalarValueAsync(ConstantSupplier.GETALL_USER_MENU_PAGING_SEARCH_SP_NAME, CommandType.StoredProcedure, parameters.ToArray());
@@ -432,6 +453,14 @@ namespace SBERP.Security.Service
             DataResponse? oDataResponse = null;
             AppUserMenu? oExistAppUserMenu = null;
             _securityLogService.LogInfo(String.Format(ConstantSupplier.SERVICE_SAVE_UPDATE_USER_MENU_REQ_MSG, LogSafe.Serialize(request, Formatting.Indented)));
+            // optional Arabic label: column size, no control characters
+            if (ArabicInput.Validate(request?.NameAr, 100) is { } arabicError)
+            {
+                oDataResponse = SecurityText.Response(false, arabicError.Code, Enum.EnumResponseType.Warning, (int)HttpStatusCode.BadRequest, request, arabicError.Args);
+                _securityLogService.LogWarning(String.Format(ConstantSupplier.SERVICE_SAVE_UPDATE_USER_MENU_RES_MSG, LogSafe.Serialize(oDataResponse, Formatting.Indented)));
+                return oDataResponse;
+            }
+            string? nameAr = ArabicInput.Clean(request?.NameAr);
             string? hierarchyError = await ValidateMenuHierarchyAsync(request);
             if (hierarchyError != null)
             {
@@ -451,6 +480,7 @@ namespace SBERP.Security.Service
                         {
                             Id = Guid.NewGuid(),
                             Name = request.Name,
+                            NameAr = nameAr,
                             IsHeader = request.IsHeader,
                             IsModule = request.IsModule,
                             IsSubModule = request.IsSubModule ?? false,
@@ -469,7 +499,9 @@ namespace SBERP.Security.Service
                             IsActive = request.IsActive
                         };
 
-                        oExistAppUserMenu = await _context.AppUserMenus.FirstOrDefaultAsync(um => um.Name.ToLower() == request.Name.ToLower());
+                        // unique by English name, and by Arabic name when one is given
+                        oExistAppUserMenu = await _context.AppUserMenus.FirstOrDefaultAsync(um => um.Name.ToLower() == request.Name.ToLower()
+                                                                                              || (nameAr != null && um.NameAr == nameAr));
                         if (Utilities.IsNotNull(oExistAppUserMenu) && !String.IsNullOrEmpty(Convert.ToString(oExistAppUserMenu.Id)))
                         {
                             oDataResponse = new DataResponse { Success = false, Message = ConstantSupplier.EXIST_USER_MENU_WITH_SAME_NAME, MessageType = Enum.EnumResponseType.Warning, ResponseCode = (int)HttpStatusCode.BadRequest, Result = request };
@@ -506,7 +538,8 @@ namespace SBERP.Security.Service
                                 _dbmanager.CreateParameter("@CreatedDate", oAppUserMenu.CreatedDate, DbType.DateTime),
                                 _dbmanager.CreateParameter("@UpdatedBy", DBNull.Value, DbType.String),
                                 _dbmanager.CreateParameter("@UpdatedDate", DBNull.Value, DbType.DateTime),
-                                _dbmanager.CreateParameter("@IsActive", oAppUserMenu.IsActive, DbType.Boolean)
+                                _dbmanager.CreateParameter("@IsActive", oAppUserMenu.IsActive, DbType.Boolean),
+                                _dbmanager.CreateParameter("@NameAr", (object?)oAppUserMenu.NameAr ?? DBNull.Value, DbType.String)
                             };
 
                             int rowAffected = await _dbmanager.InsertExecuteScalarTransAsync(ConstantSupplier.POST_SAVE_UPDATE_USER_MENU_SP_NAME, CommandType.StoredProcedure, IsolationLevel.ReadCommitted, parameters.ToArray());
@@ -530,6 +563,12 @@ namespace SBERP.Security.Service
                         if (Utilities.IsNull(oExistAppUserMenu))
                         {
                             oDataResponse = new DataResponse { Success = false, Message = ConstantSupplier.NOT_EXIST_USER_MENU, MessageType = Enum.EnumResponseType.Warning, ResponseCode = (int)HttpStatusCode.NotFound, Result = request };
+                            _securityLogService.LogWarning(String.Format(ConstantSupplier.SERVICE_SAVE_UPDATE_USER_MENU_RES_MSG, LogSafe.Serialize(oDataResponse, Formatting.Indented)));
+                            return oDataResponse;
+                        }
+                        else if (nameAr != null && await _context.AppUserMenus.AnyAsync(um => um.Id != oExistAppUserMenu!.Id && um.NameAr == nameAr))
+                        {
+                            oDataResponse = new DataResponse { Success = false, Message = ConstantSupplier.EXIST_USER_MENU_WITH_SAME_NAME, MessageType = Enum.EnumResponseType.Warning, ResponseCode = (int)HttpStatusCode.BadRequest, Result = request };
                             _securityLogService.LogWarning(String.Format(ConstantSupplier.SERVICE_SAVE_UPDATE_USER_MENU_RES_MSG, LogSafe.Serialize(oDataResponse, Formatting.Indented)));
                             return oDataResponse;
                         }
@@ -563,7 +602,9 @@ namespace SBERP.Security.Service
                                 _dbmanager.CreateParameter("@CreatedDate", DBNull.Value, DbType.DateTime),
                                 _dbmanager.CreateParameter("@UpdatedBy", request.CreateUpdateBy, DbType.String),
                                 _dbmanager.CreateParameter("@UpdatedDate", DateTime.UtcNow, DbType.DateTime),
-                                _dbmanager.CreateParameter("@IsActive", request.IsActive, DbType.Boolean)
+                                _dbmanager.CreateParameter("@IsActive", request.IsActive, DbType.Boolean),
+                                // null keeps the stored Arabic label (older clients), "" clears it
+                                _dbmanager.CreateParameter("@NameAr", request.NameAr == null ? DBNull.Value : (object)(nameAr ?? string.Empty), DbType.String)
                             };
 
                             int rowAffected = await _dbmanager.InsertExecuteScalarTransAsync(ConstantSupplier.POST_SAVE_UPDATE_USER_MENU_SP_NAME, CommandType.StoredProcedure, IsolationLevel.ReadCommitted, parameters.ToArray());
@@ -683,11 +724,11 @@ namespace SBERP.Security.Service
                             if (Utilities.IsNotNull(sPResponseRequest.success) && Convert.ToBoolean(sPResponseRequest.success).Equals(true))
                             {
                                 await MenuCache.InvalidateAllAsync(_distributedCache);
-                                oDataResponse = new DataResponse { Success = true, Message = sPResponseRequest.message, MessageType = Enum.EnumResponseType.Success, ResponseCode = (int)HttpStatusCode.OK, Result = menuId };
+                                oDataResponse = new DataResponse { Success = true, Message = sPResponseRequest.message, MessageCode = sPResponseRequest.messageCode, MessageType = Enum.EnumResponseType.Success, ResponseCode = (int)HttpStatusCode.OK, Result = menuId };
                             }
                             else
                             {
-                                oDataResponse = new DataResponse { Success = false, Message = sPResponseRequest.message, MessageType = Enum.EnumResponseType.Error, ResponseCode = (int)HttpStatusCode.BadRequest, Result = null };
+                                oDataResponse = new DataResponse { Success = false, Message = sPResponseRequest.message, MessageCode = sPResponseRequest.messageCode, MessageType = Enum.EnumResponseType.Error, ResponseCode = (int)HttpStatusCode.BadRequest, Result = null };
                                 _securityLogService.LogError(string.Format(ConstantSupplier.SERVICE_DELETE_APP_USER_MENU_RES_MSG, LogSafe.Serialize(oDataResponse, Formatting.Indented)));
                                 return oDataResponse;
                             }
@@ -733,14 +774,14 @@ namespace SBERP.Security.Service
 
             try
             {
-                List<(Guid? Id, string? Name)>? parentMenuList = new List<(Guid? Id, string? Name)>();
+                List<(Guid? Id, string? Name, string? NameAr)>? parentMenuList = new List<(Guid? Id, string? Name, string? NameAr)>();
                 List<AppUserMenu>? oAppUserMenuList = await _context.AppUserMenus.ToListAsync();
 
                 foreach (AppUserMenu oAppUserMenu in oAppUserMenuList)
                 {
                     if (String.IsNullOrEmpty(oAppUserMenu.ParentId.ToString()))
                     {
-                        parentMenuList.Add((oAppUserMenu.Id, oAppUserMenu?.Name));
+                        parentMenuList.Add((oAppUserMenu.Id, oAppUserMenu?.Name, oAppUserMenu?.NameAr));
                     }
                     else if (parentMenuList.Any(x => x.Id == oAppUserMenu.ParentId))
                     {
@@ -779,7 +820,8 @@ namespace SBERP.Security.Service
 
             try
             {
-                string userMenuMgtFormInitialData = (string)await _dbmanager.GetScalarValueAsync(ConstantSupplier.GET_USER_MENU_INITIAL_DATA_SP_NAME, CommandType.StoredProcedure);
+                IDbDataParameter[] initParameters = { _dbmanager.CreateParameter("@Lang", SberpLanguage.Current, DbType.String) };
+                string userMenuMgtFormInitialData = (string)await _dbmanager.GetScalarValueAsync(ConstantSupplier.GET_USER_MENU_INITIAL_DATA_SP_NAME, CommandType.StoredProcedure, initParameters);
                 
                 if (String.IsNullOrWhiteSpace(userMenuMgtFormInitialData))
                 {
@@ -836,7 +878,9 @@ namespace SBERP.Security.Service
                         IsCreate = reader.IsDBNull(4) ? false : reader.GetBoolean(4),
                         IsUpdate = reader.IsDBNull(5) ? false : reader.GetBoolean(5),
                         IsDelete = reader.IsDBNull(6) ? false : reader.GetBoolean(6),
-                        IsActive = reader.IsDBNull(7) ? (bool?)null : reader.GetBoolean(7)
+                        IsActive = reader.IsDBNull(7) ? (bool?)null : reader.GetBoolean(7),
+                        MenuNameAr = reader.IsDBNull(8) ? null : reader.GetString(8),
+                        ParentNameAr = reader.IsDBNull(9) ? null : reader.GetString(9)
                     });
                 }
 
@@ -876,6 +920,7 @@ namespace SBERP.Security.Service
                     _dbmanager.CreateParameter("@SearchTerm", filter.SearchTerm, DbType.String),
                     _dbmanager.CreateParameter("@SortColumnName", filter.SortColumnName, DbType.String),
                     _dbmanager.CreateParameter("@SortColumnDirection", filter.SortColumnDirection, DbType.String),
+                    _dbmanager.CreateParameter("@Lang", SberpLanguage.Current, DbType.String),
                 };
 
                 object dbResult = await _dbmanager.GetScalarValueAsync(ConstantSupplier.GET_ALL_ROLE_MENUS_BY_ROLE_ID_PAGING_SEARCH_SP_NAME,

@@ -498,7 +498,22 @@ namespace SBERP.Security.Helper
 
         public const string USER_ROLE_MENU_CREATE_UPDATE_SUCCESS = "User role menu permission saved successfully!";
         public const string USER_ROLE_MENU_CREATE_UPDATE_FAILED = "Saving user role menu permission failed!";
+        // SP_DeleteAppUserMenu: a header / module / sub module with active children
+        public const string MENU_HAS_ACTIVE_CHILDREN = "This menu has active child menus. Move or remove them first.";
 
+        #endregion
+
+        #region Localization (Arabic / English)
+        // Each *_MSG constant name is also the MessageCode and the key in Resources/Messages*.resx.
+        public const string PUT_UPDATE_PREFERRED_LANGUAGE_ROUTE_NAME = "updatePreferredLanguage";
+        public const string HTTP_METHOD_NOT_ALLOWED_MSG = "The requested HTTP method is not allowed.";
+        public const string PREFERRED_LANGUAGE_UPDATED_MSG = "Your language preference has been saved.";
+        public const string PREFERRED_LANGUAGE_INVALID_MSG = "Language must be 'en' (English) or 'ar' (Arabic).";
+        public const string ARABIC_TEXT_TOO_LONG_MSG = "The Arabic text is too long (maximum {0} characters).";
+        public const string ARABIC_TEXT_INVALID_MSG = "The Arabic text contains characters that are not allowed.";
+        public const string PHOTO_FILE_EMPTY_MSG = "The photo file is empty.";
+        public const string PHOTO_FILE_TOO_LARGE_MSG = "The photo is larger than {0} KB.";
+        public const string PHOTO_FILE_INVALID_TYPE_MSG = "Only JPG and PNG images are allowed.";
         #endregion
 
         #region SP

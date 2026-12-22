@@ -13,6 +13,7 @@ using SBERP.Security.Models.Response;
 using SBERP.Security.Persistence;
 using SBERP.Shared.Authorization;
 using SBERP.Shared.Services;
+using SBERP.Shared.Localization;
 using System.IdentityModel.Tokens.Jwt;
 using System.Net;
 using System.Security.Claims;
@@ -129,7 +130,15 @@ namespace SBERP.Security.Service
                 }
                 string refreshToken = await _refreshTokenService.IssueAsync(oExistAppUser.Id, ClientIp(), ClientUserAgent());
 
-                TokenResponse oTokenResponse = new() { access_token = accessToken, refresh_token = refreshToken };
+                // the client switches to the saved language after login (not in the JWT)
+                TokenResponse oTokenResponse = new()
+                {
+                    access_token = accessToken,
+                    refresh_token = refreshToken,
+                    PreferredLanguage = SberpLanguage.Normalize(oAppUserProfile!.PreferredLanguage),
+                    FullNameAr = oAppUserProfile.FullNameAr,
+                    JobTitleAr = oAppUserProfile.JobTitleAr
+                };
 
 
                 return new DataResponse { Success = true, Message = ConstantSupplier.AUTH_SUCCESS_MSG, MessageType = Enum.EnumResponseType.Success, ResponseCode = (int)HttpStatusCode.OK, Result = oTokenResponse };
@@ -209,18 +218,23 @@ namespace SBERP.Security.Service
                         ConstantSupplier.AUTH_FAILED_RETRIEVE_MENU_MSG,
                         ConstantSupplier.SERVICE_APP_USER_PROFILE_MENU_FAILED_MSG);
 
+                var role = await _context.AppUserRoles!.AsNoTracking().Where(r => r.Id == oAppUserProfile.AppUserRoleId)
+                                         .Select(r => new { r.RoleName, r.RoleNameAr }).FirstOrDefaultAsync();
                 ProfileMenuResponse oProfileMenuResponse = new()
                 {
                     user = new User
                     {
                         Id = Convert.ToString(oAppUserProfile.Id),
                         FullName = oAppUserProfile.FullName,
+                        FullNameAr = oAppUserProfile.FullNameAr,
                         UserName = oExistAppUser!.UserName,
                         Email = oAppUserProfile.Email,
                         UserRole = oAppUserProfile.AppUserRoleId.ToString(),
-                        RoleName = await _context.AppUserRoles!.Where(r => r.Id == oAppUserProfile.AppUserRoleId)
-                                                               .Select(r => r.RoleName).FirstOrDefaultAsync(),
+                        RoleName = role?.RoleName,
+                        RoleNameAr = role?.RoleNameAr,
                         JobTitle = oAppUserProfile.JobTitle,
+                        JobTitleAr = oAppUserProfile.JobTitleAr,
+                        PreferredLanguage = SberpLanguage.Normalize(oAppUserProfile.PreferredLanguage),
                         EmployeeId = oAppUserProfile.EmployeeId?.ToString(),
                         CreatedDate = oAppUserProfile.CreatedDate
                     },
@@ -335,7 +349,14 @@ namespace SBERP.Security.Service
                     return Utilities.FailedResponse(nullValue, _securityLogService, (int)HttpStatusCode.BadRequest, null, ConstantSupplier.AUTH_FAILED_GENRATE_JWT_MSG, ConstantSupplier.SERVICE_LOGIN_FAILED_MSG);
                 }
 
-                TokenResponse oTokenResponse = new() { access_token = accessToken, refresh_token = rotation.NewToken };
+                TokenResponse oTokenResponse = new()
+                {
+                    access_token = accessToken,
+                    refresh_token = rotation.NewToken,
+                    PreferredLanguage = SberpLanguage.Normalize(oAppUserProfile!.PreferredLanguage),
+                    FullNameAr = oAppUserProfile.FullNameAr,
+                    JobTitleAr = oAppUserProfile.JobTitleAr
+                };
 
                 return new DataResponse { Success = true, Message = ConstantSupplier.REFRESHTOKEN_SUCCESS, MessageType = Enum.EnumResponseType.Success, ResponseCode = (int)HttpStatusCode.OK, Result = oTokenResponse };
             }
@@ -461,8 +482,12 @@ namespace SBERP.Security.Service
         {
             int minutes = Math.Max(1, (int)Math.Ceiling((lockoutEnd - now).TotalMinutes));
             object? nullValue = null;
-            return Utilities.FailedResponse(nullValue, _securityLogService, (int)HttpStatusCode.Locked, null,
+            DataResponse response = Utilities.FailedResponse(nullValue, _securityLogService, (int)HttpStatusCode.Locked, null,
                 string.Format(ConstantSupplier.AUTH_ACCOUNT_LOCKED_MSG, minutes), ConstantSupplier.SERVICE_LOGIN_FAILED_MSG);
+            // the minutes are filled into the text of the request language
+            response.MessageCode = nameof(ConstantSupplier.AUTH_ACCOUNT_LOCKED_MSG);
+            response.MessageArgs = new object?[] { minutes };
+            return response;
         }
 
         /// <summary>Best effort: a failing mail server must not change the login response.</summary>
@@ -498,14 +523,19 @@ namespace SBERP.Security.Service
         /// <returns><see cref="Task{SendResponse}"/></returns>
         private async Task<SendResponse> SendEmail(LoginRequest? request, AppUser? user)
         {
-            string body = _emailService.PopulateBody("EmailTemplates/emailblocknotice.html", user?.UserName,
-                                    "User management", _configuration["Onboarding:LoginUrl"] ?? "http://localhost:4200/",
-                                    "Please check your username and password. Please wait for mentioned time to re-login");
-            string? email = _context.AppUserProfiles?.Where(u => u.Id == user!.AppUserProfileId && u.IsActive == true).SingleOrDefault()?.Email;
+            var recipient = _context.AppUserProfiles?.Where(u => u.Id == user!.AppUserProfileId && u.IsActive == true)
+                                    .Select(u => new { u.Email, u.PreferredLanguage }).SingleOrDefault();
+            string? email = recipient?.Email;
             if (Utilities.IsNullOrEmpty(email))
                 return new() { ErrorMessages = new List<string> { "No valid email address found" }, MessageId = "" };
 
-            Message message = new() { To = email, Name = request?.UserName, Subject = "Email Blocked", Body = body };
+            // the RECIPIENT's language (not the language of the failed request): emailblocknotice[.ar].html
+            string language = SberpLanguage.Normalize(recipient!.PreferredLanguage);
+            string body = _emailService.PopulateBody(EmailTemplate.ForLanguage("EmailTemplates/emailblocknotice.html", language), user?.UserName,
+                                    SecurityText.Get(NotificationText.LockNoticeTitle, language), _configuration["Onboarding:LoginUrl"] ?? "http://localhost:4200/",
+                                    SecurityText.Get(NotificationText.LockNoticeDescription, language));
+
+            Message message = new() { To = email, Name = request?.UserName, Subject = SecurityText.Get(NotificationText.LockNoticeSubject, language), Body = body };
             return await _emailService.SendEmailAsync(_appSettings!.EmailConfiguration, message);
         }
 

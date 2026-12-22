@@ -292,12 +292,15 @@ namespace SBERP.Security.Helper
         {
             return queryIdentifier switch
             {
-                ConstantSupplier.GET_ACTIVE_ROLES => @"SELECT Id, RoleName, Description, CreatedBy, CreatedDate, UpdatedBy, UpdatedDate, IsActive 
+                ConstantSupplier.GET_ACTIVE_ROLES => @"SELECT Id, RoleName, RoleNameAr, Description, CreatedBy, CreatedDate, UpdatedBy, UpdatedDate, IsActive 
                                 FROM [dbo].[AppUserRoles] 
                                 WHERE IsActive = 1 
                                 ORDER BY ID DESC",
 
-                ConstantSupplier.GET_ACTIVE_MENUS_BY_ROLE_ID => @"SELECT m.Id, m.Name, p.Name AS ParentName, rm.IsView, rm.IsCreate, rm.IsUpdate, rm.IsDelete
+                // columns read by position in RoleMenuService.GetMenusByRoleIdAsync: 0-7 as before (IsActive was
+                // read as column 7 but not selected), 8-9 the Arabic names
+                ConstantSupplier.GET_ACTIVE_MENUS_BY_ROLE_ID => @"SELECT m.Id, m.Name, p.Name AS ParentName, rm.IsView, rm.IsCreate, rm.IsUpdate, rm.IsDelete,
+                                           rm.IsActive, m.NameAr AS MenuNameAr, p.NameAr AS ParentNameAr
                                            FROM [dbo].[AppUserMenus] m
                                            LEFT JOIN [dbo].[AppUserMenus] p ON m.ParentId = p.Id
                                            LEFT JOIN [dbo].[AppUserRoleMenus] rm ON m.Id = rm.AppUserMenuId AND rm.AppUserRoleId = @RoleId AND rm.IsActive = 1

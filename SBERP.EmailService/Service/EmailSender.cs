@@ -68,10 +68,19 @@ namespace SBERP.EmailService.Service
             return response;
         }
 
+        /// <summary>
+        /// Reads the template <paramref name="path"/> (relative to the content root, e.g.
+        /// "EmailTemplates/emailblocknotice.ar.html" from <see cref="EmailTemplate.ForLanguage"/>) and fills
+        /// {Name}, {Title}, {Url} and {Description}. A missing language variant falls back to the English file;
+        /// an empty path means the lockout notice, as before.
+        /// </summary>
         public string PopulateBody(string path, string userName, string title, string url, string description)
         {
             string body = string.Empty;
-            string combinePath = Path.Combine(_environment.ContentRootPath, "EmailTemplates/emailblocknotice.html");
+            string relativePath = string.IsNullOrWhiteSpace(path) ? "EmailTemplates/emailblocknotice.html" : path;
+            string combinePath = Path.Combine(_environment.ContentRootPath, relativePath);
+            if (!File.Exists(combinePath))
+                combinePath = Path.Combine(_environment.ContentRootPath, EmailTemplate.Default(relativePath));
             using (StreamReader reader = new(combinePath))
             {
                 body = reader.ReadToEnd();

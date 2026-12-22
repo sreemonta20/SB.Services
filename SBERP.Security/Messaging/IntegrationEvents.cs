@@ -21,6 +21,12 @@ namespace SBERP.Security.Messaging
         public string? DesignationName { get; set; }
         public DateTime? DateOfJoining { get; set; }
         public Guid OnboardingId { get; set; }
+        /// <summary>Arabic full name (optional; null from older publishers) → AppUserProfiles.FullNameAr.</summary>
+        public string? FullNameAr { get; set; }
+        /// <summary>Arabic designation name (optional) → AppUserProfiles.JobTitleAr.</summary>
+        public string? DesignationNameAr { get; set; }
+        /// <summary>"en" | "ar" (the company's default language); the new profile's PreferredLanguage, "en" when absent.</summary>
+        public string? PreferredLanguage { get; set; }
     }
 
     /// <summary>

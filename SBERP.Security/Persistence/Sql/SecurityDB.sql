@@ -40,6 +40,7 @@ GO
 -- Change:      25.10.2026 - IsSubModule level, ordered by SerialNo, inactive menus hidden.
 --              The recursion keeps the depth open-ended:
 --              Header > Module > (Sub Module >)* Component.
+--              22.12.2026 - NameAr (Arabic label) on every item; the client shows it in Arabic.
 -- =============================================
 CREATE FUNCTION [dbo].[GetChildMenus](@parentId UNIQUEIDENTIFIER, @RoleID UNIQUEIDENTIFIER)
 RETURNS NVARCHAR(MAX)
@@ -49,6 +50,7 @@ BEGIN
         SELECT
 			 AUM.[Id]
             ,AUM.[Name]
+            ,AUM.[NameAr]
 			,AUM.[IsHeader]
 			,AUM.[IsModule]
 			,AUM.[IsSubModule]
@@ -107,6 +109,8 @@ GO
 -- Author:		Sreemonta Bhowmik
 -- Create date: 21.04.2024
 -- Description:	This SP is used to create or update User Menu
+-- Change:      22.12.2026 - @NameAr (optional Arabic label). On update NULL keeps the stored
+--              value (older callers), an empty string clears it.
 -- =============================================
 CREATE PROCEDURE [dbo].[SP_CreateUpdateAppUserMenu]
 	-- Add the parameters for the stored procedure here
@@ -130,7 +134,8 @@ CREATE PROCEDURE [dbo].[SP_CreateUpdateAppUserMenu]
 	@UpdatedBy			NVARCHAR(MAX),
 	@UpdatedDate		DATETIME2(7),
 	@IsActive			BIT,
-	@IsSubModule		BIT = 0 -- last, so positional callers written before it keep working
+	@IsSubModule		BIT = 0, -- last, so positional callers written before it keep working
+	@NameAr				NVARCHAR(100) = NULL
 AS
 BEGIN
 	-- SET NOCOUNT ON added to prevent extra result sets from
@@ -144,8 +149,8 @@ BEGIN
 		END
 		ELSE
 		BEGIN
-			INSERT INTO AppUserMenus (Id, Name, IsHeader, IsModule, IsSubModule, IsComponent, CssClass, IsRouteLink, RouteLink, RouteLinkClass, Icon, Remark, ParentId, DropdownIcon, SerialNo, CreatedBy, CreatedDate, UpdatedBy, UpdatedDate, IsActive)
-			VALUES (@Id, @Name, @IsHeader, @IsModule, ISNULL(@IsSubModule, 0), @IsComponent, @CssClass, @IsRouteLink, @RouteLink, @RouteLinkClass, @Icon, @Remark, @ParentId, @DropdownIcon, @SerialNo, @CreatedBy, GETUTCDATE(), NULL, NULL, @IsActive);
+			INSERT INTO AppUserMenus (Id, Name, NameAr, IsHeader, IsModule, IsSubModule, IsComponent, CssClass, IsRouteLink, RouteLink, RouteLinkClass, Icon, Remark, ParentId, DropdownIcon, SerialNo, CreatedBy, CreatedDate, UpdatedBy, UpdatedDate, IsActive)
+			VALUES (@Id, @Name, NULLIF(LTRIM(RTRIM(@NameAr)), N''), @IsHeader, @IsModule, ISNULL(@IsSubModule, 0), @IsComponent, @CssClass, @IsRouteLink, @RouteLink, @RouteLinkClass, @Icon, @Remark, @ParentId, @DropdownIcon, @SerialNo, @CreatedBy, GETUTCDATE(), NULL, NULL, @IsActive);
 
 			SELECT @@ROWCOUNT AS 'RowsAffected';
 		END
@@ -155,7 +160,9 @@ BEGIN
     BEGIN
 		IF EXISTS (SELECT 1 FROM AppUserMenus WHERE Id = @Id)
 		BEGIN
-			UPDATE AppUserMenus SET Name = @Name, IsHeader = @IsHeader,  IsModule = @IsModule, IsSubModule = ISNULL(@IsSubModule, 0), IsComponent = @IsComponent, CssClass = @CssClass, IsRouteLink = @IsRouteLink, RouteLink = @RouteLink,
+			UPDATE AppUserMenus SET Name = @Name,
+			NameAr = CASE WHEN @NameAr IS NULL THEN NameAr ELSE NULLIF(LTRIM(RTRIM(@NameAr)), N'') END,
+			IsHeader = @IsHeader,  IsModule = @IsModule, IsSubModule = ISNULL(@IsSubModule, 0), IsComponent = @IsComponent, CssClass = @CssClass, IsRouteLink = @IsRouteLink, RouteLink = @RouteLink,
 			RouteLinkClass = @RouteLinkClass, Icon = @Icon, Remark = @Remark, ParentId = @ParentId,DropdownIcon = @DropdownIcon,
 			SerialNo = @SerialNo,UpdatedBy = @UpdatedBy,UpdatedDate = GETUTCDATE(),IsActive = @IsActive
 			WHERE [Id] = @Id;
@@ -187,6 +194,8 @@ GO
 -- Author:		Sreemonta Bhowmik
 -- Create date: 22nd April 2024
 -- Description:	This Stored Procedure is to delete or inactive based on @IsDelete flag parameter supplied value.
+-- Change:      22.12.2026 - every result carries "messageCode" (resx key; the service localizes the
+--              text) and "success" (the old misspelt "sucess" is kept for older readers).
 -- =============================================
 --EXEC SP_DeleteAppUserMenu 0,'60AADC18-6B91-4CEE-ACE7-97700B685C98'
 CREATE PROCEDURE [dbo].[SP_DeleteAppUserMenu]
@@ -204,7 +213,7 @@ BEGIN
     -- A header / module / sub module that still has active child menus would orphan them
     IF EXISTS (SELECT 1 FROM AppUserMenus WHERE ParentId = @ConvertedMenuId AND IsActive = 1)
     BEGIN
-        SET @Result = N'{"message": "This menu has active child menus. Move or remove them first", "rowcount": 0, "sucess":"false"}';
+        SET @Result = N'{"message": "This menu has active child menus. Move or remove them first.", "messageCode": "MENU_HAS_ACTIVE_CHILDREN", "rowcount": 0, "success": "false", "sucess":"false"}';
         SELECT @Result
         RETURN
     END
@@ -217,7 +226,7 @@ BEGIN
     BEGIN
         -- Menu is already used in UserRoleMenu, return JSON message
         --SELECT '{"rowcount": 0, "message": "This menu already used for a role"}' AS Result;
-		SET @Result = N'{"message": "This menu already used for a role", "rowcount": ' + CAST(@AffectedRow AS NVARCHAR(10)) + ', "sucess":"false"}';
+		SET @Result = N'{"message": "This User menu already used for a role", "messageCode": "DELETE_APP_USER_MENU_BUT_EXIST_ROLE_MENU", "rowcount": ' + CAST(@AffectedRow AS NVARCHAR(10)) + ', "success": "false", "sucess":"false"}';
 		SELECT @Result
     END
     ELSE
@@ -228,7 +237,7 @@ BEGIN
             -- Delete the UserMenu record
             DELETE FROM AppUserMenus WHERE Id = @ConvertedMenuId;
 			SET @AffectedRow = @@ROWCOUNT;
-			SET @Result = N'{"message": "User menu is successfully removed", "rowcount": ' + CAST(@AffectedRow AS NVARCHAR(10)) + ', "sucess":"true"}';
+			SET @Result = N'{"message": "User menu is successfully removed", "messageCode": "DELETE_APP_USER_MENU_REMOVED_SUCCESS", "rowcount": ' + CAST(@AffectedRow AS NVARCHAR(10)) + ', "success": "true", "sucess":"true"}';
             --SELECT '{"rowcount": 1, "message": "User menu is successfully removed"}' AS Result;
 			SELECT @Result
         END
@@ -237,7 +246,7 @@ BEGIN
             -- Update IsActive column to false
             UPDATE AppUserMenus SET IsActive = 0 WHERE Id = @ConvertedMenuId;
 			SET @AffectedRow = @@ROWCOUNT;
-			SET @Result = N'{"message": "User menu is successfully inactivated", "rowcount": ' + CAST(@AffectedRow AS NVARCHAR(10)) + ', "sucess":"true"}';
+			SET @Result = N'{"message": "User menu is successfully inactivated", "messageCode": "DELETE_APP_USER_MENU_INACTIVATED_SUCCESS", "rowcount": ' + CAST(@AffectedRow AS NVARCHAR(10)) + ', "success": "true", "sucess":"true"}';
 			--SELECT '{"rowcount": 1, "message": "User menu is successfully inactivated"}' AS Result;
 			SELECT @Result
         END
@@ -333,6 +342,7 @@ GO
 -- Author:		Sreemonta Bhowmik
 -- Create date: 14.07.2023
 -- Description: To generate parent menu.
+-- Change:      22.12.2026 - NameAr (Arabic label) on every item, children included (GetChildMenus).
 -- =============================================
 --EXEC SP_GetAllAppUserMenusByUserId 'C047D662-9F0E-4358-B323-15EC3081312C'
 --EXEC SP_GetAllAppUserMenusByUserId 'EFEDC118-3459-4C2E-9158-AD69196A59E0'
@@ -374,6 +384,7 @@ DECLARE @JsonMenu NVARCHAR(MAX),
         SELECT
          AUM.[Id]
 		,AUM.[Name]
+		,AUM.[NameAr]
 		,AUM.[IsHeader]
 		,AUM.[IsModule]
 		,AUM.[IsSubModule]
@@ -425,12 +436,16 @@ GO
 --EXEC SP_GetAllAppUserMenusPagingWithSearch 1,5,'User','','ASC'
 --EXEC SP_GetAllAppUserMenusPagingWithSearch 1,5,'','','ASC'
 --EXEC SP_GetAllAppUserMenusPagingWithSearch 1,10,'','Name','asc'
+--EXEC SP_GetAllAppUserMenusPagingWithSearch 1,10,N'الموارد','Name','asc',N'ar'
+-- Change: 22.12.2026 - @Lang (en|ar): NameAr / ParentNameAr returned, search matches the English or
+--         the Arabic name, name sorts use the Arabic name (English when empty) when @Lang = 'ar'.
 CREATE PROCEDURE [dbo].[SP_GetAllAppUserMenusPagingWithSearch]
     @PageNumber INT,
     @PageSize INT,
     @SearchTerm NVARCHAR(100) = N'',   -- NVARCHAR: VARCHAR turns Arabic into '?'
     @SortColumnName NVARCHAR(50) = N'',
-    @SortColumnDirection NVARCHAR(50) = N''
+    @SortColumnDirection NVARCHAR(50) = N'',
+    @Lang NVARCHAR(10) = N'en'
 AS
 BEGIN
     SET NOCOUNT ON;
@@ -449,6 +464,9 @@ BEGIN
         [Items] NVARCHAR(MAX)
     );
 
+    SET @SearchTerm = LTRIM(RTRIM(ISNULL(@SearchTerm, N'')));
+    SET @Lang = CASE WHEN @Lang LIKE N'ar%' THEN N'ar' ELSE N'en' END;
+
     -- Calculate total records with the search term filter
     SELECT @TotalRecords = COUNT(*)
     FROM [dbo].[AppUserMenus]
@@ -456,8 +474,9 @@ BEGIN
 		  --IsActive = 1
     --      AND
 		      (
-                  @SearchTerm = ''
-                  OR [Name] LIKE '%' + @SearchTerm + '%'
+                  @SearchTerm = N''
+                  OR [Name] LIKE N'%' + @SearchTerm + N'%'
+                  OR [NameAr] LIKE N'%' + @SearchTerm + N'%'
               );
 
     -- Calculate total pages
@@ -468,6 +487,7 @@ BEGIN
         SELECT
             am.[Id],
             am.[Name],
+            am.[NameAr],
             am.[IsHeader],
             am.[IsModule],
             am.[IsSubModule],
@@ -484,6 +504,7 @@ BEGIN
 					(SELECT [Name] FROM [dbo].[AppUserMenus] WHERE [Id] = am.[ParentId])
 				ELSE ''
 			END AS ParentName,
+            p.[NameAr] AS ParentNameAr,
             am.[DropdownIcon],
             am.[SerialNo],
             am.[CreatedBy],
@@ -494,31 +515,33 @@ BEGIN
             ROW_NUMBER() OVER
             (
                 ORDER BY
-					CASE WHEN @SortColumnName = 'Name' AND @SortColumnDirection = 'asc' THEN am.[Name] END ASC,
+					CASE WHEN @SortColumnName = 'Name' AND @SortColumnDirection = 'asc' THEN
+						CASE WHEN @Lang = N'ar' THEN COALESCE(NULLIF(am.[NameAr], N''), am.[Name]) ELSE am.[Name] END END ASC,
 					CASE WHEN @SortColumnName = 'IsHeader' AND @SortColumnDirection = 'asc' THEN am.[IsHeader] END ASC,
 					CASE WHEN @SortColumnName = 'IsModule' AND @SortColumnDirection = 'asc' THEN am.[IsModule] END ASC,
 					CASE WHEN @SortColumnName = 'IsSubModule' AND @SortColumnDirection = 'asc' THEN am.[IsSubModule] END ASC,
 					CASE WHEN @SortColumnName = 'IsComponent' AND @SortColumnDirection = 'asc' THEN am.[IsComponent] END ASC,
 					CASE WHEN @SortColumnName = 'RouteLink' AND @SortColumnDirection = 'asc' THEN am.[RouteLink] END ASC,
 					CASE WHEN @SortColumnName = 'ParentName' AND @SortColumnDirection = 'asc' THEN
-						CASE WHEN am.[ParentId] IS NOT NULL THEN
-							(SELECT [Name] FROM [dbo].[AppUserMenus] WHERE [Id] = am.[ParentId])
-						ELSE ''
+						CASE WHEN am.[ParentId] IS NULL THEN N''
+						     WHEN @Lang = N'ar' THEN COALESCE(NULLIF(p.[NameAr], N''), p.[Name])
+						     ELSE p.[Name]
 						END
 					END ASC,
 					CASE WHEN @SortColumnName = 'IsActive' AND @SortColumnDirection = 'asc' THEN am.[IsActive] END ASC,
                     CASE WHEN @SortColumnName = 'SerialNo' AND @SortColumnDirection = 'asc' THEN am.[SerialNo] END ASC,
 
-                    CASE WHEN @SortColumnName = 'Name' AND @SortColumnDirection = 'desc' THEN am.[Name] END DESC,
+                    CASE WHEN @SortColumnName = 'Name' AND @SortColumnDirection = 'desc' THEN
+						CASE WHEN @Lang = N'ar' THEN COALESCE(NULLIF(am.[NameAr], N''), am.[Name]) ELSE am.[Name] END END DESC,
 					CASE WHEN @SortColumnName = 'IsHeader' AND @SortColumnDirection = 'desc' THEN am.[IsHeader] END DESC,
 					CASE WHEN @SortColumnName = 'IsModule' AND @SortColumnDirection = 'desc' THEN am.[IsModule] END DESC,
 					CASE WHEN @SortColumnName = 'IsSubModule' AND @SortColumnDirection = 'desc' THEN am.[IsSubModule] END DESC,
 					CASE WHEN @SortColumnName = 'IsComponent' AND @SortColumnDirection = 'desc' THEN am.[IsComponent] END DESC,
 					CASE WHEN @SortColumnName = 'RouteLink' AND @SortColumnDirection = 'desc' THEN am.[RouteLink] END DESC,
 					CASE WHEN @SortColumnName = 'ParentName' AND @SortColumnDirection = 'desc' THEN
-						CASE WHEN am.[ParentId] IS NOT NULL THEN
-							(SELECT [Name] FROM [dbo].[AppUserMenus] WHERE [Id] = am.[ParentId])
-						ELSE ''
+						CASE WHEN am.[ParentId] IS NULL THEN N''
+						     WHEN @Lang = N'ar' THEN COALESCE(NULLIF(p.[NameAr], N''), p.[Name])
+						     ELSE p.[Name]
 						END
 					END DESC,
 					CASE WHEN @SortColumnName = 'IsActive' AND @SortColumnDirection = 'desc' THEN am.[IsActive] END DESC,
@@ -529,12 +552,14 @@ BEGIN
             ) AS RowNum
         FROM
             [dbo].[AppUserMenus] am
+            LEFT JOIN [dbo].[AppUserMenus] p ON p.[Id] = am.[ParentId]
         WHERE
             --am.IsActive = 1
             --AND
 			(
-                @SearchTerm = ''
-                OR am.[Name] LIKE '%' + @SearchTerm + '%'
+                @SearchTerm = N''
+                OR am.[Name] LIKE N'%' + @SearchTerm + N'%'
+                OR am.[NameAr] LIKE N'%' + @SearchTerm + N'%'
             )
     )
     SELECT @Items =
@@ -542,6 +567,7 @@ BEGIN
         SELECT
             [Id],
             [Name],
+            [NameAr],
             [IsHeader],
             [IsModule],
             [IsSubModule],
@@ -554,6 +580,7 @@ BEGIN
             [Remark],
             [ParentId],
             [ParentName],
+            [ParentNameAr],
             [DropdownIcon],
             [SerialNo],
             [CreatedBy],
@@ -601,12 +628,16 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 --EXEC SP_GetAllAppUserProfilesPagingWithSearch 1,10,'','FullName','asc'
+--EXEC SP_GetAllAppUserProfilesPagingWithSearch 1,10,N'مسؤول','FullName','asc',N'ar'
+-- Change: 22.12.2026 - @Lang (en|ar): FullNameAr / JobTitleAr / RoleNameAr / PreferredLanguage
+--         returned, search matches English or Arabic, name sorts use the Arabic text when @Lang = 'ar'.
 CREATE PROCEDURE [dbo].[SP_GetAllAppUserProfilesPagingWithSearch]
     @PageNumber INT,
     @PageSize INT,
     @SearchTerm NVARCHAR(100) = N'',   -- NVARCHAR: VARCHAR turns Arabic into '?'
     @SortColumnName NVARCHAR(50) = N'',
-    @SortColumnDirection NVARCHAR(50) = N''
+    @SortColumnDirection NVARCHAR(50) = N'',
+    @Lang NVARCHAR(10) = N'en'
 AS
 BEGIN
     SET NOCOUNT ON;
@@ -625,6 +656,9 @@ BEGIN
         [Items] NVARCHAR(MAX)
     );
 
+    SET @SearchTerm = LTRIM(RTRIM(ISNULL(@SearchTerm, N'')));
+    SET @Lang = CASE WHEN @Lang LIKE N'ar%' THEN N'ar' ELSE N'en' END;
+
     -- Calculate total records with the search term filter
     SELECT @TotalRecords = COUNT(*)
     FROM [dbo].[AppUserProfiles] AUP
@@ -632,13 +666,16 @@ BEGIN
 	LEFT JOIN [dbo].[AppUsers] AU ON AU.AppUserProfileId = AUP.Id
     WHERE AUR.IsActive = 1
           AND (
-                  @SearchTerm = ''
-                  OR AUP.[FullName] LIKE '%' + @SearchTerm + '%'
-				  OR AUP.[Email] LIKE '%' + @SearchTerm + '%'
-				  OR AUR.[RoleName] LIKE '%' + @SearchTerm + '%'
-				  OR AUP.[JobTitle] LIKE '%' + @SearchTerm + '%'
-				  OR AUP.[Address] LIKE '%' + @SearchTerm + '%'
-				  OR AU.[UserName] LIKE '%' + @SearchTerm + '%'
+                  @SearchTerm = N''
+                  OR AUP.[FullName] LIKE N'%' + @SearchTerm + N'%'
+                  OR AUP.[FullNameAr] LIKE N'%' + @SearchTerm + N'%'
+				  OR AUP.[Email] LIKE N'%' + @SearchTerm + N'%'
+				  OR AUR.[RoleName] LIKE N'%' + @SearchTerm + N'%'
+				  OR AUR.[RoleNameAr] LIKE N'%' + @SearchTerm + N'%'
+				  OR AUP.[JobTitle] LIKE N'%' + @SearchTerm + N'%'
+				  OR AUP.[JobTitleAr] LIKE N'%' + @SearchTerm + N'%'
+				  OR AUP.[Address] LIKE N'%' + @SearchTerm + N'%'
+				  OR AU.[UserName] LIKE N'%' + @SearchTerm + N'%'
               );
 
     -- Calculate total pages
@@ -648,12 +685,16 @@ BEGIN
         SELECT
             AUP.[Id],
             AUP.[FullName],
+            AUP.[FullNameAr],
             AUP.[Address],
             AUP.[Email],
             AUP.[AppUserRoleId],
 			AUR.[RoleName],
+			AUR.[RoleNameAr],
 			AU.[UserName],
             AUP.[JobTitle],
+            AUP.[JobTitleAr],
+            AUP.[PreferredLanguage],
             AUP.[EmployeeId],
             AUP.[ProfilePhotoId],
             AUP.[CreatedBy],
@@ -664,19 +705,19 @@ BEGIN
             ROW_NUMBER() OVER
             (
                 ORDER BY
-					CASE WHEN @SortColumnName = 'FullName' AND @SortColumnDirection = 'asc' THEN AUP.[FullName] END ASC,
+					CASE WHEN @SortColumnName = 'FullName' AND @SortColumnDirection = 'asc' THEN CASE WHEN @Lang = N'ar' THEN COALESCE(NULLIF(AUP.[FullNameAr], N''), AUP.[FullName]) ELSE AUP.[FullName] END END ASC,
 					CASE WHEN @SortColumnName = 'Address' AND @SortColumnDirection = 'asc' THEN AUP.[Address] END ASC,
 					CASE WHEN @SortColumnName = 'Email' AND @SortColumnDirection = 'asc' THEN AUP.[Email] END ASC,
-					CASE WHEN @SortColumnName = 'RoleName' AND @SortColumnDirection = 'asc' THEN AUR.[RoleName] END ASC,
-					CASE WHEN @SortColumnName = 'JobTitle' AND @SortColumnDirection = 'asc' THEN AUP.[JobTitle] END ASC,
+					CASE WHEN @SortColumnName = 'RoleName' AND @SortColumnDirection = 'asc' THEN CASE WHEN @Lang = N'ar' THEN COALESCE(NULLIF(AUR.[RoleNameAr], N''), AUR.[RoleName]) ELSE AUR.[RoleName] END END ASC,
+					CASE WHEN @SortColumnName = 'JobTitle' AND @SortColumnDirection = 'asc' THEN CASE WHEN @Lang = N'ar' THEN COALESCE(NULLIF(AUP.[JobTitleAr], N''), AUP.[JobTitle]) ELSE AUP.[JobTitle] END END ASC,
 					CASE WHEN @SortColumnName = 'UserName' AND @SortColumnDirection = 'asc' THEN AU.[UserName] END ASC,
 					CASE WHEN @SortColumnName = 'IsActive' AND @SortColumnDirection = 'asc' THEN AUP.[IsActive] END ASC,
 
-                    CASE WHEN @SortColumnName = 'FullName' AND @SortColumnDirection = 'desc' THEN AUP.[FullName] END DESC,
+                    CASE WHEN @SortColumnName = 'FullName' AND @SortColumnDirection = 'desc' THEN CASE WHEN @Lang = N'ar' THEN COALESCE(NULLIF(AUP.[FullNameAr], N''), AUP.[FullName]) ELSE AUP.[FullName] END END DESC,
 					CASE WHEN @SortColumnName = 'Address' AND @SortColumnDirection = 'desc' THEN AUP.[Address] END DESC,
 					CASE WHEN @SortColumnName = 'Email' AND @SortColumnDirection = 'desc' THEN AUP.[Email] END DESC,
-					CASE WHEN @SortColumnName = 'RoleName' AND @SortColumnDirection = 'desc' THEN AUR.[RoleName] END DESC,
-					CASE WHEN @SortColumnName = 'JobTitle' AND @SortColumnDirection = 'desc' THEN AUP.[JobTitle] END DESC,
+					CASE WHEN @SortColumnName = 'RoleName' AND @SortColumnDirection = 'desc' THEN CASE WHEN @Lang = N'ar' THEN COALESCE(NULLIF(AUR.[RoleNameAr], N''), AUR.[RoleName]) ELSE AUR.[RoleName] END END DESC,
+					CASE WHEN @SortColumnName = 'JobTitle' AND @SortColumnDirection = 'desc' THEN CASE WHEN @Lang = N'ar' THEN COALESCE(NULLIF(AUP.[JobTitleAr], N''), AUP.[JobTitle]) ELSE AUP.[JobTitle] END END DESC,
 					CASE WHEN @SortColumnName = 'UserName' AND @SortColumnDirection = 'desc' THEN AU.[UserName] END DESC,
 					CASE WHEN @SortColumnName = 'IsActive' AND @SortColumnDirection = 'desc' THEN AUP.[IsActive] END DESC
             ) AS RowNum
@@ -686,13 +727,16 @@ BEGIN
 	LEFT JOIN [dbo].[AppUsers] AU ON AU.AppUserProfileId = AUP.Id
     WHERE AUR.IsActive = 1
           AND (
-                  @SearchTerm = ''
-                  OR AUP.[FullName] LIKE '%' + @SearchTerm + '%'
-				  OR AUP.[Email] LIKE '%' + @SearchTerm + '%'
-				  OR AUR.[RoleName] LIKE '%' + @SearchTerm + '%'
-				  OR AUP.[JobTitle] LIKE '%' + @SearchTerm + '%'
-				  OR AUP.[Address] LIKE '%' + @SearchTerm + '%'
-				  OR AU.[UserName] LIKE '%' + @SearchTerm + '%'
+                  @SearchTerm = N''
+                  OR AUP.[FullName] LIKE N'%' + @SearchTerm + N'%'
+                  OR AUP.[FullNameAr] LIKE N'%' + @SearchTerm + N'%'
+				  OR AUP.[Email] LIKE N'%' + @SearchTerm + N'%'
+				  OR AUR.[RoleName] LIKE N'%' + @SearchTerm + N'%'
+				  OR AUR.[RoleNameAr] LIKE N'%' + @SearchTerm + N'%'
+				  OR AUP.[JobTitle] LIKE N'%' + @SearchTerm + N'%'
+				  OR AUP.[JobTitleAr] LIKE N'%' + @SearchTerm + N'%'
+				  OR AUP.[Address] LIKE N'%' + @SearchTerm + N'%'
+				  OR AU.[UserName] LIKE N'%' + @SearchTerm + N'%'
               )
     )
     SELECT @Items =
@@ -700,12 +744,16 @@ BEGIN
         SELECT
             [Id],
             [FullName],
+            [FullNameAr],
             [Address],
             [Email],
             [AppUserRoleId],
 			[RoleName],
+			[RoleNameAr],
 			[UserName],
             [JobTitle],
+            [JobTitleAr],
+            [PreferredLanguage],
             [EmployeeId],
             [ProfilePhotoId],
             [CreatedBy],
@@ -756,6 +804,7 @@ GO
 -- Author:		Sreemonta Bhowmik
 -- Create date: 24.04.2023
 -- Description:	Get user details by supplying ID
+-- Change:      22.12.2026 - FullNameAr, RoleNameAr, JobTitleAr, PreferredLanguage.
 -- =============================================
 --EXEC SP_GetAppUserProfileById 'D670A7BA-F10D-4241-8230-6CD8E0A2B7C0'
 CREATE PROCEDURE [dbo].[SP_GetAppUserProfileById]
@@ -768,8 +817,8 @@ BEGIN
 	SET NOCOUNT ON;
 
     -- Insert statements for procedure here
-	SELECT AUP.Id, AUP.FullName,AUP.Address,AUP.Email,AUP.AppUserRoleId, AUR.RoleName, AU.UserName,
-	AUP.JobTitle, AUP.EmployeeId, AUP.ProfilePhotoId,
+	SELECT AUP.Id, AUP.FullName, AUP.FullNameAr, AUP.Address,AUP.Email,AUP.AppUserRoleId, AUR.RoleName, AUR.RoleNameAr, AU.UserName,
+	AUP.JobTitle, AUP.JobTitleAr, AUP.PreferredLanguage, AUP.EmployeeId, AUP.ProfilePhotoId,
 	AUP.CreatedBy,AUP.CreatedDate,AUP.UpdatedBy,AUP.UpdatedDate,AUP.IsActive
 	FROM AppUserProfiles AUP
 	LEFT JOIN AppUserRoles AUR ON AUR.Id = AUP.AppUserRoleId
@@ -786,7 +835,11 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 --EXEC SP_GetAppUserRoleMenuInitialData
+--EXEC SP_GetAppUserRoleMenuInitialData N'ar'
+-- Change: 22.12.2026 - @Lang (en|ar): roles and parent menus carry nameAr (parent menus with an
+--         Arabic type suffix); roles are listed by their name in the request language.
 CREATE PROCEDURE [dbo].[SP_GetAppUserRoleMenuInitialData]
+    @Lang NVARCHAR(10) = N'en'
 AS
 BEGIN
     SET NOCOUNT ON;
@@ -812,13 +865,17 @@ BEGIN
             @result			NVARCHAR(MAX),
 			@nextMenuSlNo	INT;
 
+    SET @Lang = CASE WHEN @Lang LIKE N'ar%' THEN N'ar' ELSE N'en' END;
+
 	SET @URJson =
     (
-        SELECT DISTINCT [Id] id,
-               [RoleName] name
+        SELECT [Id] id,
+               [RoleName] name,
+               [RoleNameAr] nameAr
         FROM AppUserRoles
         WHERE [RoleName] IS NOT NULL
-        FOR JSON AUTO
+        ORDER BY CASE WHEN @Lang = N'ar' THEN COALESCE(NULLIF([RoleNameAr], N''), [RoleName]) ELSE [RoleName] END
+        FOR JSON PATH
     );
 
     -- Only Header / Module / Sub Module rows can own children. "type" lets the UI offer
@@ -832,6 +889,12 @@ BEGIN
                             WHEN [IsSubModule] = 1 THEN ' (Sub Module Menu)'
                             ELSE ' (Business Menu)'
                         END AS name,
+               COALESCE(NULLIF([NameAr], N''), [Name]) + CASE
+                            WHEN [IsHeader] = 1    THEN N' (قائمة رأس)'
+                            WHEN [IsModule] = 1    THEN N' (قائمة وحدة)'
+                            WHEN [IsSubModule] = 1 THEN N' (قائمة وحدة فرعية)'
+                            ELSE N' (قائمة أعمال)'
+                        END AS nameAr,
                CASE
                     WHEN [IsHeader] = 1    THEN 'Header'
                     WHEN [IsModule] = 1    THEN 'Module'
@@ -939,6 +1002,9 @@ GO
 -- Description:	This SP is used to fetch all the menus belong or not belong to a specific role
 -- =============================================
 --EXEC SP_GetRoleMenusPagingWithSearch '1B15CE5A-56B3-4EB9-8286-6E27F770B0DA',1,20,'','MenuName','asc'
+--EXEC SP_GetRoleMenusPagingWithSearch '1B15CE5A-56B3-4EB9-8286-6E27F770B0DA',1,20,N'الموظف','MenuName','asc',N'ar'
+-- Change: 22.12.2026 - @Lang (en|ar): MenuNameAr returned, search matches the English or Arabic
+--         name, the MenuName sort uses the Arabic name (English when empty) when @Lang = 'ar'.
 CREATE PROCEDURE [dbo].[SP_GetRoleMenusPagingWithSearch]
 (
     @AppUserRoleId UNIQUEIDENTIFIER,
@@ -946,7 +1012,8 @@ CREATE PROCEDURE [dbo].[SP_GetRoleMenusPagingWithSearch]
     @PageSize INT,
     @SearchTerm NVARCHAR(100) = N'',   -- NVARCHAR: VARCHAR turns Arabic into '?'
     @SortColumnName NVARCHAR(50) = N'',
-    @SortColumnDirection NVARCHAR(50) = N''
+    @SortColumnDirection NVARCHAR(50) = N'',
+    @Lang NVARCHAR(10) = N'en'
 )
 AS
 BEGIN
@@ -966,6 +1033,9 @@ BEGIN
         [Items] NVARCHAR(MAX)
     );
 
+    SET @SearchTerm = LTRIM(RTRIM(ISNULL(@SearchTerm, N'')));
+    SET @Lang = CASE WHEN @Lang LIKE N'ar%' THEN N'ar' ELSE N'en' END;
+
     -- Count total menus (joined with role menu) filtered by role + search term
     SELECT @TotalRecords = COUNT(*)
     FROM [dbo].[AppUserMenus] M
@@ -974,8 +1044,9 @@ BEGIN
         AND RM.AppUserRoleId = @AppUserRoleId
     WHERE M.IsActive = 1
       AND (
-            @SearchTerm = ''
-            OR M.[Name] LIKE '%' + @SearchTerm + '%'
+            @SearchTerm = N''
+            OR M.[Name] LIKE N'%' + @SearchTerm + N'%'
+            OR M.[NameAr] LIKE N'%' + @SearchTerm + N'%'
           );
 
     SET @TotalPages = CEILING(CAST(@TotalRecords AS FLOAT) / @PageSize);
@@ -985,6 +1056,7 @@ BEGIN
         SELECT
             M.[Id]								AS MenuId,
             M.[Name]							AS MenuName,
+            M.[NameAr]							AS MenuNameAr,
             M.[IsHeader]						AS IsHeader,
             M.[IsModule]						AS IsModule,
             M.[IsSubModule]						AS IsSubModule,
@@ -1003,7 +1075,7 @@ BEGIN
             ROW_NUMBER() OVER
             (
                 ORDER BY
-                    CASE WHEN @SortColumnName = 'MenuName'    AND @SortColumnDirection = 'asc'  THEN M.[Name]     END ASC,
+                    CASE WHEN @SortColumnName = 'MenuName'    AND @SortColumnDirection = 'asc'  THEN CASE WHEN @Lang = N'ar' THEN COALESCE(NULLIF(M.[NameAr], N''), M.[Name]) ELSE M.[Name] END END ASC,
                     CASE WHEN @SortColumnName = 'IsHeader'    AND @SortColumnDirection = 'asc'  THEN M.[IsHeader] END ASC,
                     CASE WHEN @SortColumnName = 'IsModule'    AND @SortColumnDirection = 'asc'  THEN M.[IsModule] END ASC,
                     CASE WHEN @SortColumnName = 'IsComponent' AND @SortColumnDirection = 'asc'  THEN M.[IsComponent] END ASC,
@@ -1011,7 +1083,7 @@ BEGIN
                     CASE WHEN @SortColumnName = 'IsActive'    AND @SortColumnDirection = 'asc'  THEN ISNULL(RM.[IsActive],0) END ASC,
                     CASE WHEN @SortColumnName = 'SerialNo'    AND @SortColumnDirection = 'asc'  THEN M.[SerialNo] END ASC,
 
-                    CASE WHEN @SortColumnName = 'MenuName'    AND @SortColumnDirection = 'desc' THEN M.[Name]     END DESC,
+                    CASE WHEN @SortColumnName = 'MenuName'    AND @SortColumnDirection = 'desc' THEN CASE WHEN @Lang = N'ar' THEN COALESCE(NULLIF(M.[NameAr], N''), M.[Name]) ELSE M.[Name] END END DESC,
                     CASE WHEN @SortColumnName = 'IsHeader'    AND @SortColumnDirection = 'desc' THEN M.[IsHeader] END DESC,
                     CASE WHEN @SortColumnName = 'IsModule'    AND @SortColumnDirection = 'desc' THEN M.[IsModule] END DESC,
                     CASE WHEN @SortColumnName = 'IsComponent' AND @SortColumnDirection = 'desc' THEN M.[IsComponent] END DESC,
@@ -1027,8 +1099,9 @@ BEGIN
             AND RM.AppUserRoleId = @AppUserRoleId
         WHERE M.IsActive = 1
           AND (
-                @SearchTerm = ''
-                OR M.[Name] LIKE '%' + @SearchTerm + '%'
+                @SearchTerm = N''
+                OR M.[Name] LIKE N'%' + @SearchTerm + N'%'
+                OR M.[NameAr] LIKE N'%' + @SearchTerm + N'%'
           )
     )
     SELECT @Items =
@@ -1036,6 +1109,7 @@ BEGIN
         SELECT
             MenuId,
             MenuName,
+            MenuNameAr,
             IsHeader,
             IsModule,
             IsSubModule,

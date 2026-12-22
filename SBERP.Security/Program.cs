@@ -31,6 +31,7 @@ using SBERP.Security.Service;
 using SBERP.Shared.Storage;
 using SBERP.Shared.Authorization;
 using SBERP.Shared.Extensions;
+using SBERP.Shared.Localization;
 using SBERP.Shared.Services;
 using Serilog;
 using Swashbuckle.AspNetCore.SwaggerGen;
@@ -119,7 +120,13 @@ if (bool.Parse(configuration["RabbitMq:Enabled"] ?? "true"))
 if (bool.Parse(configuration["Onboarding:SendWelcomeEmail"] ?? "false"))
     services.AddHostedService<EmailOutboxSender>();
 
-services.AddControllers()
+// 3.3.2 Arabic / English: UI culture from ?ui-culture, the sberp_lang cookie or Accept-Language
+// (formatting culture stays the server's); texts in Resources/Messages*.resx
+services.AddSberpLocalization();
+
+services.AddControllers(options =>
+        // every DataResponse leaves with a MessageCode and its text in the request language
+        options.Filters.Add<LocalizeResponseFilter>())
     .AddJsonOptions(options =>
         options.JsonSerializerOptions.DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull)
     .AddNewtonsoftJson(o =>
@@ -285,6 +292,7 @@ var app = builder.Build();
 try
 {
     app.UseApiExceptionHandler();
+    app.UseSberpLocalization();   // right after the exception handler, before routing and auth
 
     if (app.Environment.IsDevelopment())
     {

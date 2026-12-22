@@ -31,6 +31,7 @@ using StackExchange.Redis;
 using Microsoft.EntityFrameworkCore.Storage;
 using Microsoft.Extensions.Caching.Distributed;
 using SBERP.Shared.Storage;
+using SBERP.Shared.Localization;
 
 namespace SBERP.Security.Service
 {
@@ -204,7 +205,8 @@ namespace SBERP.Security.Service
                     _dbmanager.CreateParameter("@PageSize", paramRequest.PageSize, DbType.Int32),
                     _dbmanager.CreateParameter("@SearchTerm", paramRequest.SearchTerm, DbType.String),
                     _dbmanager.CreateParameter("@SortColumnName", paramRequest.SortColumnName, DbType.String),
-                    _dbmanager.CreateParameter("@SortColumnDirection", paramRequest.SortColumnDirection, DbType.String)
+                    _dbmanager.CreateParameter("@SortColumnDirection", paramRequest.SortColumnDirection, DbType.String),
+                    _dbmanager.CreateParameter("@Lang", SberpLanguage.Current, DbType.String)
                 };
 
                 object dbResult = await _dbmanager.GetScalarValueAsync(ConstantSupplier.GETALL_USER_PROFILE_PAGING_SEARCH_SP_NAME, CommandType.StoredProcedure, parameters.ToArray());
@@ -250,11 +252,15 @@ namespace SBERP.Security.Service
                 {
                     Id = profile.Id,
                     FullName = profile.FullName,
+                    FullNameAr = profile.FullNameAr,
                     Address = profile.Address,
                     Email = profile.Email,
                     AppUserRoleId = profile.AppUserRoleId,
                     RoleName = role.RoleName,
+                    RoleNameAr = role.RoleNameAr,
                     JobTitle = profile.JobTitle,
+                    JobTitleAr = profile.JobTitleAr,
+                    PreferredLanguage = profile.PreferredLanguage,
                     UserName = user.UserName,
                     EmployeeId = profile.EmployeeId,
                     ProfilePhotoId = profile.ProfilePhotoId,
@@ -306,6 +312,12 @@ namespace SBERP.Security.Service
 
             // Normalize username early
             request.UserName = request.UserName?.Trim().ToLowerInvariant();
+
+            // optional Arabic name / job title and language: never required, column size, no control characters
+            if (ArabicInput.ValidateAll((request.FullNameAr, 200), (request.JobTitleAr, 100)) is { } arabicError)
+                return SecurityText.Response(false, arabicError.Code, Enum.EnumResponseType.Warning, (int)HttpStatusCode.BadRequest, null, arabicError.Args);
+            if (request.PreferredLanguage != null && ValidatePreferredLanguage(request.PreferredLanguage) is { } languageError)
+                return SecurityText.Response(false, languageError, Enum.EnumResponseType.Warning, (int)HttpStatusCode.BadRequest);
 
             // If password is provided, confirm must match
             if (!string.IsNullOrWhiteSpace(request.Password) &&
@@ -363,8 +375,11 @@ namespace SBERP.Security.Service
                     {
                         Id = Guid.NewGuid(),
                         FullName = request.FullName,
+                        FullNameAr = ArabicInput.Clean(request.FullNameAr),
                         Address = request.Address,
                         JobTitle = NormalizeJobTitle(request.JobTitle),
+                        JobTitleAr = ArabicInput.Clean(request.JobTitleAr),
+                        PreferredLanguage = request.PreferredLanguage == null ? SberpLanguage.English : request.PreferredLanguage.Trim().ToLowerInvariant(),
                         Email = request.Email,
                         AppUserRoleId = new Guid(request.AppUserRoleId),
                         CreatedBy = request.CreateUpdateBy,
@@ -411,8 +426,12 @@ namespace SBERP.Security.Service
                         endSessionsReason = ConstantSupplier.TOKEN_REVOKE_USER_DEACTIVATED;
 
                     oAppUserProfile.FullName = request.FullName;
+                    oAppUserProfile.FullNameAr = ArabicInput.Apply(request.FullNameAr, oAppUserProfile.FullNameAr);
                     oAppUserProfile.Address = request.Address;
                     oAppUserProfile.JobTitle = NormalizeJobTitle(request.JobTitle);
+                    oAppUserProfile.JobTitleAr = ArabicInput.Apply(request.JobTitleAr, oAppUserProfile.JobTitleAr);
+                    if (request.PreferredLanguage != null)
+                        oAppUserProfile.PreferredLanguage = request.PreferredLanguage.Trim().ToLowerInvariant();
                     oAppUserProfile.Email = request.Email;
                     oAppUserProfile.AppUserRoleId = new Guid(request.AppUserRoleId);
                     oAppUserProfile.UpdatedBy = request.CreateUpdateBy;
@@ -665,6 +684,46 @@ namespace SBERP.Security.Service
 
         #endregion
 
+        #region Preferred language
+        /// <summary>Null when <paramref name="language"/> is "en" or "ar" (any case), otherwise the MessageCode of the error.</summary>
+        public static string? ValidatePreferredLanguage(string? language)
+            => SberpLanguage.IsSupported(language?.Trim()) ? null : nameof(ConstantSupplier.PREFERRED_LANGUAGE_INVALID_MSG);
+
+        /// <summary>
+        /// Saves the interface language ("en" | "ar") on the caller's own profile. The profile id comes from
+        /// the access token, never from the request body. The cached login user carries the language, so the
+        /// caller's menu cache entry is dropped.
+        /// </summary>
+        public async Task<DataResponse> UpdatePreferredLanguageAsync(Guid profileId, string? language)
+        {
+            if (ValidatePreferredLanguage(language) is { } error)
+                return SecurityText.Response(false, error, Enum.EnumResponseType.Warning, (int)HttpStatusCode.BadRequest);
+
+            string value = language!.Trim().ToLowerInvariant();
+            AppUserProfile? profile = await _context.AppUserProfiles!.FirstOrDefaultAsync(p => p.Id == profileId && p.IsActive == true);
+            if (profile == null)
+                return SecurityText.Response(false, nameof(ConstantSupplier.AUTH_USER_PROFILE_NOT_FOUND_MSG), Enum.EnumResponseType.Warning, (int)HttpStatusCode.NotFound);
+
+            if (profile.PreferredLanguage != value)
+            {
+                profile.PreferredLanguage = value;
+                profile.UpdatedBy = profileId.ToString().ToUpperInvariant();
+                profile.UpdatedDate = DateTime.UtcNow;
+                await _context.SaveChangesAsync();
+            }
+
+            Guid? userId = await _context.AppUsers!.AsNoTracking().Where(u => u.AppUserProfileId == profileId).Select(u => (Guid?)u.Id).FirstOrDefaultAsync();
+            if (userId.HasValue)
+            {
+                try { await _distributedCache.RemoveAsync(await MenuCache.UserMenuKeyAsync(_distributedCache, userId.Value.ToString())); }
+                catch (Exception ex) { _securityLogService.LogWarning($"Menu cache of user {userId} not cleared: {ex.Message}"); }
+            }
+
+            return SecurityText.Response(true, nameof(ConstantSupplier.PREFERRED_LANGUAGE_UPDATED_MSG), Enum.EnumResponseType.Success,
+                (int)HttpStatusCode.OK, new { Id = profileId, PreferredLanguage = value });
+        }
+        #endregion
+
         #region AppUserProfile photo
         /// <summary>
         /// Stores the uploaded photo as {PhotoStorage:UserProfileFolder}/{new ProfilePhotoId}.{jpg|png} and saves the id and
@@ -694,7 +753,7 @@ namespace SBERP.Security.Service
             }
             catch (PhotoValidationException ex)
             {
-                return PhotoResponse(false, HttpStatusCode.BadRequest, ex.Message);
+                return PhotoValidationResponse(ex.Message);
             }
 
             string? oldLocation = oAppUserProfile.ProfilePhotoLocation;
@@ -758,6 +817,23 @@ namespace SBERP.Security.Service
                 _photoStorage.Delete(oldLocation);
             }
             return PhotoResponse(true, HttpStatusCode.OK, ConstantSupplier.APP_USER_PROFILE_PHOTO_REMOVE_SUCCESS, new { Id = profileId });
+        }
+
+        /// <summary>
+        /// SBERP.Shared's photo checks throw English text only; map the three known texts to message codes so
+        /// the client gets them in its language (any other text is passed through unchanged).
+        /// </summary>
+        private DataResponse PhotoValidationResponse(string message)
+        {
+            if (message.StartsWith("The photo is larger", StringComparison.Ordinal))
+                return SecurityText.Response(false, nameof(ConstantSupplier.PHOTO_FILE_TOO_LARGE_MSG), Enum.EnumResponseType.Warning,
+                    (int)HttpStatusCode.BadRequest, null, _photoSettings.MaxFileSizeKB);
+            string? code = message.StartsWith("Only JPG", StringComparison.Ordinal) ? nameof(ConstantSupplier.PHOTO_FILE_INVALID_TYPE_MSG)
+                         : message.Contains("empty", StringComparison.OrdinalIgnoreCase) ? nameof(ConstantSupplier.PHOTO_FILE_EMPTY_MSG)
+                         : null;
+            return code != null
+                ? SecurityText.Response(false, code, Enum.EnumResponseType.Warning, (int)HttpStatusCode.BadRequest)
+                : PhotoResponse(false, HttpStatusCode.BadRequest, message);
         }
 
         private static DataResponse PhotoResponse(bool success, HttpStatusCode code, string message, object? result = null) => new()

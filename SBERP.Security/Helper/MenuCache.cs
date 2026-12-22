@@ -17,7 +17,8 @@ namespace SBERP.Security.Helper
             string? version = null;
             try { version = await cache.GetStringAsync(VersionKey); }
             catch { /* Redis unavailable — the caller falls back to the database */ }
-            return $"user_menu_{version ?? "0"}_{userId}";
+            // "v2": entries cached before the Arabic labels (NameAr / FullNameAr …) are never read again
+            return $"user_menu_v2_{version ?? "0"}_{userId}";
         }
 
         public static async Task InvalidateAllAsync(IDistributedCache cache)

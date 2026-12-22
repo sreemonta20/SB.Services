@@ -1,0 +1,481 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <!-- Arabic (Modern Standard Arabic, gender-neutral). Same keys as Messages.resx; Western digits. -->
+  <data name="GLOBAL_ERR_AUTH_FAILED_NO_PERMISSION_MSG" xml:space="preserve">
+    <value>فشلت المصادقة أو لا توجد صلاحية للوصول إلى هذا المورد.</value>
+  </data>
+  <data name="GLOBAL_ERR_INVALID_INPUT_STATE_MSG" xml:space="preserve">
+    <value>تعذّرت معالجة الطلب بسبب بيانات أو حالة غير صالحة.</value>
+  </data>
+  <data name="GLOBAL_ERR_INVALID_OPERATION_MSG" xml:space="preserve">
+    <value>العملية المطلوبة غير صالحة أو لا يمكن تنفيذها.</value>
+  </data>
+  <data name="GLOBAL_ERR_RESOURCE_NOT_FOUND_MSG" xml:space="preserve">
+    <value>المورد المطلوب غير موجود.</value>
+  </data>
+  <data name="GLOBAL_ERR_UNEXPECTED_MSG" xml:space="preserve">
+    <value>حدث خطأ غير متوقع. يرجى المحاولة مرة أخرى لاحقًا.</value>
+  </data>
+  <data name="REQUIRED_PARAMETER_NOT_EMPTY" xml:space="preserve">
+    <value>يجب ألا تكون البيانات المطلوبة فارغة.</value>
+  </data>
+  <data name="REQ_OR_DATA_NULL" xml:space="preserve">
+    <value>الطلب فارغ أو لم يتم العثور على البيانات.</value>
+  </data>
+  <data name="INVALID_CLIENT_REQUEST" xml:space="preserve">
+    <value>طلب غير صالح.</value>
+  </data>
+  <data name="SESSION_EXPIRATION_MSG" xml:space="preserve">
+    <value>انتهت صلاحية الجلسة. يرجى تسجيل الدخول مرة أخرى.</value>
+  </data>
+  <data name="FAILED_MSG" xml:space="preserve">
+    <value>فشلت العملية</value>
+  </data>
+  <data name="SUCCESS_MSG" xml:space="preserve">
+    <value>تمت العملية بنجاح</value>
+  </data>
+  <data name="HTTP_METHOD_NOT_ALLOWED_MSG" xml:space="preserve">
+    <value>طريقة HTTP المطلوبة غير مسموح بها.</value>
+  </data>
+  <data name="LOGIN_API_EXCEPTION_MSG" xml:space="preserve">
+    <value>حدث خطأ أثناء معالجة الطلب.</value>
+  </data>
+  <data name="APP_USER_PROFILE_MENU_API_EXCEPTION_MSG" xml:space="preserve">
+    <value>حدث خطأ أثناء معالجة الطلب.</value>
+  </data>
+  <data name="REFRESH_TOKEN_API_EXCEPTION_MSG" xml:space="preserve">
+    <value>حدث خطأ أثناء تجديد رمز الدخول.</value>
+  </data>
+  <data name="REVOKE_API_EXCEPTION_MSG" xml:space="preserve">
+    <value>حدث خطأ أثناء إلغاء رمز الدخول.</value>
+  </data>
+  <data name="AUTH_FAILED_MSG" xml:space="preserve">
+    <value>فشل تسجيل الدخول. يرجى المحاولة مرة أخرى لاحقًا.</value>
+  </data>
+  <data name="AUTH_INVALID_CREDENTIAL_MSG" xml:space="preserve">
+    <value>اسم المستخدم أو كلمة المرور غير صحيحة.</value>
+  </data>
+  <data name="AUTH_SUCCESS_MSG" xml:space="preserve">
+    <value>تم تسجيل الدخول بنجاح.</value>
+  </data>
+  <data name="AUTH_FAILED_ATTEMPT_MSG" xml:space="preserve">
+    <value>تم إيقاف الحساب مؤقتًا لمدة {0} دقيقة. يرجى المحاولة مرة أخرى لاحقًا.</value>
+  </data>
+  <data name="INVALID_USER_MSG" xml:space="preserve">
+    <value>المستخدم غير صالح أو غير نشط. يرجى التواصل مع مسؤول النظام.</value>
+  </data>
+  <data name="AUTH_USER_PROFILE_NOT_FOUND_MSG" xml:space="preserve">
+    <value>لم يتم العثور على الملف الشخصي للمستخدم. يرجى التواصل مع مسؤول النظام.</value>
+  </data>
+  <data name="AUTH_FAILED_RETRIEVE_MENU_MSG" xml:space="preserve">
+    <value>تعذّر تحميل قائمة المستخدم. يرجى التواصل مع مسؤول النظام.</value>
+  </data>
+  <data name="AUTH_FAILED_GENRATE_JWT_MSG" xml:space="preserve">
+    <value>تعذّر إنشاء رمز الدخول.</value>
+  </data>
+  <data name="AUTH_EXCEPTION_MSG" xml:space="preserve">
+    <value>حدث خطأ أثناء المصادقة. يرجى المحاولة مرة أخرى لاحقًا.</value>
+  </data>
+  <data name="APP_USER_PROFILE_MENU_SUCCESS_MSG" xml:space="preserve">
+    <value>تم تحميل الملف الشخصي والقائمة بنجاح.</value>
+  </data>
+  <data name="APP_USER_PROFILE_MENU_SERVICE_EXCEPTION_MSG" xml:space="preserve">
+    <value>حدث خطأ أثناء تحميل الملف الشخصي والقائمة. يرجى المحاولة مرة أخرى لاحقًا.</value>
+  </data>
+  <data name="APP_USER_PROFILE_MENU_INVALID_TOKEN_MSG" xml:space="preserve">
+    <value>رمز المستخدم غير صالح.</value>
+  </data>
+  <data name="REFRESHTOKEN_FAILED" xml:space="preserve">
+    <value>فشل تجديد رمز الدخول. يرجى المحاولة مرة أخرى لاحقًا.</value>
+  </data>
+  <data name="REFRESHTOKEN_INVALID_CREDENTIAL" xml:space="preserve">
+    <value>بيانات رمز التجديد غير صالحة.</value>
+  </data>
+  <data name="REFRESHTOKEN_SUCCESS" xml:space="preserve">
+    <value>تم تجديد رمز الدخول بنجاح.</value>
+  </data>
+  <data name="NULL_TOKEN" xml:space="preserve">
+    <value>رمز الدخول فارغ.</value>
+  </data>
+  <data name="REFRESHTOKEN_INVALID_EXPIRED_MSG" xml:space="preserve">
+    <value>رمز التجديد غير صالح أو منتهي الصلاحية.</value>
+  </data>
+  <data name="REFRESHTOKEN_EXCEPTION_MSG" xml:space="preserve">
+    <value>حدث خطأ أثناء المصادقة. يرجى المحاولة مرة أخرى لاحقًا.</value>
+  </data>
+  <data name="REVOKE_USER_FAILED" xml:space="preserve">
+    <value>فشل إلغاء جلسة المستخدم. يرجى المحاولة مرة أخرى لاحقًا.</value>
+  </data>
+  <data name="REVOKE_USER_SUCCESS" xml:space="preserve">
+    <value>تم إلغاء جلسة المستخدم بنجاح.</value>
+  </data>
+  <data name="REVOKE_USER_NOT_FOUND_MSG" xml:space="preserve">
+    <value>المستخدم غير موجود أو تم إيقافه مسبقًا.</value>
+  </data>
+  <data name="REVOKE_SUCCESSFUL_MSG" xml:space="preserve">
+    <value>تم تسجيل الخروج بنجاح وإلغاء رمز التجديد.</value>
+  </data>
+  <data name="REVOKE_EXCEPTION_MSG" xml:space="preserve">
+    <value>حدث خطأ أثناء إلغاء رمز الدخول.</value>
+  </data>
+  <data name="REFRESHTOKEN_REQUIRED_MSG" xml:space="preserve">
+    <value>رمز التجديد مطلوب.</value>
+  </data>
+  <data name="AUTH_ACCOUNT_LOCKED_MSG" xml:space="preserve">
+    <value>تجاوزت محاولات تسجيل الدخول الفاشلة الحد المسموح. تم قفل الحساب لمدة {0} دقيقة؛ يرجى المحاولة مرة أخرى لاحقًا.</value>
+  </data>
+  <data name="REFRESHTOKEN_ACCESS_TOKEN_MISMATCH_MSG" xml:space="preserve">
+    <value>رمز الدخول لا يخص هذه الجلسة.</value>
+  </data>
+  <data name="REFRESHTOKEN_REUSE_DETECTED_MSG" xml:space="preserve">
+    <value>تم إنهاء هذه الجلسة حفاظًا على الأمان. يرجى تسجيل الدخول مرة أخرى.</value>
+  </data>
+  <data name="REFRESHTOKEN_SESSION_ENDED_MSG" xml:space="preserve">
+    <value>انتهت الجلسة. يرجى تسجيل الدخول مرة أخرى.</value>
+  </data>
+  <data name="REVOKE_TOKEN_NOT_FOUND_MSG" xml:space="preserve">
+    <value>الجلسة غير موجودة أو تم تسجيل الخروج منها مسبقًا.</value>
+  </data>
+  <data name="APP_USER_PROFILE_PHOTO_UPLOAD_SUCCESS" xml:space="preserve">
+    <value>تم رفع صورة الملف الشخصي بنجاح.</value>
+  </data>
+  <data name="APP_USER_PROFILE_PHOTO_REMOVE_SUCCESS" xml:space="preserve">
+    <value>تمت إزالة صورة الملف الشخصي.</value>
+  </data>
+  <data name="APP_USER_PROFILE_PHOTO_INVALID_ID" xml:space="preserve">
+    <value>معرّف ملف شخصي صالح مطلوب.</value>
+  </data>
+  <data name="APP_USER_PROFILE_PHOTO_FILE_REQUIRED" xml:space="preserve">
+    <value>يرجى اختيار صورة بصيغة JPG أو PNG لرفعها.</value>
+  </data>
+  <data name="PHOTO_FILE_EMPTY_MSG" xml:space="preserve">
+    <value>ملف الصورة فارغ.</value>
+  </data>
+  <data name="PHOTO_FILE_TOO_LARGE_MSG" xml:space="preserve">
+    <value>حجم الصورة أكبر من {0} كيلوبايت.</value>
+  </data>
+  <data name="PHOTO_FILE_INVALID_TYPE_MSG" xml:space="preserve">
+    <value>يُسمح بصور JPG وPNG فقط.</value>
+  </data>
+  <data name="GET_ALL_USER_PROFILE_PAGING_SEARCH_RESULT_SUCCESS_MSG" xml:space="preserve">
+    <value>تم تحميل قائمة الملفات الشخصية بنجاح.</value>
+  </data>
+  <data name="GET_ALL_USER_PROFILE_PAGING_SEARCH_RESULT_FAILED_MSG" xml:space="preserve">
+    <value>فشل تحميل قائمة الملفات الشخصية.</value>
+  </data>
+  <data name="GET_ALL_USER_PROFILE_PAGING_SEARCH_RESULT_EMPTY_MSG" xml:space="preserve">
+    <value>قائمة الملفات الشخصية فارغة.</value>
+  </data>
+  <data name="PREFERRED_LANGUAGE_UPDATED_MSG" xml:space="preserve">
+    <value>تم حفظ تفضيل اللغة.</value>
+  </data>
+  <data name="PREFERRED_LANGUAGE_INVALID_MSG" xml:space="preserve">
+    <value>يجب أن تكون اللغة 'en' (الإنجليزية) أو 'ar' (العربية).</value>
+  </data>
+  <data name="ARABIC_TEXT_TOO_LONG_MSG" xml:space="preserve">
+    <value>النص العربي طويل جدًا (الحد الأقصى {0} حرفًا).</value>
+  </data>
+  <data name="ARABIC_TEXT_INVALID_MSG" xml:space="preserve">
+    <value>يحتوي النص العربي على أحرف غير مسموح بها.</value>
+  </data>
+  <data name="GET_APP_USER_PROFILE_LIST_SUCCESS" xml:space="preserve">
+    <value>تم تحميل قائمة المستخدمين بنجاح.</value>
+  </data>
+  <data name="GET_APP_USER_PROFILE_LIST_FAILED" xml:space="preserve">
+    <value>فشل تحميل قائمة المستخدمين.</value>
+  </data>
+  <data name="GET_APP_USER_PROFILE_SUCCESS" xml:space="preserve">
+    <value>تم تحميل بيانات المستخدم بنجاح.</value>
+  </data>
+  <data name="GET_APP_USER_PROFILE_FAILED" xml:space="preserve">
+    <value>فشل تحميل بيانات المستخدم.</value>
+  </data>
+  <data name="EXIST_APP_USER_PROFILE" xml:space="preserve">
+    <value>الملف الشخصي موجود مسبقًا. يرجى إدخال بيانات مختلفة أو تفعيل الملف الحالي أو تحديثه.</value>
+  </data>
+  <data name="CREATE_APP_USER_PROFILE_PWD_NOT_MATCHED" xml:space="preserve">
+    <value>كلمتا المرور غير متطابقتين.</value>
+  </data>
+  <data name="CREATE_APP_USER_PROFILE_NOT_FOUND" xml:space="preserve">
+    <value>لم يتم العثور على الملف الشخصي. يرجى المحاولة مرة أخرى لاحقًا.</value>
+  </data>
+  <data name="CREATE_APP_USER_PROFILE_SAVE_SUCCESS" xml:space="preserve">
+    <value>تم إنشاء الملف الشخصي وبيانات الدخول بنجاح.</value>
+  </data>
+  <data name="CREATE_APP_USER_PROFILE_SAVE_FAILED" xml:space="preserve">
+    <value>فشل إنشاء الملف الشخصي. يرجى المحاولة مرة أخرى لاحقًا.</value>
+  </data>
+  <data name="UPDATE_APP_USER_PROFILE_SUCCESS" xml:space="preserve">
+    <value>تم تحديث الملف الشخصي وبيانات الدخول بنجاح.</value>
+  </data>
+  <data name="UPDATE_APP_USER_PROFILE_FAILED" xml:space="preserve">
+    <value>فشل تحديث الملف الشخصي. يرجى المحاولة مرة أخرى لاحقًا.</value>
+  </data>
+  <data name="CREATE_UPDATE_APP_USER_PROFILE_FAILED" xml:space="preserve">
+    <value>فشل حفظ الملف الشخصي. يرجى المحاولة مرة أخرى لاحقًا.</value>
+  </data>
+  <data name="DELETE_APP_USER_PROFILE_SUCCESS" xml:space="preserve">
+    <value>تم حذف الملف الشخصي والمستخدم المرتبط به بنجاح.</value>
+  </data>
+  <data name="DELETE_APP_USER_PROFILE_FAILED" xml:space="preserve">
+    <value>فشل حذف الملف الشخصي. يرجى المحاولة مرة أخرى لاحقًا.</value>
+  </data>
+  <data name="EXIST_APP_USER" xml:space="preserve">
+    <value>اسم المستخدم موجود مسبقًا. يرجى اختيار اسم مستخدم مختلف أو تفعيل الحساب الحالي أو تحديثه.</value>
+  </data>
+  <data name="CREATE_APP_USER_SAVE_SUCCESS" xml:space="preserve">
+    <value>تم إنشاء المستخدم بنجاح.</value>
+  </data>
+  <data name="CREATE_APP_USER_SAVE_FAILED" xml:space="preserve">
+    <value>فشل إنشاء المستخدم. يرجى المحاولة مرة أخرى لاحقًا.</value>
+  </data>
+  <data name="UPDATE_APP_USER_SUCCESS" xml:space="preserve">
+    <value>تم تحديث المستخدم بنجاح.</value>
+  </data>
+  <data name="UPDATE_APP_USER_FAILED" xml:space="preserve">
+    <value>فشل تحديث المستخدم. يرجى المحاولة مرة أخرى لاحقًا.</value>
+  </data>
+  <data name="CREATE_UPDATE_APP_USER_REQ_PASSWORD" xml:space="preserve">
+    <value>كلمة المرور مطلوبة عند إنشاء بيانات دخول المستخدم أو تحديثها.</value>
+  </data>
+  <data name="CREATE_UPDATE_APP_USER_FAILED" xml:space="preserve">
+    <value>فشل حفظ المستخدم. يرجى المحاولة مرة أخرى لاحقًا.</value>
+  </data>
+  <data name="GET_ALL_USER_MENU_PAGING_SEARCH_RESULT_SUCCESS_MSG" xml:space="preserve">
+    <value>تم تحميل قائمة القوائم بنجاح.</value>
+  </data>
+  <data name="GET_ALL_USER_MENU_PAGING_SEARCH_RESULT_FAILED_MSG" xml:space="preserve">
+    <value>فشل تحميل قائمة القوائم.</value>
+  </data>
+  <data name="GET_ALL_USER_MENU_PAGING_SEARCH_RESULT_EMPTY_MSG" xml:space="preserve">
+    <value>قائمة القوائم فارغة.</value>
+  </data>
+  <data name="GET_ALL_APP_USER_ROLE_MENU_PAGING_SEARCH_RESULT_SUCCESS_MSG" xml:space="preserve">
+    <value>تم تحميل قوائم الأدوار بنجاح.</value>
+  </data>
+  <data name="GET_ALL_APP_USER_ROLE_MENU_PAGING_SEARCH_RESULT_FAILED_MSG" xml:space="preserve">
+    <value>فشل تحميل قوائم الأدوار.</value>
+  </data>
+  <data name="GET_ALL_APP_USER_ROLE_MENU_PAGING_SEARCH_RESULT_EMPTY_MSG" xml:space="preserve">
+    <value>قوائم الأدوار فارغة.</value>
+  </data>
+  <data name="GET_ALL_USER_ROLE_MENU_PAGING_SEARCH_RESULT_SUCCESS_MSG" xml:space="preserve">
+    <value>تم تحميل صلاحيات قوائم الدور بنجاح.</value>
+  </data>
+  <data name="GET_ALL_USER_ROLE_MENU_PAGING_SEARCH_RESULT_FAILED_MSG" xml:space="preserve">
+    <value>فشل تحميل صلاحيات قوائم الدور.</value>
+  </data>
+  <data name="ERROR_DELETE_MSG" xml:space="preserve">
+    <value>نواجه مشكلة حاليًا. تعذّر حذف {0} في الوقت الحالي.</value>
+  </data>
+  <data name="NO_ROLE_DATA" xml:space="preserve">
+    <value>لا توجد بيانات أدوار.</value>
+  </data>
+  <data name="SUCCESS_ROLE_DATA" xml:space="preserve">
+    <value>تم تحميل بيانات الأدوار بنجاح.</value>
+  </data>
+  <data name="NO_MENU_DATA" xml:space="preserve">
+    <value>لا توجد بيانات قوائم.</value>
+  </data>
+  <data name="SUCCESS_MENU_DATA" xml:space="preserve">
+    <value>تم تحميل بيانات القوائم بنجاح.</value>
+  </data>
+  <data name="NO_PARENT_MENU_DATA" xml:space="preserve">
+    <value>لا توجد قائمة رئيسية.</value>
+  </data>
+  <data name="SUCCESS_PARENT_MENU_DATA" xml:space="preserve">
+    <value>تم تحميل القوائم الرئيسية بنجاح.</value>
+  </data>
+  <data name="GET_ALL_ROLES_PAGINATION_FOUND" xml:space="preserve">
+    <value>تم تحميل قائمة الأدوار بنجاح.</value>
+  </data>
+  <data name="GET_ALL_ROLES_PAGINATION_NOT_FOUND" xml:space="preserve">
+    <value>لا توجد أدوار.</value>
+  </data>
+  <data name="EXIST_ROLE" xml:space="preserve">
+    <value>يوجد دور بالاسم نفسه. يرجى تفعيله أو اختيار اسم مختلف.</value>
+  </data>
+  <data name="USER_ROLE_SAVE_SUCCESS" xml:space="preserve">
+    <value>تم حفظ الدور بنجاح.</value>
+  </data>
+  <data name="USER_ROLE_UPDATE_SUCCESS" xml:space="preserve">
+    <value>تم تحديث الدور بنجاح.</value>
+  </data>
+  <data name="NOT_EXIST_ROLE" xml:space="preserve">
+    <value>لا يوجد دور بهذا الاسم.</value>
+  </data>
+  <data name="DELETE_ROLE_SUCCESS" xml:space="preserve">
+    <value>تم حذف الدور بنجاح.</value>
+  </data>
+  <data name="GET_APP_USER_ROLE_SUCCESS" xml:space="preserve">
+    <value>تم تحميل بيانات الدور بنجاح.</value>
+  </data>
+  <data name="GET_APP_USER_ROLE_FAILED" xml:space="preserve">
+    <value>فشل تحميل بيانات الدور.</value>
+  </data>
+  <data name="NO_USER_MENU_FORM_INITIAL_DATA" xml:space="preserve">
+    <value>لا توجد بيانات أولية لنموذج القائمة. يمكن المتابعة.</value>
+  </data>
+  <data name="SUCCESS_LOAD_USER_MENU_FORM_INITIAL_DATA" xml:space="preserve">
+    <value>تم تحميل البيانات الأولية لنموذج القائمة بنجاح.</value>
+  </data>
+  <data name="EXIST_USER_MENU_WITH_SAME_NAME" xml:space="preserve">
+    <value>توجد قائمة بالاسم نفسه. يرجى تفعيلها أو اختيار اسم مختلف.</value>
+  </data>
+  <data name="EXIST_USER_MENU" xml:space="preserve">
+    <value>القائمة موجودة مسبقًا. يرجى تفعيلها أو اختيار قائمة مختلفة.</value>
+  </data>
+  <data name="USER_MENU_SAVE_SUCCESS" xml:space="preserve">
+    <value>تم إنشاء القائمة بنجاح.</value>
+  </data>
+  <data name="USER_MENU_UPDATE_SUCCESS" xml:space="preserve">
+    <value>تم تحديث القائمة بنجاح.</value>
+  </data>
+  <data name="NOT_EXIST_USER_MENU" xml:space="preserve">
+    <value>القائمة غير موجودة.</value>
+  </data>
+  <data name="MENU_TYPE_REQUIRED" xml:space="preserve">
+    <value>يرجى اختيار نوع واحد فقط للقائمة: رأس، أو وحدة، أو وحدة فرعية، أو مكوّن.</value>
+  </data>
+  <data name="MENU_HEADER_HAS_PARENT" xml:space="preserve">
+    <value>قائمة الرأس قسم رئيسي في المستوى الأعلى ولا يمكن أن تكون لها قائمة أم.</value>
+  </data>
+  <data name="MENU_PARENT_REQUIRED" xml:space="preserve">
+    <value>يرجى اختيار القائمة الأم.</value>
+  </data>
+  <data name="MENU_PARENT_NOT_FOUND" xml:space="preserve">
+    <value>القائمة الأم المختارة غير موجودة.</value>
+  </data>
+  <data name="MENU_MODULE_PARENT_INVALID" xml:space="preserve">
+    <value>يجب وضع قائمة الوحدة تحت قائمة رأس.</value>
+  </data>
+  <data name="MENU_CHILD_PARENT_INVALID" xml:space="preserve">
+    <value>يجب وضع الوحدة الفرعية أو المكوّن تحت وحدة أو وحدة فرعية.</value>
+  </data>
+  <data name="MENU_COMPONENT_ROUTE_REQUIRED" xml:space="preserve">
+    <value>قائمة المكوّن تحتاج إلى رابط مسار.</value>
+  </data>
+  <data name="MENU_COMPONENT_HAS_CHILDREN" xml:space="preserve">
+    <value>لهذه القائمة قوائم فرعية، لذا لا يمكن تحويلها إلى مكوّن.</value>
+  </data>
+  <data name="MENU_PARENT_CYCLE" xml:space="preserve">
+    <value>لا يمكن وضع القائمة تحت نفسها أو تحت إحدى قوائمها الفرعية.</value>
+  </data>
+  <data name="MENU_HAS_ACTIVE_CHILDREN" xml:space="preserve">
+    <value>لهذه القائمة قوائم فرعية نشطة. يرجى نقلها أو حذفها أولًا.</value>
+  </data>
+  <data name="DELETE_USER_MENU_SUCCESS" xml:space="preserve">
+    <value>تم حذف القائمة بنجاح.</value>
+  </data>
+  <data name="INVALID_USERNAME_MSG" xml:space="preserve">
+    <value>طلب غير صالح: يجب ألا يكون اسم المستخدم فارغًا.</value>
+  </data>
+  <data name="DELETE_APP_USER_MENU_SUCCESS" xml:space="preserve">
+    <value>تم حذف القائمة بنجاح.</value>
+  </data>
+  <data name="EXIST_BUT_DEACTIVATED_APP_USER_MENU" xml:space="preserve">
+    <value>القائمة غير نشطة مسبقًا.</value>
+  </data>
+  <data name="NOT_EXIST_APP_USER_MENU" xml:space="preserve">
+    <value>لا توجد قائمة بهذا الاسم.</value>
+  </data>
+  <data name="DELETE_APP_USER_MENU_BUT_EXIST_ROLE_MENU" xml:space="preserve">
+    <value>هذه القائمة مستخدمة في دور.</value>
+  </data>
+  <data name="DELETE_APP_USER_MENU_INACTIVATED_SUCCESS" xml:space="preserve">
+    <value>تم إلغاء تفعيل القائمة بنجاح.</value>
+  </data>
+  <data name="DELETE_APP_USER_MENU_REMOVED_SUCCESS" xml:space="preserve">
+    <value>تم حذف القائمة بنجاح.</value>
+  </data>
+  <data name="NO_ACTIVE_MENU_BY_ROLE_DATA" xml:space="preserve">
+    <value>لا توجد قوائم نشطة للدور المختار.</value>
+  </data>
+  <data name="SUCCESS_ACTIVE_MENU_BY_ROLE_DATA" xml:space="preserve">
+    <value>تم تحميل بيانات القوائم بنجاح.</value>
+  </data>
+  <data name="USER_ROLE_MENU_CREATE_UPDATE_SUCCESS" xml:space="preserve">
+    <value>تم حفظ صلاحيات قوائم الدور بنجاح.</value>
+  </data>
+  <data name="USER_ROLE_MENU_CREATE_UPDATE_FAILED" xml:space="preserve">
+    <value>فشل حفظ صلاحيات قوائم الدور.</value>
+  </data>
+  <data name="EMAIL_LOCK_NOTICE_SUBJECT" xml:space="preserve">
+    <value>تم قفل الحساب مؤقتًا</value>
+  </data>
+  <data name="EMAIL_LOCK_NOTICE_TITLE" xml:space="preserve">
+    <value>إدارة المستخدمين</value>
+  </data>
+  <data name="EMAIL_LOCK_NOTICE_DESCRIPTION" xml:space="preserve">
+    <value>يرجى التحقق من اسم المستخدم وكلمة المرور، والانتظار حتى انتهاء المدة المذكورة قبل تسجيل الدخول مرة أخرى.</value>
+  </data>
+  <data name="EMAIL_WELCOME_SUBJECT" xml:space="preserve">
+    <value>مرحبًا بك في SBERP — بيانات الدخول</value>
+  </data>
+  <data name="NOTIF_WELCOME_TITLE" xml:space="preserve">
+    <value>مرحبًا بك في SBERP</value>
+  </data>
+  <data name="NOTIF_WELCOME_MESSAGE" xml:space="preserve">
+    <value>حسابك ({0}) جاهز. تم إرسال كلمة المرور المؤقتة إلى بريدك الإلكتروني الرسمي.</value>
+  </data>
+  <data name="NOTIF_NEW_LOGIN_TITLE" xml:space="preserve">
+    <value>تم إنشاء حساب دخول لموظف جديد</value>
+  </data>
+  <data name="NOTIF_NEW_LOGIN_MESSAGE" xml:space="preserve">
+    <value>تمت تهيئة {0} ({1})؛ وتم إنشاء حساب الدخول '{2}'.</value>
+  </data>
+  <data name="NOTIF_NEW_LOGIN_NO_EMAIL_MESSAGE" xml:space="preserve">
+    <value>تمت تهيئة {0} ({1})؛ وتم إنشاء حساب الدخول '{2}' — لا يوجد بريد إلكتروني مسجل، يرجى مشاركة بيانات الدخول يدويًا.</value>
+  </data>
+  <data name="NOTIF_LEAVER_DISABLED_TITLE" xml:space="preserve">
+    <value>تم إيقاف حساب دخول موظف منتهية خدمته</value>
+  </data>
+  <data name="NOTIF_LEAVER_DISABLED_MESSAGE" xml:space="preserve">
+    <value>تم إيقاف حساب الدخول '{0}' للموظف {1} (إنهاء الخدمة {2}).</value>
+  </data>
+  <data name="NOTIF_LEAVER_SCHEDULED_TITLE" xml:space="preserve">
+    <value>جدولة إيقاف حساب دخول موظف منتهية خدمته</value>
+  </data>
+  <data name="NOTIF_LEAVER_SCHEDULED_MESSAGE" xml:space="preserve">
+    <value>سيتم إيقاف حساب الدخول '{0}' للموظف {1} بتاريخ {2:dd/MM/yyyy HH:mm} ({3}) — إنهاء الخدمة {4}.</value>
+  </data>
+  <data name="NOTIF_ACCESS_END_TITLE" xml:space="preserve">
+    <value>تاريخ انتهاء صلاحية الدخول</value>
+  </data>
+  <data name="NOTIF_ACCESS_END_MESSAGE" xml:space="preserve">
+    <value>تنتهي صلاحية الدخول إلى SBERP بعد آخر يوم عمل ({0:dd/MM/yyyy}).</value>
+  </data>
+</root>

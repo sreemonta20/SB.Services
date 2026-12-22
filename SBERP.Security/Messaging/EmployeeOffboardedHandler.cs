@@ -4,6 +4,7 @@ using SBERP.Security.Helper;
 using SBERP.Security.Models.Base;
 using SBERP.Security.Persistence;
 using SBERP.Security.Service;
+using SBERP.Shared.Localization;
 
 namespace SBERP.Security.Messaging
 {
@@ -16,8 +17,11 @@ namespace SBERP.Security.Messaging
         /// <summary>Disable the login of a due schedule row and mark it processed. Caller saves.</summary>
         Task DisableAsync(LoginDeactivation row);
 
-        /// <summary>Queue a bell notification for every active Admin. Caller saves.</summary>
-        Task NotifyAdminsAsync(string title, string message, DateTime now);
+        /// <summary>
+        /// Queue a bell notification for every active Admin, in each admin's own language: the title and
+        /// message are resx keys (<see cref="NotificationText"/>), <paramref name="args"/> fill the message. Caller saves.
+        /// </summary>
+        Task NotifyAdminsAsync(string titleKey, string messageKey, object?[] args, DateTime now);
     }
 
     public sealed class LoginDeactivationService : ILoginDeactivationService
@@ -68,8 +72,8 @@ namespace SBERP.Security.Messaging
                 user.UpdatedBy = _provisioning.SystemActorProfileId.ToString().ToUpperInvariant();
                 user.UpdatedDate = now;
                 row.Outcome = "Disabled";
-                await NotifyAdminsAsync("Leaver login disabled",
-                    $"Login '{row.UserName}' for {row.EmployeeCode} was disabled (separation {row.SeparationCode}).", now);
+                await NotifyAdminsAsync(NotificationText.LeaverDisabledTitle, NotificationText.LeaverDisabledMessage,
+                    new object?[] { row.UserName, row.EmployeeCode, row.SeparationCode }, now);
             }
 
             row.ProcessedDate = now;
@@ -78,17 +82,22 @@ namespace SBERP.Security.Messaging
                 row.EmployeeCode, row.UserName, row.SeparationCode, row.Outcome);
         }
 
-        public async Task NotifyAdminsAsync(string title, string message, DateTime now)
+        public async Task NotifyAdminsAsync(string titleKey, string messageKey, object?[] args, DateTime now)
         {
-            var adminIds = await _ctx.AppUserProfiles!.AsNoTracking()
+            var admins = await _ctx.AppUserProfiles!.AsNoTracking()
                 .Where(p => p.AppUserRoleId == AdminRoleId && p.IsActive == true)
-                .Select(p => p.Id).ToListAsync();
-            foreach (var id in adminIds)
+                .Select(p => new { p.Id, p.PreferredLanguage }).ToListAsync();
+            foreach (var admin in admins)
+            {
+                var language = SberpLanguage.Normalize(admin.PreferredLanguage);
                 await _ctx.Notifications!.AddAsync(new Notification
                 {
-                    Id = Guid.NewGuid(), RecipientProfileId = id, Type = "Offboarding", Title = title,
-                    Message = message, RouteLink = "/business/security/appuserprofile", CreatedDate = now
+                    Id = Guid.NewGuid(), RecipientProfileId = admin.Id, Type = "Offboarding",
+                    Title = SecurityText.Get(titleKey, language),
+                    Message = SecurityText.Get(messageKey, language, args),
+                    RouteLink = "/business/security/appuserprofile", CreatedDate = now
                 });
+            }
         }
     }
 
@@ -170,17 +179,21 @@ namespace SBERP.Security.Messaging
             }
             else
             {
-                await _deactivation.NotifyAdminsAsync("Leaver login scheduled for deactivation",
-                    $"Login '{login.UserName}' for {evt.EmployeeCode} will be disabled on " +
-                    $"{ToLocal(deactivateOn):dd MMM yyyy HH:mm} ({_cfg.TimeZoneId}) — separation {evt.SeparationCode}.", now);
+                await _deactivation.NotifyAdminsAsync(NotificationText.LeaverScheduledTitle, NotificationText.LeaverScheduledMessage,
+                    new object?[] { login.UserName, evt.EmployeeCode, ToLocal(deactivateOn), _cfg.TimeZoneId, evt.SeparationCode }, now);
                 if (login.ProfileId != null)
+                {
+                    // the leaver's own language
+                    var language = SberpLanguage.Normalize(await _ctx.AppUserProfiles!.AsNoTracking()
+                        .Where(p => p.Id == login.ProfileId.Value).Select(p => p.PreferredLanguage).FirstOrDefaultAsync());
                     await _ctx.Notifications!.AddAsync(new Notification
                     {
                         Id = Guid.NewGuid(), RecipientProfileId = login.ProfileId.Value, Type = "Offboarding",
-                        Title = "Your access end date",
-                        Message = $"Your SBERP access ends after your last working day ({evt.LastWorkingDate:dd MMM yyyy}).",
+                        Title = SecurityText.Get(NotificationText.AccessEndTitle, language),
+                        Message = SecurityText.Get(NotificationText.AccessEndMessage, language, evt.LastWorkingDate),
                         CreatedDate = now
                     });
+                }
                 _logger.LogInformation("Login {UserName} for {EmployeeCode} scheduled for deactivation at {DeactivateOn:u}.",
                     login.UserName, evt.EmployeeCode, deactivateOn);
             }

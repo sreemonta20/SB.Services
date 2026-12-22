@@ -8,6 +8,7 @@
         public Guid RoleId { get; set; }
 
         public string MenuName { get; set; }
+        public string? MenuNameAr { get; set; }
 
         // READ-ONLY METADATA (coming from AppUserMenus)
         public bool IsHeader { get; set; }

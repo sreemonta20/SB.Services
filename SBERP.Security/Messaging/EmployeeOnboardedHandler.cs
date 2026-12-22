@@ -1,6 +1,9 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
+using SBERP.Security.Helper;
 using SBERP.Security.Models.Base;
+using SBERP.Shared.Localization;
+using System.Globalization;
 using SBERP.Security.Persistence;
 using System.Net;
 using System.Security.Cryptography;
@@ -67,6 +70,8 @@ namespace SBERP.Security.Messaging
             var fullName = string.IsNullOrWhiteSpace(evt.FullName) ? evt.EmployeeCode : evt.FullName!.Trim();
             var userName = await UniqueUserNameAsync(evt.EmployeeCode, evt.EmployeeId);
             var tempPassword = TemporaryPassword();
+            // the new user's language: the event's (company default), else English
+            var language = SberpLanguage.Normalize(evt.PreferredLanguage);
             var salt = BCryptNet.GenerateSalt(13);
 
             var profile = new AppUserProfile
@@ -75,7 +80,10 @@ namespace SBERP.Security.Messaging
                 FullName = fullName,
                 Email = evt.OfficialEmail,
                 AppUserRoleId = _cfg.DefaultRoleId,
+                FullNameAr = Truncate(ArabicInput.Clean(evt.FullNameAr), 200),
                 JobTitle = string.IsNullOrWhiteSpace(evt.DesignationName) ? null : evt.DesignationName.Trim(),
+                JobTitleAr = Truncate(ArabicInput.Clean(evt.DesignationNameAr), 100),
+                PreferredLanguage = language,
                 EmployeeId = evt.EmployeeId,
                 CreatedBy = actor, CreatedDate = now, IsActive = true
             };
@@ -97,22 +105,26 @@ namespace SBERP.Security.Messaging
                 await _ctx.Notifications!.AddAsync(new Notification
                 {
                     Id = Guid.NewGuid(), RecipientProfileId = profile.Id, Type = "Onboarding",
-                    Title = "Welcome to SBERP",
-                    Message = $"Your account ({userName}) is ready. Your temporary password was sent to your official e-mail.",
+                    Title = SecurityText.Get(NotificationText.WelcomeTitle, language),
+                    Message = SecurityText.Get(NotificationText.WelcomeMessage, language, userName),
                     CreatedDate = now
                 });
 
-                var adminIds = await _ctx.AppUserProfiles!.AsNoTracking()
+                // each administrator gets the text in their own language (and the Arabic name when it is Arabic)
+                var admins = await _ctx.AppUserProfiles!.AsNoTracking()
                     .Where(p => p.AppUserRoleId == AdminRoleId && p.IsActive == true)
-                    .Select(p => p.Id).ToListAsync();
-                foreach (var adminId in adminIds)
+                    .Select(p => new { p.Id, p.PreferredLanguage }).ToListAsync();
+                var adminMessageKey = string.IsNullOrWhiteSpace(evt.OfficialEmail)
+                    ? NotificationText.NewLoginNoEmailMessage : NotificationText.NewLoginMessage;
+                foreach (var admin in admins)
                 {
+                    var adminLanguage = SberpLanguage.Normalize(admin.PreferredLanguage);
                     await _ctx.Notifications!.AddAsync(new Notification
                     {
-                        Id = Guid.NewGuid(), RecipientProfileId = adminId, Type = "Onboarding",
-                        Title = "New employee login created",
-                        Message = $"{fullName} ({evt.EmployeeCode}) was onboarded; login '{userName}' created"
-                                + (string.IsNullOrWhiteSpace(evt.OfficialEmail) ? " — no e-mail on file, share credentials manually." : "."),
+                        Id = Guid.NewGuid(), RecipientProfileId = admin.Id, Type = "Onboarding",
+                        Title = SecurityText.Get(NotificationText.NewLoginTitle, adminLanguage),
+                        Message = SecurityText.Get(adminMessageKey, adminLanguage,
+                            SberpLanguage.Pick(fullName, profile.FullNameAr, adminLanguage), evt.EmployeeCode, userName),
                         RouteLink = "/business/security/appuserprofile",
                         CreatedDate = now
                     });
@@ -123,8 +135,10 @@ namespace SBERP.Security.Messaging
                     await _ctx.EmailOutbox!.AddAsync(new EmailOutbox
                     {
                         Id = Guid.NewGuid(), ToAddress = evt.OfficialEmail, ToName = fullName,
-                        Subject = "Welcome to SBERP — your login details", Category = "WelcomeEmail",
-                        Body = WelcomeBody(fullName, evt.EmployeeCode, userName, tempPassword, evt.DateOfJoining),
+                        Subject = SecurityText.Get(NotificationText.WelcomeEmailSubject, language), Category = "WelcomeEmail",
+                        Body = language == SberpLanguage.Arabic
+                            ? WelcomeBodyArabic(SberpLanguage.Pick(fullName, profile.FullNameAr, language), evt.EmployeeCode, userName, tempPassword, evt.DateOfJoining)
+                            : WelcomeBody(fullName, evt.EmployeeCode, userName, tempPassword, evt.DateOfJoining),
                         CreatedDate = now
                     });
                 }
@@ -181,6 +195,29 @@ namespace SBERP.Security.Messaging
                 (chars[i], chars[j]) = (chars[j], chars[i]);
             }
             return new string(chars.ToArray());
+        }
+
+        private static string? Truncate(string? value, int max) => value == null || value.Length <= max ? value : value[..max];
+
+        /// <summary>Arabic (right-to-left) welcome e-mail; codes, user name, password and link stay left-to-right.</summary>
+        private string WelcomeBodyArabic(string? fullName, string? employeeCode, string userName, string tempPassword, DateTime? joining)
+        {
+            string H(string? s) => WebUtility.HtmlEncode(s ?? string.Empty);
+            // Western digits and a culture-independent date (no Hijri calendar)
+            var joinLine = joining.HasValue
+                ? $"<p>تاريخ الالتحاق بالعمل: <b dir=\"ltr\">{joining.Value.ToString("dd/MM/yyyy", CultureInfo.InvariantCulture)}</b>.</p>"
+                : string.Empty;
+            return $@"<div dir=""rtl"" lang=""ar"" style=""direction:rtl;text-align:right;font-family:Tahoma,Arial,sans-serif;font-size:14px;color:#333"">
+<p>مرحبًا {H(fullName)}،</p>
+<p>أهلًا بك! تم إنشاء ملفك الوظيفي <b dir=""ltr"">{H(employeeCode)}</b> وحساب الدخول إلى SBERP جاهز.</p>
+{joinLine}
+<table style=""border-collapse:collapse;margin:12px 0"">
+  <tr><td style=""padding:4px 0 4px 12px"">صفحة تسجيل الدخول</td><td dir=""ltr""><a href=""{H(_cfg.LoginUrl)}"">{H(_cfg.LoginUrl)}</a></td></tr>
+  <tr><td style=""padding:4px 0 4px 12px"">اسم المستخدم</td><td dir=""ltr""><b>{H(userName)}</b></td></tr>
+  <tr><td style=""padding:4px 0 4px 12px"">كلمة المرور المؤقتة</td><td dir=""ltr""><b>{H(tempPassword)}</b></td></tr>
+</table>
+<p>يرجى الحفاظ على سرية كلمة المرور. ولتعيين كلمة مرور جديدة يمكن التواصل مع مسؤول نظام SBERP (الأمان &larr; الملف الشخصي للمستخدم). إذا لم تكن تتوقع هذه الرسالة، فيرجى التواصل مع إدارة الموارد البشرية.</p>
+<p>— الموارد البشرية في SBERP</p></div>";
         }
 
         private string WelcomeBody(string? fullName, string? employeeCode, string userName, string tempPassword, DateTime? joining)

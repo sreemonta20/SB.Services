@@ -253,6 +253,30 @@ namespace SBERP.Security.Controllers.v1
             _securityLogService.LogInfo(string.Format(ConstantSupplier.DEL_APP_USER_PROFILE_RES_MSG, LogSafe.Serialize(response, Formatting.Indented)));
             return response;
         }
+        // PUT api/v1/User/updatePreferredLanguage   body: { "Language": "ar" }
+        /// <summary>
+        /// Saves the caller's interface language ("en" or "ar") on their own profile. The profile comes from
+        /// the access token (pid claim), never from the body; the language is returned at the next login.
+        /// </summary>
+        [HttpPut]
+        [Route(ConstantSupplier.PUT_UPDATE_PREFERRED_LANGUAGE_ROUTE_NAME)]
+        [AuthenticatedOnly] // any signed-in user, for their own profile only
+        public async Task<IActionResult> UpdatePreferredLanguageAsync([FromBody] PreferredLanguageRequest? request)
+        {
+            if (!Guid.TryParse(User.FindFirst(SberpClaims.ProfileId)?.Value, out Guid profileId))
+                return StatusCode(StatusCodes.Status401Unauthorized, SecurityText.Response(false, nameof(ConstantSupplier.APP_USER_PROFILE_MENU_INVALID_TOKEN_MSG),
+                    Enum.EnumResponseType.Error, StatusCodes.Status401Unauthorized));
+            try
+            {
+                DataResponse response = await _userService.UpdatePreferredLanguageAsync(profileId, request?.Language);
+                return StatusCode(response.ResponseCode, response);
+            }
+            catch (Exception Ex)
+            {
+                _securityLogService.LogError($"UpdatePreferredLanguage Exception: {Ex.Message}");
+                return StatusCode(StatusCodes.Status500InternalServerError, new DataResponse { Success = false, Message = ConstantSupplier.GLOBAL_ERR_UNEXPECTED_MSG, MessageType = Enum.EnumResponseType.Error, ResponseCode = (int)HttpStatusCode.InternalServerError, Result = null });
+            }
+        }
         #endregion
 
         #region AppUserProfile photo http methods

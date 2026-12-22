@@ -1,4 +1,6 @@
 ﻿using Newtonsoft.Json;
+using SBERP.Security.Helper;
+using SBERP.Shared.Localization;
 using SBERP.Security.Models.Response;
 using System.Net;
 
@@ -24,14 +26,9 @@ namespace SBERP.Security.Middlewares
                 context.Response.ContentType = "application/json";
                 context.Response.StatusCode = (int)HttpStatusCode.MethodNotAllowed;
 
-                var response = new DataResponse
-                {
-                    Success = false,
-                    Message = "The requested HTTP method is not allowed.",
-                    MessageType = SBERP.Security.Enum.EnumResponseType.Error,
-                    ResponseCode = (int)HttpStatusCode.MethodNotAllowed,
-                    Result = null
-                };
+                var response = SecurityText.Response(false, nameof(ConstantSupplier.HTTP_METHOD_NOT_ALLOWED_MSG),
+                    SBERP.Security.Enum.EnumResponseType.Error, (int)HttpStatusCode.MethodNotAllowed);
+                SecurityText.Localize(response, SberpLanguage.For(context));
 
                 await context.Response.WriteAsync(JsonConvert.SerializeObject(response));
                 return;

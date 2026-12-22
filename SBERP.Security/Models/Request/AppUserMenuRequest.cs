@@ -5,6 +5,8 @@
         public string? ActionName { get; set; }
         public string? Id { get; set; }
         public string? Name { get; set; }
+        /// <summary>Optional Arabic label (max 100). Null keeps the stored value; "" clears it.</summary>
+        public string? NameAr { get; set; }
         public bool? IsHeader { get; set; }
         public bool? IsModule { get; set; }
         public bool? IsSubModule { get; set; }

@@ -1,0 +1,481 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <!-- English (default). Key = MessageCode (the ConstantSupplier constant name). Keep Messages.ar.resx in step. -->
+  <data name="GLOBAL_ERR_AUTH_FAILED_NO_PERMISSION_MSG" xml:space="preserve">
+    <value>Authentication failed or user does not have permission to access this resource.</value>
+  </data>
+  <data name="GLOBAL_ERR_INVALID_INPUT_STATE_MSG" xml:space="preserve">
+    <value>The request could not be processed due to invalid input or state.</value>
+  </data>
+  <data name="GLOBAL_ERR_INVALID_OPERATION_MSG" xml:space="preserve">
+    <value>The requested operation is invalid or cannot be performed.</value>
+  </data>
+  <data name="GLOBAL_ERR_RESOURCE_NOT_FOUND_MSG" xml:space="preserve">
+    <value>The requested resource was not found.</value>
+  </data>
+  <data name="GLOBAL_ERR_UNEXPECTED_MSG" xml:space="preserve">
+    <value>An unexpected error occurred. Please try again later.</value>
+  </data>
+  <data name="REQUIRED_PARAMETER_NOT_EMPTY" xml:space="preserve">
+    <value>Required Parameters Should Not Empty Or Null</value>
+  </data>
+  <data name="REQ_OR_DATA_NULL" xml:space="preserve">
+    <value>Request is found null or data not found</value>
+  </data>
+  <data name="INVALID_CLIENT_REQUEST" xml:space="preserve">
+    <value>Invalid client request</value>
+  </data>
+  <data name="SESSION_EXPIRATION_MSG" xml:space="preserve">
+    <value>Session expired!. Please login again.</value>
+  </data>
+  <data name="FAILED_MSG" xml:space="preserve">
+    <value>Failed</value>
+  </data>
+  <data name="SUCCESS_MSG" xml:space="preserve">
+    <value>Success</value>
+  </data>
+  <data name="HTTP_METHOD_NOT_ALLOWED_MSG" xml:space="preserve">
+    <value>The requested HTTP method is not allowed.</value>
+  </data>
+  <data name="LOGIN_API_EXCEPTION_MSG" xml:space="preserve">
+    <value>An error occurred while processing your request.</value>
+  </data>
+  <data name="APP_USER_PROFILE_MENU_API_EXCEPTION_MSG" xml:space="preserve">
+    <value>An error occurred while processing your request.</value>
+  </data>
+  <data name="REFRESH_TOKEN_API_EXCEPTION_MSG" xml:space="preserve">
+    <value>An error occurred while refreshing the token.</value>
+  </data>
+  <data name="REVOKE_API_EXCEPTION_MSG" xml:space="preserve">
+    <value>Error while revoking the token</value>
+  </data>
+  <data name="AUTH_FAILED_MSG" xml:space="preserve">
+    <value>Login failed. Please try again later</value>
+  </data>
+  <data name="AUTH_INVALID_CREDENTIAL_MSG" xml:space="preserve">
+    <value>Invalid username or password.</value>
+  </data>
+  <data name="AUTH_SUCCESS_MSG" xml:space="preserve">
+    <value>Login success!</value>
+  </data>
+  <data name="AUTH_FAILED_ATTEMPT_MSG" xml:space="preserve">
+    <value>Your account was blocked for a {0} minutes, please try again later.</value>
+  </data>
+  <data name="INVALID_USER_MSG" xml:space="preserve">
+    <value>User might be invalid or inactive. Please contact with administrator.</value>
+  </data>
+  <data name="AUTH_USER_PROFILE_NOT_FOUND_MSG" xml:space="preserve">
+    <value>User profile not found. Please contact with administrator.</value>
+  </data>
+  <data name="AUTH_FAILED_RETRIEVE_MENU_MSG" xml:space="preserve">
+    <value>Failed to retrieve user menu. Please contact with administrator.</value>
+  </data>
+  <data name="AUTH_FAILED_GENRATE_JWT_MSG" xml:space="preserve">
+    <value>Failed to generate access token.</value>
+  </data>
+  <data name="AUTH_EXCEPTION_MSG" xml:space="preserve">
+    <value>An error occurred during authentication. Please try again later.</value>
+  </data>
+  <data name="APP_USER_PROFILE_MENU_SUCCESS_MSG" xml:space="preserve">
+    <value>User profile and menu have been retrieved successfully!</value>
+  </data>
+  <data name="APP_USER_PROFILE_MENU_SERVICE_EXCEPTION_MSG" xml:space="preserve">
+    <value>An error occurred during the retrieval of user profile and menu. Please try again later.</value>
+  </data>
+  <data name="APP_USER_PROFILE_MENU_INVALID_TOKEN_MSG" xml:space="preserve">
+    <value>Invalid user token.</value>
+  </data>
+  <data name="REFRESHTOKEN_FAILED" xml:space="preserve">
+    <value>Refreshing token failed. Please try again later</value>
+  </data>
+  <data name="REFRESHTOKEN_INVALID_CREDENTIAL" xml:space="preserve">
+    <value>Invalid refresh token credential</value>
+  </data>
+  <data name="REFRESHTOKEN_SUCCESS" xml:space="preserve">
+    <value>Token refreshed successfully.</value>
+  </data>
+  <data name="NULL_TOKEN" xml:space="preserve">
+    <value>Token is null</value>
+  </data>
+  <data name="REFRESHTOKEN_INVALID_EXPIRED_MSG" xml:space="preserve">
+    <value>Invalid or expired refresh token.</value>
+  </data>
+  <data name="REFRESHTOKEN_EXCEPTION_MSG" xml:space="preserve">
+    <value>An error occurred during authentication. Please try again later.</value>
+  </data>
+  <data name="REVOKE_USER_FAILED" xml:space="preserve">
+    <value>Revoking user failed. Please try again later</value>
+  </data>
+  <data name="REVOKE_USER_SUCCESS" xml:space="preserve">
+    <value>Revoking user success!</value>
+  </data>
+  <data name="REVOKE_USER_NOT_FOUND_MSG" xml:space="preserve">
+    <value>User not found or already deactivated.</value>
+  </data>
+  <data name="REVOKE_SUCCESSFUL_MSG" xml:space="preserve">
+    <value>User logged out successfully. Refresh token revoked.</value>
+  </data>
+  <data name="REVOKE_EXCEPTION_MSG" xml:space="preserve">
+    <value>An error occurred while revoking the token.</value>
+  </data>
+  <data name="REFRESHTOKEN_REQUIRED_MSG" xml:space="preserve">
+    <value>Refresh token is required.</value>
+  </data>
+  <data name="AUTH_ACCOUNT_LOCKED_MSG" xml:space="preserve">
+    <value>Too many failed login attempts. Your account is locked for {0} minute(s); please try again later.</value>
+  </data>
+  <data name="REFRESHTOKEN_ACCESS_TOKEN_MISMATCH_MSG" xml:space="preserve">
+    <value>The access token does not belong to this session.</value>
+  </data>
+  <data name="REFRESHTOKEN_REUSE_DETECTED_MSG" xml:space="preserve">
+    <value>This session was signed out for your security. Please log in again.</value>
+  </data>
+  <data name="REFRESHTOKEN_SESSION_ENDED_MSG" xml:space="preserve">
+    <value>Your session has ended. Please log in again.</value>
+  </data>
+  <data name="REVOKE_TOKEN_NOT_FOUND_MSG" xml:space="preserve">
+    <value>Session not found or already signed out.</value>
+  </data>
+  <data name="APP_USER_PROFILE_PHOTO_UPLOAD_SUCCESS" xml:space="preserve">
+    <value>Profile photo uploaded successfully.</value>
+  </data>
+  <data name="APP_USER_PROFILE_PHOTO_REMOVE_SUCCESS" xml:space="preserve">
+    <value>Profile photo removed.</value>
+  </data>
+  <data name="APP_USER_PROFILE_PHOTO_INVALID_ID" xml:space="preserve">
+    <value>A valid user profile id is required.</value>
+  </data>
+  <data name="APP_USER_PROFILE_PHOTO_FILE_REQUIRED" xml:space="preserve">
+    <value>Please choose a JPG or PNG photo to upload.</value>
+  </data>
+  <data name="PHOTO_FILE_EMPTY_MSG" xml:space="preserve">
+    <value>The photo file is empty.</value>
+  </data>
+  <data name="PHOTO_FILE_TOO_LARGE_MSG" xml:space="preserve">
+    <value>The photo is larger than {0} KB.</value>
+  </data>
+  <data name="PHOTO_FILE_INVALID_TYPE_MSG" xml:space="preserve">
+    <value>Only JPG and PNG images are allowed.</value>
+  </data>
+  <data name="GET_ALL_USER_PROFILE_PAGING_SEARCH_RESULT_SUCCESS_MSG" xml:space="preserve">
+    <value>User profile list retrieved successfully.</value>
+  </data>
+  <data name="GET_ALL_USER_PROFILE_PAGING_SEARCH_RESULT_FAILED_MSG" xml:space="preserve">
+    <value>Retrieving user profile list failed.</value>
+  </data>
+  <data name="GET_ALL_USER_PROFILE_PAGING_SEARCH_RESULT_EMPTY_MSG" xml:space="preserve">
+    <value>Retrieving user profile list is found empty.</value>
+  </data>
+  <data name="PREFERRED_LANGUAGE_UPDATED_MSG" xml:space="preserve">
+    <value>Your language preference has been saved.</value>
+  </data>
+  <data name="PREFERRED_LANGUAGE_INVALID_MSG" xml:space="preserve">
+    <value>Language must be 'en' (English) or 'ar' (Arabic).</value>
+  </data>
+  <data name="ARABIC_TEXT_TOO_LONG_MSG" xml:space="preserve">
+    <value>The Arabic text is too long (maximum {0} characters).</value>
+  </data>
+  <data name="ARABIC_TEXT_INVALID_MSG" xml:space="preserve">
+    <value>The Arabic text contains characters that are not allowed.</value>
+  </data>
+  <data name="GET_APP_USER_PROFILE_LIST_SUCCESS" xml:space="preserve">
+    <value>Fetching user list successful</value>
+  </data>
+  <data name="GET_APP_USER_PROFILE_LIST_FAILED" xml:space="preserve">
+    <value>Fetching user list failed.</value>
+  </data>
+  <data name="GET_APP_USER_PROFILE_SUCCESS" xml:space="preserve">
+    <value>Fetching user details successful</value>
+  </data>
+  <data name="GET_APP_USER_PROFILE_FAILED" xml:space="preserve">
+    <value>Fetching user details failed.</value>
+  </data>
+  <data name="EXIST_APP_USER_PROFILE" xml:space="preserve">
+    <value>User profile is already exist. Try unique one or activate/update it.</value>
+  </data>
+  <data name="CREATE_APP_USER_PROFILE_PWD_NOT_MATCHED" xml:space="preserve">
+    <value>Passwords do not match.</value>
+  </data>
+  <data name="CREATE_APP_USER_PROFILE_NOT_FOUND" xml:space="preserve">
+    <value>Deletion failed! User profile not found. Please try again later</value>
+  </data>
+  <data name="CREATE_APP_USER_PROFILE_SAVE_SUCCESS" xml:space="preserve">
+    <value>User profile and credentials created successfully.</value>
+  </data>
+  <data name="CREATE_APP_USER_PROFILE_SAVE_FAILED" xml:space="preserve">
+    <value>Creating user profile failed. Please try again later</value>
+  </data>
+  <data name="UPDATE_APP_USER_PROFILE_SUCCESS" xml:space="preserve">
+    <value>User profile and credentials updated successfully.</value>
+  </data>
+  <data name="UPDATE_APP_USER_PROFILE_FAILED" xml:space="preserve">
+    <value>Updating user profile failed. Please try again later</value>
+  </data>
+  <data name="CREATE_UPDATE_APP_USER_PROFILE_FAILED" xml:space="preserve">
+    <value>Creating/updating user profile failed. Please try again later</value>
+  </data>
+  <data name="DELETE_APP_USER_PROFILE_SUCCESS" xml:space="preserve">
+    <value>Profile and associated user deleted successfully</value>
+  </data>
+  <data name="DELETE_APP_USER_PROFILE_FAILED" xml:space="preserve">
+    <value>Deletion profile of user failed!. Please try again later</value>
+  </data>
+  <data name="EXIST_APP_USER" xml:space="preserve">
+    <value>User is already exist. Try unique username or activate/update it.</value>
+  </data>
+  <data name="CREATE_APP_USER_SAVE_SUCCESS" xml:space="preserve">
+    <value>Creating user success!</value>
+  </data>
+  <data name="CREATE_APP_USER_SAVE_FAILED" xml:space="preserve">
+    <value>Creating user failed. Please try again later</value>
+  </data>
+  <data name="UPDATE_APP_USER_SUCCESS" xml:space="preserve">
+    <value>Updating user success!</value>
+  </data>
+  <data name="UPDATE_APP_USER_FAILED" xml:space="preserve">
+    <value>Updating user failed. Please try again later</value>
+  </data>
+  <data name="CREATE_UPDATE_APP_USER_REQ_PASSWORD" xml:space="preserve">
+    <value>Password is required when creating or updating user credentials.</value>
+  </data>
+  <data name="CREATE_UPDATE_APP_USER_FAILED" xml:space="preserve">
+    <value>Creating/updating user failed. Please try again later</value>
+  </data>
+  <data name="GET_ALL_USER_MENU_PAGING_SEARCH_RESULT_SUCCESS_MSG" xml:space="preserve">
+    <value>User menu list retrieved successfully.</value>
+  </data>
+  <data name="GET_ALL_USER_MENU_PAGING_SEARCH_RESULT_FAILED_MSG" xml:space="preserve">
+    <value>Retrieving user menu list failed.</value>
+  </data>
+  <data name="GET_ALL_USER_MENU_PAGING_SEARCH_RESULT_EMPTY_MSG" xml:space="preserve">
+    <value>Retrieving user menu list is found empty.</value>
+  </data>
+  <data name="GET_ALL_APP_USER_ROLE_MENU_PAGING_SEARCH_RESULT_SUCCESS_MSG" xml:space="preserve">
+    <value>App user role menu list retrieved successfully.</value>
+  </data>
+  <data name="GET_ALL_APP_USER_ROLE_MENU_PAGING_SEARCH_RESULT_FAILED_MSG" xml:space="preserve">
+    <value>Retrieving app user role menu list failed.</value>
+  </data>
+  <data name="GET_ALL_APP_USER_ROLE_MENU_PAGING_SEARCH_RESULT_EMPTY_MSG" xml:space="preserve">
+    <value>Retrieving app user role menu list is found empty.</value>
+  </data>
+  <data name="GET_ALL_USER_ROLE_MENU_PAGING_SEARCH_RESULT_SUCCESS_MSG" xml:space="preserve">
+    <value>Role menu permissions fetched successfully.</value>
+  </data>
+  <data name="GET_ALL_USER_ROLE_MENU_PAGING_SEARCH_RESULT_FAILED_MSG" xml:space="preserve">
+    <value>Retrieving Role menu permissions failed.</value>
+  </data>
+  <data name="ERROR_DELETE_MSG" xml:space="preserve">
+    <value>We are experiencing a problem. {0} cannot be removed at this moment.</value>
+  </data>
+  <data name="NO_ROLE_DATA" xml:space="preserve">
+    <value>No user role data found</value>
+  </data>
+  <data name="SUCCESS_ROLE_DATA" xml:space="preserve">
+    <value>Fething Role data successful!</value>
+  </data>
+  <data name="NO_MENU_DATA" xml:space="preserve">
+    <value>No menu data found</value>
+  </data>
+  <data name="SUCCESS_MENU_DATA" xml:space="preserve">
+    <value>Fetching menu data successful!</value>
+  </data>
+  <data name="NO_PARENT_MENU_DATA" xml:space="preserve">
+    <value>No parent menu found</value>
+  </data>
+  <data name="SUCCESS_PARENT_MENU_DATA" xml:space="preserve">
+    <value>Fething parent menu successful!</value>
+  </data>
+  <data name="GET_ALL_ROLES_PAGINATION_FOUND" xml:space="preserve">
+    <value>List of Roles retrieved successfully.</value>
+  </data>
+  <data name="GET_ALL_ROLES_PAGINATION_NOT_FOUND" xml:space="preserve">
+    <value>Empty roles.</value>
+  </data>
+  <data name="EXIST_ROLE" xml:space="preserve">
+    <value>There is a role with same name. Activate it or try different.</value>
+  </data>
+  <data name="USER_ROLE_SAVE_SUCCESS" xml:space="preserve">
+    <value>saving user role success!</value>
+  </data>
+  <data name="USER_ROLE_UPDATE_SUCCESS" xml:space="preserve">
+    <value>Updating user role success!</value>
+  </data>
+  <data name="NOT_EXIST_ROLE" xml:space="preserve">
+    <value>There is no role with such name.</value>
+  </data>
+  <data name="DELETE_ROLE_SUCCESS" xml:space="preserve">
+    <value>Role is successfully removed</value>
+  </data>
+  <data name="GET_APP_USER_ROLE_SUCCESS" xml:space="preserve">
+    <value>Fetching app user role details successful</value>
+  </data>
+  <data name="GET_APP_USER_ROLE_FAILED" xml:space="preserve">
+    <value>Fetching app user role details failed.</value>
+  </data>
+  <data name="NO_USER_MENU_FORM_INITIAL_DATA" xml:space="preserve">
+    <value>User menu form initialized data not found. You can proceed.</value>
+  </data>
+  <data name="SUCCESS_LOAD_USER_MENU_FORM_INITIAL_DATA" xml:space="preserve">
+    <value>User menu form initialized data retieved successfully.</value>
+  </data>
+  <data name="EXIST_USER_MENU_WITH_SAME_NAME" xml:space="preserve">
+    <value>There is a user menu with same name. Activate it or try different.</value>
+  </data>
+  <data name="EXIST_USER_MENU" xml:space="preserve">
+    <value>User menu exist. Activate it or try different.</value>
+  </data>
+  <data name="USER_MENU_SAVE_SUCCESS" xml:space="preserve">
+    <value>User menu is created successfully!</value>
+  </data>
+  <data name="USER_MENU_UPDATE_SUCCESS" xml:space="preserve">
+    <value>User menu is updated successfully!</value>
+  </data>
+  <data name="NOT_EXIST_USER_MENU" xml:space="preserve">
+    <value>There is no such user menu exist.</value>
+  </data>
+  <data name="MENU_TYPE_REQUIRED" xml:space="preserve">
+    <value>Select exactly one menu type: Header, Module, Sub Module or Component.</value>
+  </data>
+  <data name="MENU_HEADER_HAS_PARENT" xml:space="preserve">
+    <value>A header menu is a top-level section and cannot have a parent menu.</value>
+  </data>
+  <data name="MENU_PARENT_REQUIRED" xml:space="preserve">
+    <value>Select a parent menu.</value>
+  </data>
+  <data name="MENU_PARENT_NOT_FOUND" xml:space="preserve">
+    <value>The selected parent menu does not exist.</value>
+  </data>
+  <data name="MENU_MODULE_PARENT_INVALID" xml:space="preserve">
+    <value>A module menu must be placed under a header menu.</value>
+  </data>
+  <data name="MENU_CHILD_PARENT_INVALID" xml:space="preserve">
+    <value>A sub module or component menu must be placed under a module or sub module menu.</value>
+  </data>
+  <data name="MENU_COMPONENT_ROUTE_REQUIRED" xml:space="preserve">
+    <value>A component menu needs a route link.</value>
+  </data>
+  <data name="MENU_COMPONENT_HAS_CHILDREN" xml:space="preserve">
+    <value>This menu has child menus, so it cannot become a component.</value>
+  </data>
+  <data name="MENU_PARENT_CYCLE" xml:space="preserve">
+    <value>A menu cannot be placed under itself or under one of its own child menus.</value>
+  </data>
+  <data name="MENU_HAS_ACTIVE_CHILDREN" xml:space="preserve">
+    <value>This menu has active child menus. Move or remove them first.</value>
+  </data>
+  <data name="DELETE_USER_MENU_SUCCESS" xml:space="preserve">
+    <value>User menu is successfully removed</value>
+  </data>
+  <data name="INVALID_USERNAME_MSG" xml:space="preserve">
+    <value>Invalid request: Username cannot be null or empty</value>
+  </data>
+  <data name="DELETE_APP_USER_MENU_SUCCESS" xml:space="preserve">
+    <value>User menu is successfully removed</value>
+  </data>
+  <data name="EXIST_BUT_DEACTIVATED_APP_USER_MENU" xml:space="preserve">
+    <value>The user menu is already deactivated.</value>
+  </data>
+  <data name="NOT_EXIST_APP_USER_MENU" xml:space="preserve">
+    <value>There is no user menu with such name.</value>
+  </data>
+  <data name="DELETE_APP_USER_MENU_BUT_EXIST_ROLE_MENU" xml:space="preserve">
+    <value>This User menu already used for a role</value>
+  </data>
+  <data name="DELETE_APP_USER_MENU_INACTIVATED_SUCCESS" xml:space="preserve">
+    <value>User menu is successfully inactivated</value>
+  </data>
+  <data name="DELETE_APP_USER_MENU_REMOVED_SUCCESS" xml:space="preserve">
+    <value>User menu is successfully removed</value>
+  </data>
+  <data name="NO_ACTIVE_MENU_BY_ROLE_DATA" xml:space="preserve">
+    <value>No active menu data found for the selected role</value>
+  </data>
+  <data name="SUCCESS_ACTIVE_MENU_BY_ROLE_DATA" xml:space="preserve">
+    <value>Fething menu data successful!</value>
+  </data>
+  <data name="USER_ROLE_MENU_CREATE_UPDATE_SUCCESS" xml:space="preserve">
+    <value>User role menu permission saved successfully!</value>
+  </data>
+  <data name="USER_ROLE_MENU_CREATE_UPDATE_FAILED" xml:space="preserve">
+    <value>Saving user role menu permission failed!</value>
+  </data>
+  <data name="EMAIL_LOCK_NOTICE_SUBJECT" xml:space="preserve">
+    <value>Email Blocked</value>
+  </data>
+  <data name="EMAIL_LOCK_NOTICE_TITLE" xml:space="preserve">
+    <value>User management</value>
+  </data>
+  <data name="EMAIL_LOCK_NOTICE_DESCRIPTION" xml:space="preserve">
+    <value>Please check your username and password. Please wait for mentioned time to re-login</value>
+  </data>
+  <data name="EMAIL_WELCOME_SUBJECT" xml:space="preserve">
+    <value>Welcome to SBERP — your login details</value>
+  </data>
+  <data name="NOTIF_WELCOME_TITLE" xml:space="preserve">
+    <value>Welcome to SBERP</value>
+  </data>
+  <data name="NOTIF_WELCOME_MESSAGE" xml:space="preserve">
+    <value>Your account ({0}) is ready. Your temporary password was sent to your official e-mail.</value>
+  </data>
+  <data name="NOTIF_NEW_LOGIN_TITLE" xml:space="preserve">
+    <value>New employee login created</value>
+  </data>
+  <data name="NOTIF_NEW_LOGIN_MESSAGE" xml:space="preserve">
+    <value>{0} ({1}) was onboarded; login '{2}' created.</value>
+  </data>
+  <data name="NOTIF_NEW_LOGIN_NO_EMAIL_MESSAGE" xml:space="preserve">
+    <value>{0} ({1}) was onboarded; login '{2}' created — no e-mail on file, share credentials manually.</value>
+  </data>
+  <data name="NOTIF_LEAVER_DISABLED_TITLE" xml:space="preserve">
+    <value>Leaver login disabled</value>
+  </data>
+  <data name="NOTIF_LEAVER_DISABLED_MESSAGE" xml:space="preserve">
+    <value>Login '{0}' for {1} was disabled (separation {2}).</value>
+  </data>
+  <data name="NOTIF_LEAVER_SCHEDULED_TITLE" xml:space="preserve">
+    <value>Leaver login scheduled for deactivation</value>
+  </data>
+  <data name="NOTIF_LEAVER_SCHEDULED_MESSAGE" xml:space="preserve">
+    <value>Login '{0}' for {1} will be disabled on {2:dd MMM yyyy HH:mm} ({3}) — separation {4}.</value>
+  </data>
+  <data name="NOTIF_ACCESS_END_TITLE" xml:space="preserve">
+    <value>Your access end date</value>
+  </data>
+  <data name="NOTIF_ACCESS_END_MESSAGE" xml:space="preserve">
+    <value>Your SBERP access ends after your last working day ({0:dd MMM yyyy}).</value>
+  </data>
+</root>
