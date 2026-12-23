@@ -16,13 +16,18 @@ namespace SBERP.Shared.Localization
             bool lastWasSpace = false;
             foreach (var ch in value.Trim())
             {
-                // Vowel marks (fatha … sukun), superscript alef, tatweel: dropped.
-                if (ch is >= '\u064B' and <= '\u0652' || ch == '\u0670' || ch == '\u0640') continue;
+                // Vowel marks (fatha … sukun, hamza / madda marks), Quranic marks, superscript alef, tatweel,
+                // and the invisible direction / joiner marks that copied Arabic text often carries: dropped.
+                if (ch is >= '\u064B' and <= '\u065F' || ch is >= '\u0610' and <= '\u061A' || ch is >= '\u06D6' and <= '\u06ED'
+                    || ch == '\u0670' || ch == '\u0640' || ch == '\u061C' || ch == '\uFEFF'
+                    || ch is >= '\u200B' and <= '\u200F' || ch is >= '\u202A' and <= '\u202E' || ch is >= '\u2066' and <= '\u2069') continue;
                 char c = ch switch
                 {
                     'أ' or 'إ' or 'آ' or 'ٱ' => 'ا',
                     'ة' => 'ه',
                     'ى' => 'ي',
+                    'ی' => 'ي',   // Persian yeh (Persian / some Gulf keyboards)
+                    'ک' => 'ك',   // Persian keheh
                     'ؤ' => 'و',
                     'ئ' => 'ي',
                     >= '\u0660' and <= '\u0669' => (char)('0' + (ch - '\u0660')),   // Arabic-Indic digits
@@ -31,12 +36,14 @@ namespace SBERP.Shared.Localization
                 };
                 if (char.IsWhiteSpace(c))
                 {
-                    if (lastWasSpace) continue;
+                    // no leading space and one space between words (a dropped mark can sit next to a space)
+                    if (lastWasSpace || sb.Length == 0) continue;
                     c = ' '; lastWasSpace = true;
                 }
                 else lastWasSpace = false;
                 sb.Append(c);
             }
+            if (lastWasSpace) sb.Length--;   // no trailing space either
             return sb.ToString();
         }
 
@@ -44,7 +51,10 @@ namespace SBERP.Shared.Localization
         public static string BuildSearchText(int maxLength, params string?[] parts)
         {
             var text = string.Join(" ", parts.Select(Normalize).Where(p => p.Length > 0));
-            return text.Length <= maxLength ? text : text[..maxLength];
+            if (text.Length <= maxLength) return text;
+            // never cut a surrogate pair in half (an emoji or rare letter at the limit)
+            int cut = maxLength > 0 && char.IsHighSurrogate(text[maxLength - 1]) ? maxLength - 1 : maxLength;
+            return text[..cut];
         }
 
         /// <summary>Converts Arabic-Indic and Persian digits typed by a user into 0-9; other characters unchanged.</summary>

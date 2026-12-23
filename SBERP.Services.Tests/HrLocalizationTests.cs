@@ -123,4 +123,39 @@ public class HrLocalizationTests
     [InlineData(" جديد ", "قديم", "جديد")]
     public void Twin_keeps_clears_or_trims(string? incoming, string? current, string? expected)
         => Assert.Equal(expected, Utilities.Twin(incoming, current));
+
+    private static System.Data.DataTableReader StatusRow(params (string column, object value)[] cols)
+    {
+        var t = new System.Data.DataTable();
+        foreach (var (c, v) in cols) t.Columns.Add(c, v.GetType());
+        t.Rows.Add(cols.Select(c => c.value).ToArray());
+        return t.CreateDataReader();
+    }
+
+    [Fact]
+    public async Task Workflow_SP_status_keeps_the_message_code_and_its_counts()
+    {
+        // SP_SetPositionFill: the English Message carries the counts, so only MessageCode + MessageArgs localize it
+        var (rows, msg) = await AdoHelper.ReadStatusAsync(StatusRow(("RowsAffected", 1),
+            ("Message", "Position headcount updated (1/2)."), ("MessageCode", "POSITION_HEADCOUNT_UPDATED"), ("MessageArgs", "1|2")));
+        Assert.Equal(1, rows);
+        var (code, ar) = HrMessages.Resolve(msg, "ar");
+        Assert.Equal(nameof(ConstantSupplier.POSITION_HEADCOUNT_UPDATED), code);
+        Assert.Contains("1", ar!);
+        Assert.Equal("Position headcount updated (1/2).", HrMessages.Resolve(msg, "en").text);
+
+        // SP_SetSeparationStatus: "Separation not found." (SP text) differs from the resx text, the code still maps
+        var (_, notFound) = await AdoHelper.ReadStatusAsync(StatusRow(("RowsAffected", 0),
+            ("Message", "Separation not found."), ("MessageCode", "SEPARATION_NOT_FOUND")));
+        Assert.Equal(nameof(ConstantSupplier.SEPARATION_NOT_FOUND), HrMessages.Resolve(notFound, "ar").code);
+
+        // a CATCH block's raw SQL error never reaches the caller
+        var (_, err) = await AdoHelper.ReadStatusAsync(StatusRow(("RowsAffected", 0),
+            ("Message", "Violation of PRIMARY KEY constraint 'PK_X'. Cannot insert duplicate key in object 'dbo.X'."), ("MessageCode", "SP_ERROR")));
+        Assert.Equal(ConstantSupplier.SP_ERROR, HrMessages.Resolve(err, "en").text);
+
+        // an SP without MessageCode keeps its English text
+        var (_, plain) = await AdoHelper.ReadStatusAsync(StatusRow(("RowsAffected", 1), ("Message", "Done")));
+        Assert.Equal("Done", plain);
+    }
 }

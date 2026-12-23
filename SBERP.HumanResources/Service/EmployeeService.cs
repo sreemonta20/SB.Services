@@ -487,7 +487,8 @@ namespace SBERP.HumanResources.Service
             e.MiddleNameAr          = Utilities.Twin(r.MiddleNameAr, e.MiddleNameAr);
             e.LastNameAr            = Utilities.Twin(r.LastNameAr, e.LastNameAr);
             var fullNameAr          = ComposeFullName(e.FirstNameAr, e.MiddleNameAr, e.LastNameAr);
-            e.FullNameAr            = fullNameAr.Length == 0 ? null : fullNameAr;
+            // three 100-character parts plus two spaces can exceed the 300-character column
+            e.FullNameAr            = fullNameAr.Length == 0 ? null : (fullNameAr.Length > 300 ? fullNameAr[..300].TrimEnd() : fullNameAr);
             e.OfficialEmail         = r.OfficialEmail;
             e.PersonalEmail         = r.PersonalEmail;
             e.DateOfBirth           = r.DateOfBirth;

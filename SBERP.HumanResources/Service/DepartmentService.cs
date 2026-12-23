@@ -181,12 +181,14 @@ namespace SBERP.HumanResources.Service
                 Guid? parentId = Guid.TryParse(request.ParentDepartmentId, out var p) ? p : null;
                 Guid? headId = Guid.TryParse(request.HeadEmployeeId, out var h) ? h : null;
 
-                // the Arabic name, when given, is unique like the code (same rule as SP_SaveUpdateDepartment)
+                // the Arabic name, when given, is unique among the company's active departments (same rule as
+                // SP_SaveUpdateDepartment); English names are not unique, so another company may use the same name
                 var nameAr = Utilities.Twin(request.NameAr);
                 if (nameAr != null)
                 {
                     Guid.TryParse(request.Id, out var selfId);
-                    if (await _ctx.Departments!.AnyAsync(d => d.NameAr == nameAr && (isSave || d.Id != selfId)))
+                    if (await _ctx.Departments!.AnyAsync(d => d.NameAr == nameAr && d.CompanyId == companyId
+                                                             && d.IsActive == true && (isSave || d.Id != selfId)))
                         return Utilities.Warn(ConstantSupplier.NAME_AR_DUPLICATE);
                 }
 

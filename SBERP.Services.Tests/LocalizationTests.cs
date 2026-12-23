@@ -20,6 +20,10 @@ public class LocalizationTests
     [InlineData("EMP-٠١٢", "emp-012")]            // Arabic-Indic digits, lower case
     [InlineData("  John   SMITH ", "john smith")]
     [InlineData(null, "")]
+    [InlineData("علی", "علي")]                    // Persian yeh
+    [InlineData("کریم", "كريم")]                  // Persian keheh and yeh
+    [InlineData("\u200Fمحمد\u200E", "محمد")]     // direction marks from copied text
+    [InlineData("\u064E ali \u064E", "ali")]      // a dropped mark next to a space leaves no edge space
     public void Normalize_folds_spelling_variants(string? input, string expected)
         => Assert.Equal(expected, ArabicText.Normalize(input));
 
@@ -28,6 +32,8 @@ public class LocalizationTests
     {
         Assert.Equal("john smith جون سميث emp-001", ArabicText.BuildSearchText(400, "John Smith", "جون سميث", null, "EMP-001"));
         Assert.Equal(5, ArabicText.BuildSearchText(5, "abcdefgh").Length);
+        // the limit never splits a surrogate pair (a lone surrogate is not valid text)
+        Assert.Equal("ab", ArabicText.BuildSearchText(3, "ab\U0001F600"));
     }
 
     [Theory]

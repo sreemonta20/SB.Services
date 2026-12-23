@@ -38,13 +38,17 @@ namespace SBERP.HumanResources.Helper
         {
             using var cmd = await CreateCommandAsync(ctx, sp, ps);
             using var reader = await cmd.ExecuteReaderAsync();
-            int rows = 0; string msg = ConstantSupplier.FAILED_MSG;
-            if (await reader.ReadAsync())
-            {
-                rows = Convert.ToInt32(reader["RowsAffected"]);
-                msg = reader["Message"]?.ToString() ?? msg;
-            }
-            return (rows, msg);
+            return await ReadStatusAsync(reader);
+        }
+
+        /// <summary>
+        /// RowsAffected + message of the first row of a workflow SP. The message is the MessageCode (with its
+        /// MessageArgs) when the SP returns one, so Utilities.Ok/Warn can localize it; otherwise the Message text.
+        /// </summary>
+        public static async Task<(int rows, string msg)> ReadStatusAsync(DbDataReader reader)
+        {
+            if (!await reader.ReadAsync()) return (0, ConstantSupplier.FAILED_MSG);
+            return (Convert.ToInt32(reader["RowsAffected"]), ReadMessage(reader) ?? ConstantSupplier.FAILED_MSG);
         }
 
         /// <summary>Same as <see cref="StatusSpAsync"/>, plus one extra column when the SP returns it.</summary>
@@ -73,14 +77,22 @@ namespace SBERP.HumanResources.Helper
                 {
                     var code = reader.GetValue(i)?.ToString();
                     if (!HrMessages.IsCode(code)) break;
+                    // a CATCH block's SQL error is not shown to the caller (generic SP_ERROR text): keep it in the log
+                    if (code == nameof(ConstantSupplier.SP_ERROR))
+                        Serilog.Log.Error("Stored procedure error: {SqlError}", ReadColumn(reader, "Message"));
                     // counts for texts like "Payroll processed for {0} employee(s)." come in MessageArgs ("12" or "3|5")
                     for (int j = 0; j < reader.FieldCount; j++)
                         if (reader.GetName(j).Equals("MessageArgs", StringComparison.OrdinalIgnoreCase) && !reader.IsDBNull(j))
                             return HrMessages.Pack(code!, reader.GetValue(j)?.ToString());
                     return code;
                 }
+            return ReadColumn(reader, "Message");
+        }
+
+        private static string? ReadColumn(System.Data.Common.DbDataReader reader, string name)
+        {
             for (int i = 0; i < reader.FieldCount; i++)
-                if (reader.GetName(i).Equals("Message", StringComparison.OrdinalIgnoreCase))
+                if (reader.GetName(i).Equals(name, StringComparison.OrdinalIgnoreCase))
                     return reader.IsDBNull(i) ? null : reader.GetValue(i)?.ToString();
             return null;
         }

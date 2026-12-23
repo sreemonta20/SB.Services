@@ -100,6 +100,11 @@ namespace SBERP.HumanResources.Service
                     bool dup = await _ctx.Positions!.AnyAsync(p =>
                         p.Title == request.Title && p.DepartmentId == deptId && p.IsActive == true);
                     if (dup) return Utilities.Warn(ConstantSupplier.POSITION_DUPLICATE);
+                    // the Arabic title, when given, follows the same rule as the English one
+                    var titleAr = Utilities.Twin(request.TitleAr);
+                    if (titleAr != null && await _ctx.Positions!.AnyAsync(p =>
+                            p.TitleAr == titleAr && p.DepartmentId == deptId && p.IsActive == true))
+                        return Utilities.Warn(ConstantSupplier.NAME_AR_DUPLICATE);
 
                     var code = await NextCodeAsync(ConstantSupplier.CODE_PREFIX_POSITION);
                     var pos = new Position

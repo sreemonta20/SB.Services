@@ -788,7 +788,7 @@ BEGIN
             RETURN;
         END
         IF NULLIF(LTRIM(RTRIM(@NameAr)), N'') IS NOT NULL
-           AND EXISTS (SELECT 1 FROM dbo.Departments WHERE NameAr = LTRIM(RTRIM(@NameAr)))
+           AND EXISTS (SELECT 1 FROM dbo.Departments WHERE NameAr = LTRIM(RTRIM(@NameAr)) AND CompanyId = @CompanyId AND ISNULL(IsActive, 0) = 1)
         BEGIN
             SELECT 0 AS 'RowsAffected', 'Another record already uses this Arabic name.' AS 'Message', N'NAME_AR_DUPLICATE' AS 'MessageCode';
             RETURN;
@@ -819,7 +819,7 @@ BEGIN
         END
 
         IF NULLIF(LTRIM(RTRIM(@NameAr)), N'') IS NOT NULL
-           AND EXISTS (SELECT 1 FROM dbo.Departments WHERE Id <> @Id AND NameAr = LTRIM(RTRIM(@NameAr)))
+           AND EXISTS (SELECT 1 FROM dbo.Departments WHERE Id <> @Id AND NameAr = LTRIM(RTRIM(@NameAr)) AND CompanyId = @CompanyId AND ISNULL(IsActive, 0) = 1)
         BEGIN
             SELECT 0 AS 'RowsAffected', 'Another record already uses this Arabic name.' AS 'Message', N'NAME_AR_DUPLICATE' AS 'MessageCode';
             RETURN;
@@ -2126,7 +2126,7 @@ BEGIN
     SELECT @Total=COUNT(1) FROM dbo.CostCenters CC WHERE CC.IsActive=1 AND (@SearchTerm='' OR CC.CostCenterCode LIKE '%'+@SearchTerm+'%' OR CC.[Name] LIKE '%'+@SearchTerm+'%' OR CC.NameAr LIKE N'%'+@SearchTerm+N'%');
     SET @Pages=CEILING(@Total*1.0/@PageSize);
     ;WITH Sorted AS (
-        SELECT CC.Id,CC.CostCenterCode,CC.[Name],CC.NameAr,CC.CompanyId,co.[Name] AS CompanyName,co.NameAr AS CompanyNameAr,CC.BranchId,br.[Name] AS BranchName,br.NameAr AS BranchNameAr,
+        SELECT CC.Id,CC.CostCenterCode,CC.[Name],CC.NameAr,CC.[Description],CC.DescriptionAr,CC.CompanyId,co.[Name] AS CompanyName,co.NameAr AS CompanyNameAr,CC.BranchId,br.[Name] AS BranchName,br.NameAr AS BranchNameAr,
                CC.ParentCostCenterId,p.[Name] AS ParentName,p.NameAr AS ParentNameAr,CC.OwnerEmployeeId,e.FullName AS OwnerName,e.FullNameAr AS OwnerNameAr,CC.IsActive,
                ROW_NUMBER() OVER (ORDER BY
                  CASE WHEN @SortColumnName='CostCenterCode' AND @SortColumnDirection='ASC'  THEN CC.CostCenterCode END ASC,
@@ -2139,7 +2139,7 @@ BEGIN
         LEFT JOIN dbo.CostCenters p ON p.Id=CC.ParentCostCenterId
         LEFT JOIN dbo.Employees e ON e.Id=CC.OwnerEmployeeId
         WHERE CC.IsActive=1 AND (@SearchTerm='' OR CC.CostCenterCode LIKE '%'+@SearchTerm+'%' OR CC.[Name] LIKE '%'+@SearchTerm+'%' OR CC.NameAr LIKE N'%'+@SearchTerm+N'%'))
-    SELECT @Items=(SELECT Id,CostCenterCode,[Name],NameAr,CompanyId,CompanyName,CompanyNameAr,BranchId,BranchName,BranchNameAr,ParentCostCenterId,ParentName,ParentNameAr,OwnerEmployeeId,OwnerName,OwnerNameAr,IsActive FROM Sorted WHERE RowNum BETWEEN (@PageNumber-1)*@PageSize+1 AND @PageNumber*@PageSize FOR JSON AUTO);
+    SELECT @Items=(SELECT Id,CostCenterCode,[Name],NameAr,[Description],DescriptionAr,CompanyId,CompanyName,CompanyNameAr,BranchId,BranchName,BranchNameAr,ParentCostCenterId,ParentName,ParentNameAr,OwnerEmployeeId,OwnerName,OwnerNameAr,IsActive FROM Sorted WHERE RowNum BETWEEN (@PageNumber-1)*@PageSize+1 AND @PageNumber*@PageSize FOR JSON AUTO);
     INSERT INTO #T VALUES (@Total,@PageNumber,@PageSize,@Pages,@Items);
     SET @Result=(SELECT * FROM #T FOR JSON PATH, WITHOUT_ARRAY_WRAPPER); DROP TABLE #T; SELECT @Result AS result;
 END
@@ -2161,7 +2161,7 @@ BEGIN
     SELECT @Total=COUNT(1) FROM dbo.JobGrades G WHERE G.IsActive=1 AND (@SearchTerm='' OR G.GradeCode LIKE '%'+@SearchTerm+'%' OR G.[Name] LIKE '%'+@SearchTerm+'%' OR G.NameAr LIKE N'%'+@SearchTerm+N'%');
     SET @Pages=CEILING(@Total*1.0/@PageSize);
     ;WITH Sorted AS (
-        SELECT G.Id,G.GradeCode,G.[Name],G.NameAr,G.GradeLevel,G.Band,G.RefMinSalary,G.RefMidSalary,G.RefMaxSalary,G.CurrencyCode,G.IsActive,
+        SELECT G.Id,G.GradeCode,G.[Name],G.NameAr,G.[Description],G.DescriptionAr,G.GradeLevel,G.Band,G.RefMinSalary,G.RefMidSalary,G.RefMaxSalary,G.CurrencyCode,G.IsActive,
                ROW_NUMBER() OVER (ORDER BY
                  CASE WHEN @SortColumnName='GradeLevel' AND @SortColumnDirection='ASC'  THEN G.GradeLevel END ASC,
                  CASE WHEN @SortColumnName='GradeLevel' AND @SortColumnDirection='DESC' THEN G.GradeLevel END DESC,
@@ -2170,7 +2170,7 @@ BEGIN
                  CASE WHEN @SortColumnName='Name'       AND @SortColumnDirection='ASC'  THEN CASE WHEN @Lang = N'ar' THEN COALESCE(NULLIF(G.NameAr, N''), G.[Name]) ELSE G.[Name] END END ASC,
                  CASE WHEN @SortColumnName='Name'       AND @SortColumnDirection='DESC' THEN CASE WHEN @Lang = N'ar' THEN COALESCE(NULLIF(G.NameAr, N''), G.[Name]) ELSE G.[Name] END END DESC) AS RowNum
         FROM dbo.JobGrades G WHERE G.IsActive=1 AND (@SearchTerm='' OR G.GradeCode LIKE '%'+@SearchTerm+'%' OR G.[Name] LIKE '%'+@SearchTerm+'%' OR G.NameAr LIKE N'%'+@SearchTerm+N'%'))
-    SELECT @Items=(SELECT Id,GradeCode,[Name],NameAr,GradeLevel,Band,RefMinSalary,RefMidSalary,RefMaxSalary,CurrencyCode,IsActive FROM Sorted WHERE RowNum BETWEEN (@PageNumber-1)*@PageSize+1 AND @PageNumber*@PageSize FOR JSON AUTO);
+    SELECT @Items=(SELECT Id,GradeCode,[Name],NameAr,[Description],DescriptionAr,GradeLevel,Band,RefMinSalary,RefMidSalary,RefMaxSalary,CurrencyCode,IsActive FROM Sorted WHERE RowNum BETWEEN (@PageNumber-1)*@PageSize+1 AND @PageNumber*@PageSize FOR JSON AUTO);
     INSERT INTO #T VALUES (@Total,@PageNumber,@PageSize,@Pages,@Items);
     SET @Result=(SELECT * FROM #T FOR JSON PATH, WITHOUT_ARRAY_WRAPPER); DROP TABLE #T; SELECT @Result AS result;
 END
@@ -2192,7 +2192,7 @@ BEGIN
     SELECT @Total=COUNT(1) FROM dbo.HolidayCalendars H WHERE H.IsActive=1 AND (@SearchTerm='' OR H.CalendarCode LIKE '%'+@SearchTerm+'%' OR H.[Name] LIKE '%'+@SearchTerm+'%' OR H.NameAr LIKE N'%'+@SearchTerm+N'%');
     SET @Pages=CEILING(@Total*1.0/@PageSize);
     ;WITH Sorted AS (
-        SELECT H.Id,H.CalendarCode,H.[Name],H.NameAr,H.[Year],H.Country,H.IsActive,
+        SELECT H.Id,H.CalendarCode,H.[Name],H.NameAr,H.[Description],H.DescriptionAr,H.[Year],H.Country,H.IsActive,
                (SELECT COUNT(1) FROM dbo.HolidayDates D WHERE D.HolidayCalendarId=H.Id AND D.IsActive=1) AS HolidayCount,
                ROW_NUMBER() OVER (ORDER BY
                  CASE WHEN @SortColumnName='CalendarCode' AND @SortColumnDirection='ASC'  THEN H.CalendarCode END ASC,
@@ -2202,7 +2202,7 @@ BEGIN
                  CASE WHEN @SortColumnName='Name'         AND @SortColumnDirection='ASC'  THEN CASE WHEN @Lang = N'ar' THEN COALESCE(NULLIF(H.NameAr, N''), H.[Name]) ELSE H.[Name] END END ASC,
                  CASE WHEN @SortColumnName='Name'         AND @SortColumnDirection='DESC' THEN CASE WHEN @Lang = N'ar' THEN COALESCE(NULLIF(H.NameAr, N''), H.[Name]) ELSE H.[Name] END END DESC) AS RowNum
         FROM dbo.HolidayCalendars H WHERE H.IsActive=1 AND (@SearchTerm='' OR H.CalendarCode LIKE '%'+@SearchTerm+'%' OR H.[Name] LIKE '%'+@SearchTerm+'%' OR H.NameAr LIKE N'%'+@SearchTerm+N'%'))
-    SELECT @Items=(SELECT Id,CalendarCode,[Name],NameAr,[Year],Country,HolidayCount,IsActive FROM Sorted WHERE RowNum BETWEEN (@PageNumber-1)*@PageSize+1 AND @PageNumber*@PageSize FOR JSON AUTO);
+    SELECT @Items=(SELECT Id,CalendarCode,[Name],NameAr,[Description],DescriptionAr,[Year],Country,HolidayCount,IsActive FROM Sorted WHERE RowNum BETWEEN (@PageNumber-1)*@PageSize+1 AND @PageNumber*@PageSize FOR JSON AUTO);
     INSERT INTO #T VALUES (@Total,@PageNumber,@PageSize,@Pages,@Items);
     SET @Result=(SELECT * FROM #T FOR JSON PATH, WITHOUT_ARRAY_WRAPPER); DROP TABLE #T; SELECT @Result AS result;
 END
@@ -3267,9 +3267,12 @@ BEGIN
 
         -- SearchText as ArabicText.BuildSearchText(400, FullName, FullNameAr, EmployeeCode, OfficialEmail) would
         -- build it: the candidate has no Arabic name, so lower-case English parts joined by one space.
-        DECLARE @SearchText NVARCHAR(400) = LEFT(LOWER(STUFF(CONCAT(N' ' + NULLIF(LTRIM(RTRIM(@FullName)), N''),
-                                                                  N' ' + NULLIF(LTRIM(RTRIM(@EmpCode)), N''),
-                                                                  N' ' + NULLIF(LTRIM(RTRIM(@OfficialEmail)), N'')), 1, 1, N'')), 400);
+        -- (runs of spaces collapsed to one, like ArabicText.Normalize; NCHAR(7) is a temporary marker)
+        DECLARE @SearchText NVARCHAR(400) = LEFT(REPLACE(REPLACE(REPLACE(
+                                                 LOWER(STUFF(CONCAT(N' ' + NULLIF(LTRIM(RTRIM(@FullName)), N''),
+                                                                    N' ' + NULLIF(LTRIM(RTRIM(@EmpCode)), N''),
+                                                                    N' ' + NULLIF(LTRIM(RTRIM(@OfficialEmail)), N'')), 1, 1, N'')),
+                                                 N' ', N' ' + NCHAR(7)), NCHAR(7) + N' ', N''), NCHAR(7), N''), 400);
 
         INSERT INTO dbo.Employees
             (Id, EmployeeCode, AppUserId, OfficialEmail, FirstName, LastName, FullName, SearchText,
@@ -4105,7 +4108,7 @@ BEGIN
     WHERE (@SearchTerm='' OR T.LeaveTypeCode LIKE '%'+@SearchTerm+'%' OR T.[Name] LIKE '%'+@SearchTerm+'%' OR T.NameAr LIKE N'%'+@SearchTerm+N'%');
     SET @Pages=CEILING(@Total*1.0/@PageSize);
     ;WITH Sorted AS (
-        SELECT T.Id,T.LeaveTypeCode,T.[Name],T.NameAr,T.IsPaid,T.AllowHalfDay,T.RequiresAttachment,T.IsCarryForward,
+        SELECT T.Id,T.LeaveTypeCode,T.[Name],T.NameAr,T.[Description],T.DescriptionAr,T.IsPaid,T.AllowHalfDay,T.RequiresAttachment,T.IsCarryForward,
                T.MaxCarryForward,T.AccrualPerMonth,T.ColorHex,T.IsActive,
                ROW_NUMBER() OVER (ORDER BY
                  CASE WHEN @SortColumnName='LeaveTypeCode' AND @SortColumnDirection='ASC'  THEN T.LeaveTypeCode END ASC,
@@ -4118,7 +4121,7 @@ BEGIN
         FROM dbo.LeaveTypes T
         WHERE (@SearchTerm='' OR T.LeaveTypeCode LIKE '%'+@SearchTerm+'%' OR T.[Name] LIKE '%'+@SearchTerm+'%' OR T.NameAr LIKE N'%'+@SearchTerm+N'%')
     )
-    SELECT @Items=(SELECT Id,LeaveTypeCode,[Name],NameAr,IsPaid,AllowHalfDay,RequiresAttachment,IsCarryForward,
+    SELECT @Items=(SELECT Id,LeaveTypeCode,[Name],NameAr,[Description],DescriptionAr,IsPaid,AllowHalfDay,RequiresAttachment,IsCarryForward,
                           MaxCarryForward,AccrualPerMonth,ColorHex,IsActive
                    FROM Sorted WHERE RowNum BETWEEN (@PageNumber-1)*@PageSize+1 AND @PageNumber*@PageSize FOR JSON AUTO);
     INSERT INTO #T VALUES (@Total,@PageNumber,@PageSize,@Pages,@Items);
@@ -4621,7 +4624,7 @@ BEGIN
     WHERE (@SearchTerm='' OR C.ComponentCode LIKE '%'+@SearchTerm+'%' OR C.[Name] LIKE '%'+@SearchTerm+'%' OR C.NameAr LIKE N'%'+@SearchTerm+N'%');
     SET @Pages=CEILING(@Total*1.0/@PageSize);
     ;WITH Sorted AS (
-        SELECT C.Id,C.ComponentCode,C.[Name],C.NameAr,C.ComponentTypeId,CT.[Name] AS ComponentTypeName,CT.NameAr AS ComponentTypeNameAr,
+        SELECT C.Id,C.ComponentCode,C.[Name],C.NameAr,C.[Description],C.DescriptionAr,C.ComponentTypeId,CT.[Name] AS ComponentTypeName,CT.NameAr AS ComponentTypeNameAr,
                C.CalcMethod,C.DefaultValue,C.IsTaxable,C.IsProrated,C.SortOrder,C.IsActive,
                ROW_NUMBER() OVER (ORDER BY
                  CASE WHEN @SortColumnName='ComponentCode' AND @SortColumnDirection='ASC'  THEN C.ComponentCode END ASC,
@@ -4633,7 +4636,7 @@ BEGIN
         INNER JOIN dbo.PayComponentTypes CT ON CT.Id=C.ComponentTypeId
         WHERE (@SearchTerm='' OR C.ComponentCode LIKE '%'+@SearchTerm+'%' OR C.[Name] LIKE '%'+@SearchTerm+'%' OR C.NameAr LIKE N'%'+@SearchTerm+N'%')
     )
-    SELECT @Items=(SELECT Id,ComponentCode,[Name],NameAr,ComponentTypeId,ComponentTypeName,ComponentTypeNameAr,CalcMethod,DefaultValue,IsTaxable,IsProrated,SortOrder,IsActive
+    SELECT @Items=(SELECT Id,ComponentCode,[Name],NameAr,[Description],DescriptionAr,ComponentTypeId,ComponentTypeName,ComponentTypeNameAr,CalcMethod,DefaultValue,IsTaxable,IsProrated,SortOrder,IsActive
                    FROM Sorted WHERE RowNum BETWEEN (@PageNumber-1)*@PageSize+1 AND @PageNumber*@PageSize FOR JSON AUTO);
     INSERT INTO #T VALUES (@Total,@PageNumber,@PageSize,@Pages,@Items);
     SET @Result=(SELECT * FROM #T FOR JSON PATH, WITHOUT_ARRAY_WRAPPER);
@@ -6555,15 +6558,27 @@ GO
 -- here the same way (lower-case parts joined by one space); a row with an Arabic name is left for the next
 -- save, because the Arabic normalisation (alef/yeh/teh marbuta folding, vowel marks) lives in C#.
 -- The audit trigger is paused: a derived search column is not an employee change.
-IF EXISTS (SELECT 1 FROM dbo.Employees WHERE SearchText IS NULL AND NULLIF(LTRIM(RTRIM(FullNameAr)), N'') IS NULL)
+-- Only rows whose English parts are plain printable ASCII are filled here: for those, ArabicText.Normalize is
+-- lower-case + trimmed + one space between words, which the expression below reproduces (spaces collapsed with
+-- the NCHAR(7) marker, which ASCII-printable text cannot contain). Any other row (Arabic name, other scripts,
+-- tabs, zero-width or bidi marks, Arabic-Indic digits) is left NULL for the C# save path, and the filter keeps
+-- the block from re-running on every deploy for rows it will never fill.
+IF EXISTS (SELECT 1 FROM dbo.Employees
+           WHERE SearchText IS NULL AND NULLIF(LTRIM(RTRIM(FullNameAr)), N'') IS NULL
+             AND NULLIF(LTRIM(RTRIM(CONCAT(FullName, EmployeeCode, OfficialEmail))), N'') IS NOT NULL
+             AND CONCAT(FullName, EmployeeCode, OfficialEmail) COLLATE Latin1_General_BIN2 NOT LIKE N'%[^ -~]%')
 BEGIN
     BEGIN TRY
         DISABLE TRIGGER dbo.TRG_UpdateEmployees ON dbo.Employees;
         UPDATE dbo.Employees
-        SET SearchText = LEFT(LOWER(STUFF(CONCAT(N' ' + NULLIF(LTRIM(RTRIM(FullName)), N''),
-                                               N' ' + NULLIF(LTRIM(RTRIM(EmployeeCode)), N''),
-                                               N' ' + NULLIF(LTRIM(RTRIM(OfficialEmail)), N'')), 1, 1, N'')), 400)
-        WHERE SearchText IS NULL AND NULLIF(LTRIM(RTRIM(FullNameAr)), N'') IS NULL;
+        SET SearchText = LEFT(REPLACE(REPLACE(REPLACE(
+                             LOWER(STUFF(CONCAT(N' ' + NULLIF(LTRIM(RTRIM(FullName)), N''),
+                                                N' ' + NULLIF(LTRIM(RTRIM(EmployeeCode)), N''),
+                                                N' ' + NULLIF(LTRIM(RTRIM(OfficialEmail)), N'')), 1, 1, N'')),
+                             N' ', N' ' + NCHAR(7)), NCHAR(7) + N' ', N''), NCHAR(7), N''), 400)
+        WHERE SearchText IS NULL AND NULLIF(LTRIM(RTRIM(FullNameAr)), N'') IS NULL
+          AND NULLIF(LTRIM(RTRIM(CONCAT(FullName, EmployeeCode, OfficialEmail))), N'') IS NOT NULL
+          AND CONCAT(FullName, EmployeeCode, OfficialEmail) COLLATE Latin1_General_BIN2 NOT LIKE N'%[^ -~]%';
         ENABLE TRIGGER dbo.TRG_UpdateEmployees ON dbo.Employees;
     END TRY
     BEGIN CATCH

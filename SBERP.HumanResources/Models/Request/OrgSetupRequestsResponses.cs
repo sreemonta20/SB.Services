@@ -88,6 +88,7 @@ namespace SBERP.HumanResources.Models.Response
         public string? CostCenterCode { get; set; }
         public string? Name { get; set; }
         public string? NameAr { get; set; }
+        public string? DescriptionAr { get; set; }
         public Guid? CompanyId { get; set; }
         public string? CompanyName { get; set; }
         public string? CompanyNameAr { get; set; }
@@ -111,6 +112,7 @@ namespace SBERP.HumanResources.Models.Response
         public string? GradeCode { get; set; }
         public string? Name { get; set; }
         public string? NameAr { get; set; }
+        public string? DescriptionAr { get; set; }
         public int GradeLevel { get; set; }
         public string? Band { get; set; }
         public decimal? RefMinSalary { get; set; }
@@ -127,6 +129,7 @@ namespace SBERP.HumanResources.Models.Response
         public string? CalendarCode { get; set; }
         public string? Name { get; set; }
         public string? NameAr { get; set; }
+        public string? DescriptionAr { get; set; }
         public int? Year { get; set; }
         public string? Country { get; set; }
         public string? Description { get; set; }

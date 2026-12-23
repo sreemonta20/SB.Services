@@ -76,6 +76,8 @@ namespace SBERP.HumanResources.Models.Response
         public string? LeaveTypeCode { get; set; }
         public string? Name { get; set; }
         public string? NameAr { get; set; }
+        public string? Description { get; set; }
+        public string? DescriptionAr { get; set; }
         public bool IsPaid { get; set; }
         public bool AllowHalfDay { get; set; }
         public bool RequiresAttachment { get; set; }
