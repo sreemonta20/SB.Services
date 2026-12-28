@@ -34,6 +34,9 @@ namespace SBERP.Shared.Extensions
             return builder;
         }
 
+        /// <summary>False for an empty value and for the ***** shown in the appsettings.json files in Git.</summary>
+        public static bool IsRealSecret(string? value) => !string.IsNullOrWhiteSpace(value?.Trim('*', ' '));
+
         private static string? FindFile(string basePath, string appName)
         {
             var fileName = appName + ".json";

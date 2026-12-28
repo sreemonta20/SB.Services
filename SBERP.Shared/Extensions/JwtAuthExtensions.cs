@@ -41,9 +41,10 @@ namespace SBERP.Shared.Extensions
                 .GetSection("SharedJwtSettings")
                 .Get<JwtSharedSettings>();
 
-            if (jwtSettings == null || string.IsNullOrWhiteSpace(jwtSettings.Key))
+            if (jwtSettings == null || !LocalSecretsExtensions.IsRealSecret(jwtSettings.Key))
                 throw new InvalidOperationException(
-                    "SharedJwtSettings is missing or incomplete in appsettings.json. " +
+                    "SharedJwtSettings is missing or its Key is empty or *****. Set it in Docs\\Secrets\\SBERP.HumanResources.json, " +
+                    "an environment variable or Key Vault. " +
                     "Key, Issuer and Audience must match SBERP.Security AppSettings:JWT exactly.");
 
             // UTF-8, the same as TokenService when it signs: other encodings differ for a non-ASCII key

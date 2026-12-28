@@ -33,3 +33,6 @@ msbuild.wrn
 /.vs
 /SBERP.Security/Logs
 /SBERP.HumanResources/Logs
+
+# Real passwords and keys (local only, never commit)
+[Dd]ocs/[Ss]ecrets/

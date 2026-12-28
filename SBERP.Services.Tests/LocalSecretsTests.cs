@@ -50,6 +50,14 @@ public sealed class LocalSecretsTests : IDisposable
         Assert.Equal("server", Build("server")["Jwt:Key"]);
     }
 
+    [Theory]
+    [InlineData(null, false)]
+    [InlineData("", false)]
+    [InlineData("*****", false)]
+    [InlineData("a-real-key", true)]
+    public void Masked_or_empty_values_are_not_real_secrets(string? value, bool expected) =>
+        Assert.Equal(expected, LocalSecretsExtensions.IsRealSecret(value));
+
     [Fact]
     public void Missing_file_is_ignored() => Assert.Equal("", Build()["Jwt:Key"]);
 }

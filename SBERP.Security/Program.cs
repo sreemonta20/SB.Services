@@ -226,7 +226,10 @@ services.AddSwaggerGen(c =>
 
 // 3.6 JWT Authentication
 // UTF-8, the same as TokenService when it signs
-var key = Encoding.UTF8.GetBytes(appSettings?.JWT?.Key ?? "");
+if (!LocalSecretsExtensions.IsRealSecret(appSettings?.JWT?.Key))
+    throw new InvalidOperationException(
+        "AppSettings:JWT:Key is empty or *****. Set it in Docs\\Secrets\\SBERP.Security.json, an environment variable or Key Vault.");
+var key = Encoding.UTF8.GetBytes(appSettings!.JWT!.Key!);
 services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     .AddJwtBearer(options =>
     {
