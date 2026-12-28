@@ -36,6 +36,10 @@ builder.WebHost.ConfigureKestrel(o => o.AddServerHeader = false);
 // again here: a source added later wins, so re-adding it made the file override environment variables
 // and command-line arguments (e.g. AppSettings__ConnectionStrings__SCSqlConnectionString on a server).
 
+// Passwords and keys for local work: SB.Web\Docs\Secrets\SBERP.HumanResources.json (never in Git). Overrides
+// appsettings.json; environment variables, the command line and Key Vault still win.
+builder.Configuration.AddLocalSecrets(builder.Environment.ContentRootPath, "SBERP.HumanResources");
+
 bool isConnectionStrInAzureVault = bool.Parse(builder.Configuration["IsConnectionStrInAzureVault"] ?? "false");
 if (isConnectionStrInAzureVault)
 {

@@ -1,6 +1,7 @@
 ﻿using Azure.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Design;
+using SBERP.Shared.Extensions;
 
 namespace SBERP.Security.Persistence
 {
@@ -31,6 +32,7 @@ namespace SBERP.Security.Persistence
             var configBuilder = new ConfigurationBuilder()
                 .SetBasePath(basePath)
                 .AddJsonFile("appsettings.json", optional: false, reloadOnChange: true)
+                .AddLocalSecrets(basePath, "SBERP.Security")   // SB.Web\Docs\Secrets, never in Git
                 .AddEnvironmentVariables();
 
             IConfigurationRoot configuration = configBuilder.Build();
